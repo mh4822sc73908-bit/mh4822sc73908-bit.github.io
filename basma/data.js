@@ -156,11 +156,11 @@ window.BASMA = {
       cover: "img/mult.webp",
       shots: [
         { src: "img/mult.webp", alt: "صفحة مهرجان جدول الضرب وأهدافه" },
-        { src: "img/mult-cert.webp", alt: "شهادة إتقان دورة جدول الضرب" }
+        { src: "img/mult-cert-1.webp", alt: "شهادة إتقان دورة جدول الضرب" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/multiplication/", verified: true },
       evidence: [
-        { label: "نموذج شهادة إتقان", href: "img/mult-cert.webp", verified: true, image: true },
+        { label: "3 شهادات إتقان من مدرسة الجبيلي", href: "img/mult-cert-1.webp", verified: true, image: true },
         { label: "ملفات وإنجازات الطلاب (OneDrive)", href: "https://hboys-my.sharepoint.com/:f:/g/personal/t188686_hb_moe_gov_sa/IgAl-5PDY_4vSoUvZvMDPMsxAfQbJJffIHmXdNnoApubMwo?e=TCBVuu", verified: false }
       ]
     },
@@ -282,6 +282,13 @@ window.BASMA = {
       source: { label: "الشهادات الاثنتا عشرة", gallery: ["img/mowaten-cert-1.webp","img/mowaten-cert-2.webp","img/cert-mowaten-1.webp","img/mowaten-cert-4.webp","img/mowaten-cert-5.webp","img/mowaten-cert-6.webp","img/mowaten-cert-7.webp","img/mowaten-cert-8.webp","img/mowaten-cert-9.webp","img/mowaten-cert-10.webp","img/mowaten-cert-11.webp","img/mowaten-cert-12.webp"] }
     },
     {
+      id: "mult-certs",
+      value: "3", label: "شهادات إتقان موثقة",
+      project: "مهرجان جدول الضرب", type: "الإتقان",
+      detail: "طلاب الصف الرابع بمدرسة الجبيلي، حقق كلٌّ منهم 9 من 10 في اختبار المهرجان، بتاريخ 21 أكتوبر 2026م.",
+      source: { label: "الشهادات الثلاث", gallery: ["img/mult-cert-1.webp","img/mult-cert-2.webp","img/mult-cert-3.webp"] }
+    },
+    {
       id: "ds-grades",
       value: "الرابع – السادس", label: "الصفوف التي يغطيها موقع المهارات الرقمية",
       project: "موقع المهارات الرقمية", type: "التغطية",
@@ -299,6 +306,9 @@ window.BASMA = {
 
   /* ───────── معرض الشواهد ───────── */
   gallery: [
+    { src: "img/mult-cert-1.webp", title: "شهادة إتقان — مهرجان جدول الضرب (1 من 3)", note: "مدرسة الجبيلي، الصف الرابع، 9 من 10 في الاختبار، 21 أكتوبر 2026م.", group: "شهادات جدول الضرب" },
+    { src: "img/mult-cert-2.webp", title: "شهادة إتقان — مهرجان جدول الضرب (2 من 3)", note: "مدرسة الجبيلي، الصف الرابع، 9 من 10 في الاختبار، 21 أكتوبر 2026م.", group: "شهادات جدول الضرب" },
+    { src: "img/mult-cert-3.webp", title: "شهادة إتقان — مهرجان جدول الضرب (3 من 3)", note: "مدرسة الجبيلي، الصف الرابع، 9 من 10 في الاختبار، 21 أكتوبر 2026م.", group: "شهادات جدول الضرب" },
     { src: "img/mowaten-cert-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (1 من 12)", note: "مدرسة الحدق، الصف الخامس الابتدائي، 14 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
     { src: "img/mowaten-cert-2.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (2 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
     { src: "img/cert-mowaten-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (3 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 9 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
@@ -319,7 +329,6 @@ window.BASMA = {
     { src: "img/childday-cert-6.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (6 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
     { src: "img/childday-cert-7.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (7 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
     { src: "img/childday-cert-8.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (8 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
-    { src: "img/mult-cert.webp", title: "شهادة إتقان — مهرجان جدول الضرب", note: "مدرسة الجبيلي، الصف الرابع، 21 أكتوبر 2026م.", group: "شهادات" },
     { src: "img/ds-paths-record.webp", title: "سجل المسارات التدريبية", note: "موقع المهارات الرقمية، آخر تحديث 11 نوفمبر 2026م.", group: "تقارير" },
     { src: "img/masarat-report.webp", title: "التقرير الأسبوعي في «مسارات»", note: "واجهة التقرير ببيانات العرض الافتراضية.", group: "تقارير" },
     { src: "img/qudrat-overview.webp", title: "لوحة مدير منصة أبو سالم", note: "8 طلاب مفعّلون و6 أولياء أمور و3 مقررات منشورة؛ الأسماء مستبدلة.", group: "منصة أبو سالم" },
