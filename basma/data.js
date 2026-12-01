@@ -133,7 +133,7 @@ window.BASMA = {
       shots: [
         { src: "img/ds-home.webp", alt: "الصفحة الرئيسة لموقع المهارات الرقمية" },
         { src: "img/ds-lesson.webp", alt: "درس الحاسب للصف الرابع مع إنفوجرافيك «الدرس في صورة»" },
-        { src: "img/ds-paths-record.webp", alt: "سجل المتميزين في المسارات التدريبية بعد حجب أسماء الطلاب" }
+        { src: "img/ds-paths-record.webp", alt: "سجل المتميزين في المسارات التدريبية" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/", verified: true },
       evidence: [
@@ -156,11 +156,11 @@ window.BASMA = {
       cover: "img/mult.webp",
       shots: [
         { src: "img/mult.webp", alt: "صفحة مهرجان جدول الضرب وأهدافه" },
-        { src: "img/mult-cert.webp", alt: "شهادة إتقان دورة جدول الضرب بعد حجب اسم الطالب" }
+        { src: "img/mult-cert.webp", alt: "شهادة إتقان دورة جدول الضرب" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/multiplication/", verified: true },
       evidence: [
-        { label: "نموذج شهادة إتقان (محجوبة الاسم)", href: "img/mult-cert.webp", verified: true, image: true },
+        { label: "نموذج شهادة إتقان", href: "img/mult-cert.webp", verified: true, image: true },
         { label: "ملفات وإنجازات الطلاب (OneDrive)", href: "https://hboys-my.sharepoint.com/:f:/g/personal/t188686_hb_moe_gov_sa/IgAl-5PDY_4vSoUvZvMDPMsxAfQbJJffIHmXdNnoApubMwo?e=TCBVuu", verified: false }
       ]
     },
@@ -181,11 +181,11 @@ window.BASMA = {
       shots: [
         { src: "img/mowaten.webp", alt: "واجهة منصة أنا مواطن مسؤول: أنا أتعلم، نتعلم معًا، لوحة متابعة المدرسة" },
         { src: "img/mowaten-poster.webp", alt: "ملصق خطوات الدخول والحصول على الشهادة" },
-        { src: "img/mowaten-cert-4.webp", alt: "شهادة إنجاز من مدرسة جبلة بعد حجب اسم الطالب" }
+        { src: "img/mowaten-cert-4.webp", alt: "شهادة إنجاز من مدرسة جبلة" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/mowaten/", verified: true },
       evidence: [
-        { label: "12 شهادة إكمال من مدارس الحدق وجبلة والجبيلي (محجوبة الأسماء)", href: "img/mowaten-cert-4.webp", verified: true, image: true },
+        { label: "12 شهادة إكمال من مدارس الحدق وجبلة والجبيلي", href: "img/mowaten-cert-4.webp", verified: true, image: true },
         { label: "ملفات المبادرة (OneDrive)", href: "https://hboys-my.sharepoint.com/:f:/g/personal/t188686_hb_moe_gov_sa/IgCgsXKpXHP9Q5UsiHtk8k6LAVIZkavIcjkpq_eyButHSYo?e=vyZO2p", verified: false }
       ]
     },
@@ -205,12 +205,12 @@ window.BASMA = {
       cover: "img/childday.webp",
       shots: [
         { src: "img/childday.webp", alt: "الصفحة الرئيسة لرحلة اليوم العالمي للطفل «نحن أمانة»" },
-        { src: "img/childday-cert-1.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة جبلة بعد حجب اسم الطالب" },
-        { src: "img/childday-cert-5.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة الجبيلي بعد حجب اسم الطالب" }
+        { src: "img/childday-cert-1.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة جبلة" },
+        { src: "img/childday-cert-5.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة الجبيلي" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/childday/", verified: true },
       evidence: [
-        { label: "8 شهادات مشاركة: 4 لجبلة و4 للجبيلي (محجوبة الأسماء)", href: "img/childday-cert-1.webp", verified: true, image: true }
+        { label: "8 شهادات مشاركة: 4 لجبلة و4 للجبيلي", href: "img/childday-cert-1.webp", verified: true, image: true }
       ]
     },
     {
@@ -261,14 +261,14 @@ window.BASMA = {
       value: "8", label: "شهادات مشاركة موثقة",
       project: "رحلة يوم الطفل", type: "المشاركة",
       detail: "4 لمدرسة جبلة الابتدائية و4 لمدرسة الجبيلي الابتدائية، بتاريخ 18 نوفمبر 2026م.",
-      source: { label: "الشهادات الثماني بعد حجب الأسماء", gallery: ["img/childday-cert-1.webp","img/childday-cert-2.webp","img/childday-cert-3.webp","img/childday-cert-4.webp","img/childday-cert-5.webp","img/childday-cert-6.webp","img/childday-cert-7.webp","img/childday-cert-8.webp"] }
+      source: { label: "الشهادات الثماني", gallery: ["img/childday-cert-1.webp","img/childday-cert-2.webp","img/childday-cert-3.webp","img/childday-cert-4.webp","img/childday-cert-5.webp","img/childday-cert-6.webp","img/childday-cert-7.webp","img/childday-cert-8.webp"] }
     },
     {
       id: "mowaten-certs",
       value: "12", label: "شهادة إكمال موثقة",
       project: "أنا مواطن مسؤول", type: "الإكمال",
       detail: "3 لمدرسة الحدق، و5 لمدرسة جبلة، و4 لمدرسة الجبيلي (الصف الرابع 5، والخامس 3، والسادس 4)؛ توثّق كل شهادة إكمال المحطات الست، بين 9 و21 جمادى الأولى 1448هـ.",
-      source: { label: "الشهادات الاثنتا عشرة بعد حجب الأسماء", gallery: ["img/mowaten-cert-1.webp","img/mowaten-cert-2.webp","img/cert-mowaten-1.webp","img/mowaten-cert-4.webp","img/mowaten-cert-5.webp","img/mowaten-cert-6.webp","img/mowaten-cert-7.webp","img/mowaten-cert-8.webp","img/mowaten-cert-9.webp","img/mowaten-cert-10.webp","img/mowaten-cert-11.webp","img/mowaten-cert-12.webp"] }
+      source: { label: "الشهادات الاثنتا عشرة", gallery: ["img/mowaten-cert-1.webp","img/mowaten-cert-2.webp","img/cert-mowaten-1.webp","img/mowaten-cert-4.webp","img/mowaten-cert-5.webp","img/mowaten-cert-6.webp","img/mowaten-cert-7.webp","img/mowaten-cert-8.webp","img/mowaten-cert-9.webp","img/mowaten-cert-10.webp","img/mowaten-cert-11.webp","img/mowaten-cert-12.webp"] }
     },
     {
       id: "ds-grades",
@@ -282,34 +282,34 @@ window.BASMA = {
       value: "5 من 7", label: "طلاب أتمّوا مساراتهم التدريبية بنسبة 100٪",
       project: "موقع المهارات الرقمية", type: "الإكمال",
       detail: "من سجل «المتميزون في المسارات التدريبية» بتاريخ 11 نوفمبر 2026م؛ والطالبان الآخران عند 60٪ و50٪.",
-      source: { label: "السجل بعد حجب الأسماء", gallery: ["img/ds-paths-record.webp"] }
+      source: { label: "السجل", gallery: ["img/ds-paths-record.webp"] }
     }
   ],
 
   /* ───────── معرض الشواهد ───────── */
   gallery: [
-    { src: "img/mowaten-cert-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (1 من 12)", note: "مدرسة الحدق، الصف الخامس الابتدائي، 14 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-2.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (2 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/cert-mowaten-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (3 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 9 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-4.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (4 من 12)", note: "مدرسة جبلة، الصف الخامس الابتدائي، 21 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-5.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (5 من 12)", note: "مدرسة جبلة، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-6.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (6 من 12)", note: "مدرسة جبلة، الصف الخامس الابتدائي، 21 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-7.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (7 من 12)", note: "مدرسة جبلة، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-8.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (8 من 12)", note: "مدرسة جبلة، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-9.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (9 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-10.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (10 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-11.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (11 من 12)", note: "مدرسة الجبيلي، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/mowaten-cert-12.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (12 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات أنا مواطن مسؤول" },
-    { src: "img/childday-cert-1.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (1 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-2.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (2 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-3.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (3 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-4.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (4 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-5.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (5 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-6.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (6 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-7.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (7 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/childday-cert-8.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (8 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
-    { src: "img/mult-cert.webp", title: "شهادة إتقان — مهرجان جدول الضرب", note: "مدرسة الجبيلي، الصف الرابع، 21 أكتوبر 2026م. حُجب اسم الطالب.", group: "شهادات" },
-    { src: "img/ds-paths-record.webp", title: "سجل المسارات التدريبية", note: "موقع المهارات الرقمية، آخر تحديث 11 نوفمبر 2026م. حُجبت أسماء الطلاب.", group: "تقارير" },
+    { src: "img/mowaten-cert-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (1 من 12)", note: "مدرسة الحدق، الصف الخامس الابتدائي، 14 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-2.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (2 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/cert-mowaten-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (3 من 12)", note: "مدرسة الحدق، الصف السادس الابتدائي، 9 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-4.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (4 من 12)", note: "مدرسة جبلة، الصف الخامس الابتدائي، 21 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-5.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (5 من 12)", note: "مدرسة جبلة، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-6.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (6 من 12)", note: "مدرسة جبلة، الصف الخامس الابتدائي، 21 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-7.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (7 من 12)", note: "مدرسة جبلة، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-8.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (8 من 12)", note: "مدرسة جبلة، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-9.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (9 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-10.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (10 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-11.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (11 من 12)", note: "مدرسة الجبيلي، الصف السادس الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/mowaten-cert-12.webp", title: "شهادة إنجاز — أنا مواطن مسؤول (12 من 12)", note: "مدرسة الجبيلي، الصف الرابع الابتدائي، 16 جمادى الأولى 1448هـ.", group: "شهادات أنا مواطن مسؤول" },
+    { src: "img/childday-cert-1.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (1 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-2.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (2 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-3.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (3 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-4.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (4 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-5.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (5 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-6.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (6 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-7.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (7 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-8.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (8 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م.", group: "شهادات يوم الطفل" },
+    { src: "img/mult-cert.webp", title: "شهادة إتقان — مهرجان جدول الضرب", note: "مدرسة الجبيلي، الصف الرابع، 21 أكتوبر 2026م.", group: "شهادات" },
+    { src: "img/ds-paths-record.webp", title: "سجل المسارات التدريبية", note: "موقع المهارات الرقمية، آخر تحديث 11 نوفمبر 2026م.", group: "تقارير" },
     { src: "img/masarat-report.webp", title: "التقرير الأسبوعي في «مسارات»", note: "واجهة التقرير ببيانات العرض الافتراضية.", group: "تقارير" },
     { src: "img/mult-guide.webp", title: "دليل الطالب — مهرجان جدول الضرب", note: "خطوات الدخول والألعاب ونظام النجوم.", group: "أنشطة" },
     { src: "img/mowaten-poster.webp", title: "ملصق الدخول والشهادة — أنا مواطن مسؤول", note: "خطوات الرحلة الخمس حتى الشهادة.", group: "أنشطة" },
@@ -324,5 +324,5 @@ window.BASMA = {
     /* عند توفر الملف: file:"docs/main.pdf", pages:["docs/main-1.webp","docs/main-2.webp"] (صور صفحات للمعاينة) */
   ],
 
-  footnote: "جميع الأعمال من إعداد المرشّح وتنفيذه، عدا مهرجان جدول الضرب فهو من إعداد المعلم فريح عبدالله، وتولّى المرشّح تنفيذه ونشره. حُجبت أسماء الطلاب ومعرّفاتهم في جميع الشواهد المعروضة، وتتوفر النسخ الكاملة لدى المدرسة عند الطلب."
+  footnote: "جميع الأعمال من إعداد المرشّح وتنفيذه، عدا مهرجان جدول الضرب فهو من إعداد المعلم فريح عبدالله، وتولّى المرشّح تنفيذه ونشره. الشواهد المعروضة نسخ أصلية من الشهادات والسجلات."
 };
