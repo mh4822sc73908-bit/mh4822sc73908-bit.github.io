@@ -204,10 +204,14 @@ window.BASMA = {
       partners: "اعتماد الشهادات: مدير المدرسة طلال خليف الشمري.",
       cover: "img/childday.webp",
       shots: [
-        { src: "img/childday.webp", alt: "الصفحة الرئيسة لرحلة اليوم العالمي للطفل «نحن أمانة»" }
+        { src: "img/childday.webp", alt: "الصفحة الرئيسة لرحلة اليوم العالمي للطفل «نحن أمانة»" },
+        { src: "img/childday-cert-1.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة جبلة بعد حجب اسم الطالب" },
+        { src: "img/childday-cert-5.webp", alt: "شهادة مشاركة في يوم الطفل من مدرسة الجبيلي بعد حجب اسم الطالب" }
       ],
       url: { href: "https://mh4822sc73908-bit.github.io/childday/", verified: true },
-      evidence: []
+      evidence: [
+        { label: "8 شهادات مشاركة: 4 لجبلة و4 للجبيلي (محجوبة الأسماء)", href: "img/childday-cert-1.webp", verified: true, image: true }
+      ]
     },
     {
       id: "doc",
@@ -256,8 +260,8 @@ window.BASMA = {
       id: "childday-certs",
       value: "8", label: "شهادات مشاركة موثقة",
       project: "رحلة يوم الطفل", type: "المشاركة",
-      detail: "5 لمدرسة جبلة و3 لمدرسة الجبيلي، بتاريخ 18 نوفمبر 2026م.",
-      source: null   /* أضف هنا صورة الشهادات بعد حجب الأسماء، مثل: { label:"نماذج الشهادات", href:"img/childday-certs.webp", image:true } */
+      detail: "4 لمدرسة جبلة الابتدائية و4 لمدرسة الجبيلي الابتدائية، بتاريخ 18 نوفمبر 2026م.",
+      source: { label: "الشهادات الثماني بعد حجب الأسماء", gallery: ["img/childday-cert-1.webp","img/childday-cert-2.webp","img/childday-cert-3.webp","img/childday-cert-4.webp","img/childday-cert-5.webp","img/childday-cert-6.webp","img/childday-cert-7.webp","img/childday-cert-8.webp"] }
     },
     {
       id: "mowaten-certs",
@@ -284,6 +288,14 @@ window.BASMA = {
 
   /* ───────── معرض الشواهد ───────── */
   gallery: [
+    { src: "img/childday-cert-1.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (1 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-2.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (2 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-3.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (3 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-4.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (4 من 8)", note: "مدرسة جبلة الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-5.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (5 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-6.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (6 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-7.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (7 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
+    { src: "img/childday-cert-8.webp", title: "شهادة مشاركة — يوم الطفل «نحن أمانة» (8 من 8)", note: "مدرسة الجبيلي الابتدائية، 18 نوفمبر 2026م. حُجب اسم الطالب.", group: "شهادات يوم الطفل" },
     { src: "img/cert-mowaten-1.webp", title: "شهادة إنجاز — أنا مواطن مسؤول", note: "مدرسة الحدق، الصف السادس، 9 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات" },
     { src: "img/cert-mowaten-2.webp", title: "شهادة إنجاز — أنا مواطن مسؤول", note: "مدرسة الحدق، الصف الخامس، 14 جمادى الأولى 1448هـ. حُجب الاسم ورمز التحقق.", group: "شهادات" },
     { src: "img/mult-cert.webp", title: "شهادة إتقان — مهرجان جدول الضرب", note: "مدرسة الجبيلي، الصف الرابع، 21 أكتوبر 2026م. حُجب اسم الطالب.", group: "شهادات" },
