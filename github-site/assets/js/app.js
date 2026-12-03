@@ -18,7 +18,8 @@
   var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'] };
   function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
   function myTeacher() { return AUTH ? SES && SES.teacherId : null; }
-  function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid); }
+  function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid) || (role() === 'principal' && tid === 'talal'); }
+  function crsMembers() { return D.teachers.concat(D.courseExtra || []); }
   function u8(b64) { var bin = atob(b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
   function pbkdf2(pass, salt, bytes) {
     var enc = new TextEncoder();
@@ -454,26 +455,26 @@ function libraryPage(title, sub, list, key) {
   function allCourses() { return D.courses.map(function (c) { return Object.assign({ builtin: true }, c); }).concat(loadCourses()); }
   function teacherCourses(tid) { return allCourses().filter(function (c) { return c.teacher === tid; }); }
   function doneKeys(tid) { var k = {}; teacherCourses(tid).forEach(function (c) { if (c.key) k[c.key] = c; }); return k; }
-  function tname(id) { var t = D.teachers.filter(function (x) { return x.id === id; })[0]; return t ? t.name : id; }
+  function tname(id) { var t = crsMembers().filter(function (x) { return x.id === id; })[0]; return t ? t.name : id; }
 
   P.development = function () {
     setTimeout(function () {
       $$('[data-crs]').forEach(function (b) { b.onclick = function () { showTeacherCourses(b.dataset.crs); }; });
-      if ($('#addCourse')) $('#addCourse').onclick = function () { openAddCourse(myTeacher()); };
+      if ($('#addCourse')) $('#addCourse').onclick = function () { openAddCourse(myTeacher() || (role() === 'principal' ? 'talal' : null)); };
     });
-    var M = D.mandatory, total = D.teachers.length * M.length, done = 0, full = 0, pts = 0;
-    var rows = D.teachers.map(function (t) {
+    var MB = crsMembers(), M = D.mandatory, total = MB.length * M.length, done = 0, full = 0, pts = 0;
+    var rows = MB.map(function (t) {
       var k = doneKeys(t.id), n = 0;
       var cells = M.map(function (m) { if (k[m.key]) { n++; pts += m.points; return '<td style="text-align:center" title="' + esc(m.title) + '"><span class="ok">✓</span></td>'; } return '<td style="text-align:center"><span class="no">—</span></td>'; }).join('');
       done += n; if (n === M.length) full++;
       var p = Math.round(n / M.length * 100);
-      return '<tr><td><button class="linkbtn" data-crs="' + t.id + '">' + esc(t.name) + '</button></td>' + cells +
+      return '<tr><td><button class="linkbtn" data-crs="' + t.id + '">' + esc(t.name) + '</button>' + (t.tag ? ' <span class="pill gold" style="font-size:.7rem">' + esc(t.tag) + '</span>' : '') + '</td>' + cells +
         '<td style="min-width:150px"><div class="bar" style="grid-template-columns:1fr 46px"><div class="track"><div class="fill" data-w="' + p + '"></div></div><b>' + ar(p) + '٪</b></div></td></tr>';
     }).join('');
     var others = allCourses().filter(function (c) { return !c.key; });
     return pageHead('التطوير المهني ومجتمعات التعلم', 'الدورات الإلزامية لمعلمي المركزية، والدورات واللقاءات التربوية، وجلسات مجتمعات التعلم المهنية') +
       '<section class="block"><div class="container">' +
-      '<div class="sec-head"><div><h2>الدورات الإلزامية لمعلمي المركزية</h2><p>سبع دورات من المعهد الوطني للتطوير المهني التعليمي مطلوبة من كل معلم مركزي (' + ar(M.reduce(function (a, m) { return a + m.points; }, 0)) + ' نقطة تطوير مهني)</p></div>' + (role() === 'teacher' || role() === 'admin' ? '<button class="btn primary" id="addCourse">＋ إضافة دورة بشهادتها</button>' : '') + '</div>' +
+      '<div class="sec-head"><div><h2>الدورات الإلزامية لمعلمي المركزية</h2><p>سبع دورات من المعهد الوطني للتطوير المهني التعليمي مطلوبة من كل معلم مركزي (' + ar(M.reduce(function (a, m) { return a + m.points; }, 0)) + ' نقطة تطوير مهني)</p></div>' + (role() === 'teacher' || role() === 'admin' || role() === 'principal' ? '<button class="btn primary" id="addCourse">＋ إضافة دورة بشهادتها</button>' : '') + '</div>' +
       '<div class="kpis" style="margin:0 0 1rem;grid-template-columns:repeat(4,1fr)">' +
       '<div class="kpi"><div class="n" data-count="' + Math.round(done / total * 100) + '">0</div><div class="l">٪ نسبة الإنجاز الكلية</div></div>' +
       '<div class="kpi"><div class="n" data-count="' + done + '">0</div><div class="l">دورة منجزة من ' + ar(total) + '</div></div>' +
@@ -573,7 +574,7 @@ function libraryPage(title, sub, list, key) {
   }
 
   function verifyCert(tid, text, hash) {
-    var t = D.teachers.filter(function (x) { return x.id === tid; })[0], N = norm(text), checks = [], ok = true;
+    var t = crsMembers().filter(function (x) { return x.id === tid; })[0], N = norm(text), checks = [], ok = true;
     var all = allCourses();
     var dupHash = all.filter(function (c) { return c.hash === hash; })[0];
     checks.push(dupHash ? { s: 'bad', m: 'هذه الشهادة مسجلة مسبقًا (' + tname(dupHash.teacher) + ' – ' + dupHash.title + ')' } : { s: 'ok', m: 'الشهادة غير مكررة' });
@@ -606,7 +607,7 @@ function libraryPage(title, sub, list, key) {
   function openAddCourse(tid) {
     openModal('إضافة دورة بشهادتها', null, true);
     $('#mBody').innerHTML = '<form id="cForm">' +
-      '<div class="form-row"><label for="cT">المعلم *</label><select class="input" id="cT">' + D.teachers.filter(function (t) { return canEditTeacher(t.id); }).map(function (t) { return '<option value="' + t.id + '"' + (t.id === tid ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="form-row"><label for="cT">المعلم *</label><select class="input" id="cT">' + crsMembers().filter(function (t) { return canEditTeacher(t.id); }).map(function (t) { return '<option value="' + t.id + '"' + (t.id === tid ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="form-row"><label for="cF">شهادة الدورة (PDF أو صورة) *</label><input class="input" type="file" id="cF" accept=".pdf,image/*" required></div>' +
       '<div id="cRes"></div>' +
       '<div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn primary" type="submit" id="cSave" disabled>حفظ الدورة</button><button class="btn ghost" type="button" id="cCancel">إلغاء</button></div></form>';

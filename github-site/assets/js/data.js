@@ -2203,5 +2203,14 @@ window.SITE_DATA = {
     "docs/certificates/multiplication-03.jpg"
    ]
   }
+ ],
+ "courseExtra": [
+  {
+   "id": "talal",
+   "name": "طلال خليف الشمري",
+   "subject": "قائد المدرسة",
+   "role": "مدير المدرسة",
+   "tag": "مدير المدرسة"
+  }
  ]
 };
