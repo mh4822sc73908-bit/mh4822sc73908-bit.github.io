@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اعتماد وثيقة تنظيم العمل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: cover band → section nav → four paper-like sheets (letter, summary, document text, parties, signatures). Each sheet prints on its own A4 page. */
+:root{
+  --bg:#eef3f1; --surface:#ffffff; --ink:#13302a; --muted:#5a6e67;
+  --brand:#0f5a48; --brand-soft:#e1efe9; --gold:#a9822f; --gold-soft:#f6eedb;
+  --line:#d6e2dd;
+  --display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1613; --surface:#13221e; --ink:#e4eee9; --muted:#9db0a9;
+  --brand:#46b08f; --brand-soft:#173a30; --gold:#d6b25e; --gold-soft:#2e2715; --line:#25392f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1613; --surface:#13221e; --ink:#e4eee9; --muted:#9db0a9;
+  --brand:#46b08f; --brand-soft:#173a30; --gold:#d6b25e; --gold-soft:#2e2715; --line:#25392f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.85}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.cover{background:var(--brand);color:var(--surface);border-bottom:4px solid var(--gold);padding-block:22px 24px}
+.cover .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.org{font-size:13px;opacity:.9;line-height:1.6}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(23px,4.2vw,31px);margin:8px 0 2px;line-height:1.35;text-wrap:balance}
+.cover p{margin:0;opacity:.92;font-size:14px}
+.stamp{border:1px solid currentColor;border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:600}
+nav.toc a:focus-visible,nav.toc button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav.toc button{flex:none;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--brand);background:var(--brand);color:var(--surface);border-radius:999px;padding:5px 16px;cursor:pointer;margin-inline-start:auto}
+
+main{display:flex;flex-direction:column;gap:22px;padding-block:8px 40px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,5vw,48px);box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:0}
+.sheet-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted);border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:22px}
+.sheet-head b{color:var(--brand);font-weight:600}
+h2{font-family:var(--display);font-weight:700;font-size:20px;margin:0 0 14px;color:var(--brand)}
+h3{font-family:var(--display);font-weight:500;font-size:16.5px;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.subject{background:var(--gold-soft);border-inline-start:4px solid var(--gold);padding:10px 14px;border-radius:4px;margin:6px 0 16px}
+.sig-block{margin-top:30px;display:flex;flex-direction:column;gap:4px}
+.line{display:inline-block;min-width:150px;border-bottom:1px dotted var(--muted);height:1.2em;vertical-align:bottom}
+ol,ul{margin:0 0 12px;padding-inline-start:1.4em}
+li{margin-bottom:4px}
+
+.tbl{overflow-x:auto;margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:14px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+thead th{background:var(--brand-soft);font-weight:600;font-size:13.5px}
+tbody th{font-weight:600;background:color-mix(in srgb,var(--brand-soft) 45%,transparent);white-space:nowrap}
+td.ref{white-space:nowrap;color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:13.5px}
+.sign td{height:54px}
+
+.approve{margin-top:26px;border:2px solid var(--brand);border-radius:8px;padding:18px 22px}
+.approve h3{margin-top:0;color:var(--brand)}
+.approve .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin-top:14px}
+.approve .fields div{border-bottom:1px dotted var(--muted);padding-bottom:22px;font-weight:600;font-size:14px}
+.approve .seal{grid-column:1/-1;height:90px;border:1px dashed var(--line);border-radius:6px;display:flex;align-items:flex-start;justify-content:flex-start;padding:8px 12px;color:var(--muted);font-weight:600;font-size:14px}
+@media (max-width:520px){.approve .fields{grid-template-columns:1fr}}
+
+.foot{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.foot a{color:var(--brand)}
+
+@media print{
+  @page{size:A4;margin:14mm 14mm 12mm}
+  :root{--bg:#fff;--surface:#fff;--ink:#111;--muted:#555;--brand:#0f5a48;--brand-soft:#e6efeb;--gold:#a9822f;--gold-soft:#f6eedb;--line:#bfcac5;color-scheme:light}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:12.5px;line-height:1.7}
+  .cover,nav.toc,.foot,body::before{display:none!important}
+  .wrap{max-width:none;padding:0}
+  main{gap:0;padding:0}
+  .sheet{border:0;box-shadow:none;border-radius:0;padding:0;break-after:page}
+  .sheet:last-of-type{break-after:auto}
+  table{min-width:0;font-size:11.5px}
+  th,td{padding:5px 7px}
+  tr,.approve,.sig-block{break-inside:avoid}
+  h3{break-after:avoid}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap row">
+    <div>
+      <div class="org">وزارة التعليم · الإدارة العامة للتعليم بمنطقة حائل · المدرسة المركزية للبنين بحائل</div>
+      <h1>ملف اعتماد وثيقة تنظيم العمل</h1>
+      <p>وثيقة تنظيم العمل وتكامل المسؤوليات لتطبيق نموذج المدرسة المركزية، مرفوعة للاعتماد من المساعد للشؤون التعليمية</p>
+    </div>
+    <span class="stamp">بانتظار الاعتماد</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="أقسام الملف">
+    <a href="#letter">خطاب الرفع</a>
+    <a href="#summary">ملخص ما أُنجز</a>
+    <a href="#document">نص الوثيقة</a>
+    <a href="#parties">الأطراف والمكلفون</a>
+    <a href="#signatures">التوقيعات والاعتماد</a>
+    <button type="button" id="printBtn">طباعة أو حفظ PDF</button>
+  </nav>
+</div>
+
+<main class="wrap">
+
+  <!-- 1. Letter -->
+  <section class="sheet" id="letter">
+    <div class="sheet-head"><span>وزارة التعليم · الإدارة العامة للتعليم بمنطقة حائل · <b>المدرسة المركزية للبنين بحائل</b></span><span>الرقم: ………… · التاريخ: ………… · المرفقات: ٤</span></div>
+    <p>سعادة المساعد للشؤون التعليمية بالإدارة العامة للتعليم بمنطقة حائل<br><b>الأستاذ/ خالد العتيبي</b>&emsp;&emsp;المحترم</p>
+    <p>السلام عليكم ورحمة الله وبركاته،</p>
+    <p class="subject"><b>الموضوع:</b> طلب اعتماد «وثيقة تنظيم العمل وتكامل المسؤوليات لتطبيق نموذج المدرسة المركزية»</p>
+    <p>إشارة إلى الدليل التشغيلي للمدرسة المركزية (الإصدار الرابع، أغسطس 2025)، وتنفيذًا للخطة التشغيلية، عقدت المدرسة المركزية للبنين بحائل اجتماعها التأسيسي مع مديري المدارس الملحقة الثلاث يوم الأربعاء 4 نوفمبر 2026. وأُعدّت وثيقة تنظّم إجراءات التنفيذ والمتابعة بين المدرسة المركزية وكل مدرسة ملحقة، في حدود الصلاحيات المعتمدة وبما يتفق مع الدليل التشغيلي.</p>
+    <p>واستكملت المدارس الثلاث بطاقات بياناتها ومرفقاتها حتى 19 نوفمبر 2026، واكتملت فيها البنود الثمانية المطلوبة.</p>
+    <p>عليه نأمل من سعادتكم التكرم بالاطلاع على الوثيقة ومرفقاتها، واعتمادها للعمل بها، والتوجيه بما ترونه.</p>
+    <p><b>المرفقات:</b></p>
+    <ol>
+      <li>نص وثيقة تنظيم العمل وتكامل المسؤوليات.</li>
+      <li>جدول الأطراف والمكلفين في المدارس الملحقة.</li>
+      <li>تقرير جاهزية المدارس الملحقة.</li>
+      <li>صفحة التوقيعات والاعتماد.</li>
+    </ol>
+    <p>وتقبلوا خالص التحية والتقدير،</p>
+    <div class="sig-block">
+      <span>مدير المدرسة المركزية للبنين بحائل</span>
+      <b>طلال خليف الشمري</b>
+      <span>التوقيع: <span class="line"></span></span>
+    </div>
+  </section>
+
+  <!-- 2. Summary -->
+  <section class="sheet" id="summary">
+    <div class="sheet-head"><span><b>مرفق</b> · ملخص ما أُنجز</span><span>المدرسة المركزية للبنين بحائل</span></div>
+    <h2>ملخص ما أُنجز</h2>
+    <p>اكتملت البنود الثمانية للمرفقات في المدارس الملحقة الثلاث، وفيها 34 طالبًا مؤكدًا في كشوف نور، و10 معلمين ميسّرين للحصص عن بُعد، و12 طلب دعم رُفعت إلى إدارة التعليم، أولها انقطاع الإنترنت في مدرسة الجبيلي.</p>
+    <div class="tbl"><table>
+      <thead><tr><th style="width:9.5em">التاريخ</th><th>ما أُنجز</th></tr></thead>
+      <tbody>
+        <tr><th>19 نوفمبر 2026</th><td>استكمال البيانات الناقصة، واكتمال البنود الثمانية في المدارس الثلاث</td></tr>
+        <tr><th>16–17 نوفمبر 2026</th><td>تحديث مدرستي الجبيلي والحدق بياناتهما ورفع احتياجاتهما</td></tr>
+        <tr><th>8–9 نوفمبر 2026</th><td>إرسال المدارس الثلاث بطاقات بياناتها ومرفقاتها إلى جدول المتابعة</td></tr>
+        <tr><th>4 نوفمبر 2026</th><td>الاجتماع التأسيسي مع مديري المدارس الملحقة، والاطلاع على الوثيقة وإقرار بنودها</td></tr>
+        <tr><th>3 نوفمبر 2026</th><td>إعداد الوثيقة ونماذج مرفقاتها، وربط النماذج بجدول المتابعة</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">تقرير الجاهزية التفصيلي: <a href="markazia-readiness.html">جاهزية المدارس الملحقة</a></p>
+  </section>
+
+  <!-- 3. Document text -->
+  <section class="sheet" id="document">
+    <div class="sheet-head"><span><b>مرفق ١</b> · نص الوثيقة</span><span>المدرسة المركزية للبنين بحائل</span></div>
+    <h2>وثيقة تنظيم العمل وتكامل المسؤوليات</h2>
+    <p>تُنظّم هذه الوثيقة إجراءات التنفيذ والمتابعة بين المدرسة المركزية للبنين بحائل وكل مدرسة ملحقة بها، في حدود الصلاحيات المعتمدة، وبما يتفق مع الدليل التشغيلي والتعليمات المنظمة.</p>
+
+    <h3>أولًا: المرجعية</h3>
+    <ul>
+      <li>الدليل التشغيلي للمدرسة المركزية، الإصدار الرابع، أغسطس 2025 (<a href="operational-guide.pdf">تحميل الدليل</a>).</li>
+      <li>ما يرد من وزارة التعليم والإدارة العامة للتعليم بمنطقة حائل من تعليمات.</li>
+    </ul>
+
+    <h3>ثانيًا: الأطراف</h3>
+    <p>الطرف الأول: المدرسة المركزية للبنين بحائل. الطرف الثاني: كل مدرسة ملحقة على حدة، وهي مدرسة جبلة الابتدائية، ومدرسة الجبيلي الابتدائية، ومدرسة الحدق الابتدائية. البنود موحدة للمدارس الثلاث، وتختلف بيانات كل مدرسة ومكلفيها كما في جدول الأطراف.</p>
+
+    <h3>ثالثًا: توزيع المسؤوليات</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>المجال</th><th>المدرسة المركزية</th><th>المدرسة الملحقة</th><th>الدليل</th></tr></thead>
+      <tbody>
+        <tr><th>الجدول والمنصة</th><td>إعداد الجدول المركزي بالتنسيق مع المديرين، وتهيئة منصة مدرستي وربط المعلمين</td><td>التنسيق في الجدول وتوفير البيانات اللازمة</td><td class="ref">ص11، 14–19</td></tr>
+        <tr><th>تنفيذ التعليم</th><td>تدريس المقررات المقدمة عن بُعد وإعداد الأنشطة</td><td>تدريس المواد الحضورية، وإدارة الصف وتيسير الحصص عن بُعد بواسطة المعلم المكلف ضمن نصابه</td><td class="ref">ص7، 9، 10، 12</td></tr>
+        <tr><th>الحضور</th><td>تسجيل الحضور والغياب في مدرستي بالتنسيق مع معلم الملحقة</td><td>متابعة الحضور الفعلي وإبلاغ المركزية وأولياء الأمور بالغياب</td><td class="ref">ص10، 13</td></tr>
+        <tr><th>المشاركة</th><td>تنظيم الأنشطة ومتابعة أداء الطلاب</td><td>تحفيز الطلاب ومساندتهم أثناء الدرس</td><td class="ref">ص10، 12</td></tr>
+        <tr><th>الدعم العلاجي</th><td>تقويم الطلاب وإعداد الخطط العلاجية ومتابعتها</td><td>متابعة تنفيذ الخطط المرسلة ومساندة الطلاب</td><td class="ref">ص10–12</td></tr>
+        <tr><th>الاختبارات</th><td>إعداد الاختبارات وتنظيم جداولها ومتابعة إجراءات تسليمها وتسلمها</td><td>تنفيذ الاختبارات حضوريًا والإشراف عليها، واستلام النماذج عبر إدارة التعليم</td><td class="ref">ص9–13</td></tr>
+        <tr><th>الدعم التقني</th><td>متابعة الجوانب الفنية والتنسيق بشأن المعوقات</td><td>مساعدة الطلاب في استخدام الأجهزة وحضور الدروس</td><td class="ref">ص11–12</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>رابعًا: أحكام التنفيذ</h3>
+    <ol>
+      <li>تحدد كل مدرسة ملحقة معلمًا لإدارة الصف وتيسير الحصص عن بُعد، وبديلًا له. ولا تغني تسمية منسق الاتصال عن ذلك.</li>
+      <li>تُحدَّد المواد المقدمة عن بُعد وتُضاف في منصة مدرستي حسب ما يرد من وزارة التعليم وإدارة التعليم.</li>
+      <li>قائمة الطلاب متغيرة حسب ظروف النقل والالتحاق، والمعتمد فيها الطلاب المسجلون في نظام نور.</li>
+      <li>تُسجَّل حالة التجهيزات والحسابات كما هي فعلًا، وتُرفع الاحتياجات إلى إدارة التعليم بإجراء ومسؤول لكل بند.</li>
+      <li>لا تُنشر بيانات الطلاب الشخصية، ويقتصر ما يُنشر من تقارير على الأعداد.</li>
+    </ol>
+
+    <h3>خامسًا: المتابعة</h3>
+    <ul>
+      <li>تُحدِّث كل مدرسة بياناتها عبر صفحة <a href="markazia-attachments.html">نماذج المرفقات</a> عند أي تغيير، وتصل إلى جدول متابعة المدرسة المركزية.</li>
+      <li>تُصدر المدرسة المركزية تقرير جاهزية دوريًا بالأعداد وحالة البنود.</li>
+      <li>يُعقد اجتماع متابعة دوري بين المدرسة المركزية والمدارس الملحقة لمراجعة التطبيق ومعالجة المعوقات.</li>
+    </ul>
+
+    <h3>سادسًا: السريان</h3>
+    <p>يُعمل بهذه الوثيقة من تاريخ اعتمادها من المساعد للشؤون التعليمية، وتُراجع عند صدور تعليمات جديدة أو عند الحاجة.</p>
+  </section>
+
+  <!-- 4. Parties -->
+  <section class="sheet" id="parties">
+    <div class="sheet-head"><span><b>مرفق ٢</b> · الأطراف والمكلفون</span><span>المدرسة المركزية للبنين بحائل</span></div>
+    <h2>جدول الأطراف والمكلفين</h2>
+    <p>البيانات كما سجّلتها المدارس في جدول المتابعة حتى 19 نوفمبر 2026.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>البيان</th><th>مدرسة جبلة الابتدائية</th><th>مدرسة الجبيلي الابتدائية</th><th>مدرسة الحدق الابتدائية</th></tr></thead>
+      <tbody>
+        <tr><th>الرقم الوزاري</th><td>73252</td><td>73960</td><td>83105</td></tr>
+        <tr><th>مدير المدرسة</th><td>عبدالعزيز محمد الغالب</td><td>سعد سالم خلف الشمري</td><td>ذعذاع شخير الفديد</td></tr>
+        <tr><th>الطلاب المؤكدون في نور</th><td>21</td><td>10</td><td>3</td></tr>
+        <tr><th>المعلمون الميسّرون</th><td>4</td><td>3</td><td>3</td></tr>
+        <tr><th>معلم إدارة الصف</th><td>مهدي طارش الشمري</td><td>عبدالوهاب عبدالهادي الطلحي</td><td>أحمد فايز الشمري</td></tr>
+        <tr><th>البديل</th><td>عايد زايد الشمري</td><td>لم يُسمَّ</td><td>جزام عقيل الشمري</td></tr>
+        <tr><th>منسق الاتصال</th><td>مدير المدرسة</td><td>مدير المدرسة</td><td>مدير المدرسة</td></tr>
+        <tr><th>المواد المطلوبة عن بُعد</th><td>التربية الإسلامية، لغتي، الدراسات الاجتماعية، المهارات الرقمية</td><td>التربية الإسلامية، الرياضيات، الدراسات الاجتماعية، المهارات الرقمية</td><td>التربية الإسلامية، الرياضيات، العلوم، الدراسات الاجتماعية، المهارات الرقمية</td></tr>
+        <tr><th>طلبات الدعم المرفوعة</th><td>3</td><td>6</td><td>3</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">يبقى بديل معلم إدارة الصف في مدرسة الجبيلي مطلوبًا قبل التوقيع.</p>
+  </section>
+
+  <!-- 5. Signatures -->
+  <section class="sheet" id="signatures">
+    <div class="sheet-head"><span><b>مرفق ٣</b> · التوقيعات والاعتماد</span><span>المدرسة المركزية للبنين بحائل</span></div>
+    <h2>التوقيعات والاعتماد</h2>
+    <p>يقر الموقعون بالاطلاع على الوثيقة والالتزام بما ورد فيها.</p>
+    <div class="tbl"><table class="sign">
+      <thead><tr><th>الصفة</th><th>الاسم</th><th style="width:22%">التوقيع</th><th style="width:16%">التاريخ</th></tr></thead>
+      <tbody>
+        <tr><th>مدير المدرسة المركزية للبنين بحائل</th><td>طلال خليف الشمري</td><td></td><td></td></tr>
+        <tr><th>مدير مدرسة جبلة الابتدائية</th><td>عبدالعزيز محمد الغالب</td><td></td><td></td></tr>
+        <tr><th>مدير مدرسة الجبيلي الابتدائية</th><td>سعد سالم خلف الشمري</td><td></td><td></td></tr>
+        <tr><th>مدير مدرسة الحدق الابتدائية</th><td>ذعذاع شخير الفديد</td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="approve">
+      <h3>الاعتماد</h3>
+      <p>بعد الاطلاع على الوثيقة ومرفقاتها، تُعتمد للعمل بها من تاريخه.</p>
+      <p><b>المساعد للشؤون التعليمية بالإدارة العامة للتعليم بمنطقة حائل</b></p>
+      <div class="fields">
+        <div>الاسم: خالد العتيبي</div>
+        <div>التوقيع:</div>
+        <div>التاريخ:</div>
+        <div>الرقم:</div>
+        <div class="seal">الختم</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>المدرسة المركزية للبنين بحائل · مدير المدرسة: طلال خليف الشمري</span>
+    <span><a href="markazia-principals-review.html">وثيقة تنظيم العمل</a> · <a href="markazia-attachments.html">نماذج المرفقات</a> · <a href="markazia-readiness.html">تقرير الجاهزية</a></span>
+  </div>
+</main>
+
+<script>
+(function () {
+  var btn = document.getElementById("printBtn");
+  var framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (framed) btn.hidden = true;
+  btn.addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>
