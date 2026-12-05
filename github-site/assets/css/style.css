@@ -383,3 +383,21 @@ tr.cur td{background:var(--soft);font-weight:600}tr.done td{opacity:.55}
 }
 .wk-pt th,.wk-pt td{white-space:normal!important;overflow-wrap:anywhere}
 .wk-pt.c th:first-child{width:22%}
+
+/* ---------- رصد الدرجات ---------- */
+.gr-top{margin-bottom:1rem;display:flex;flex-direction:column;gap:.8rem}
+.gr-sel{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end}.gr-sel .form-row{min-width:220px;margin:0}
+.gr-scheme{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.gr-scheme b{margin-inline-end:.4rem}
+.gr-status{font-size:.85rem}
+.gr-t th{text-align:center;white-space:nowrap}.gr-t th small{display:block;font-weight:400;color:var(--muted);font-size:.72rem}
+.gr-t td{text-align:center;vertical-align:middle;padding:.35rem}.gr-t td.nm{text-align:right;font-weight:600;white-space:nowrap}
+.gr-t .gr-n{width:74px;text-align:center;padding:.35rem}.gr-t .gr-n.bad{border-color:#C0392B;background:#FDECEA}
+.gr-t .gr-note{min-width:140px;padding:.35rem}
+.gr-sum{font-weight:700;color:var(--primary);min-width:56px}
+.gr-page{background:#fff;padding:12mm 12mm}
+.gr-ph{display:flex;justify-content:space-between;align-items:flex-start;font-size:10pt;font-weight:700;line-height:1.7;margin-bottom:5mm}
+.gr-ph img{height:22mm}
+.gr-page .wk-pt td{text-align:center}
+.gr-t .gr-n{width:70px!important;max-width:70px}
+.gr-t td:last-child{min-width:170px}
+.gr-t .gr-note{width:100%}

@@ -15,7 +15,7 @@
   var STAFF = ['teacher', 'supervisor', 'principal', 'admin'];
   function role() { return AUTH ? (SES && SES.role) || null : 'admin'; }
   function isStaff() { return STAFF.indexOf(role()) > -1; }
-  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'] };
+  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'] };
   function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
   function myTeacher() { return AUTH ? SES && SES.teacherId : null; }
   function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid) || (role() === 'principal' && tid === 'talal'); }
@@ -38,12 +38,22 @@
     pw = String(pw || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim();
     if (!/^\d{10}$/.test(id)) return Promise.reject('أدخل رقم السجل المدني (10 أرقام)');
     if (!window.crypto || !crypto.subtle) return Promise.reject('افتح الموقع عبر رابط https');
+    var tagHolder = {};
     return pbkdf2(id, AUTH.tagSalt, 32).then(function (tag) {
+      tagHolder.t = tag;
       var rec = AUTH.users[hex(tag)];
       if (!rec || pw !== id) throw 'بيانات الدخول غير صحيحة';
-      return pbkdf2(id, AUTH.keySalt, 32).then(function (k) { return aesDecrypt(new Uint8Array(k), u8(rec)); });
-    }).then(function (buf) {
+      return pbkdf2(id, AUTH.keySalt, 32).then(function (k) {
+        var key = new Uint8Array(k), ex = (window.MK_EXTRA || {})[hex(tagHolder.t)];
+        return aesDecrypt(key, u8(rec)).then(function (buf) {
+          if (!ex) return [buf, null];
+          return aesDecrypt(key, u8(ex)).then(function (b2) { return [buf, b2]; }, function () { return [buf, null]; });
+        });
+      });
+    }).then(function (pair) {
+      var buf = pair[0];
       SES = JSON.parse(new TextDecoder().decode(buf));
+      if (pair[1]) { try { Object.assign(SES, JSON.parse(new TextDecoder().decode(pair[1]))); } catch (e) { } }
       try { sessionStorage.setItem('mk-session', JSON.stringify(SES)); } catch (e) { }
       return SES;
     });
@@ -725,8 +735,16 @@ function libraryPage(title, sub, list, key) {
     return pageHead('الجداول والاختبارات', 'جداول الحصص الأسبوعية وجداول اختبارات المدارس الملحقة') +
       '<section class="block" style="padding-bottom:0"><div class="container grid g2">' +
       '<div class="card tt-cta"><div><span class="pill gold">جديد</span><h3>شاشة المدرسة</h3><p class="muted">تعرض الحصة الحالية والوقت المتبقي، وتنبّه بصوت جرس قبل كل حصة بخمس دقائق وعند بدايتها، مع عرض المنصات والإنجازات وشهادات الشكر. افتحها على تلفزيون المدرسة بملء الشاشة.</p></div><a class="btn primary" href="screen.html" target="_blank" rel="noopener">فتح شاشة المدرسة ↗</a></div>' +
+      (allowed('grades') ? '<div class="card tt-cta"><div><span class="pill gold">للمعلمين</span><h3>رصد درجات الطلاب</h3><p class="muted">نموذج رصد لكل معلم بطلاب مادته حسب دليل توزيع الدرجات: المشاركة والواجبات والاختبار، ويُحفظ مشفّرًا وتطّلع عليه الإدارة.</p></div><a class="btn primary" href="#grades">فتح نموذج الرصد</a></div>' : '') +
       (allowed('myday') ? '<div class="card tt-cta"><div><span class="pill">للمعلمين</span><h3>جدولي اليوم</h3><p class="muted">حصصك اليوم والحصة القادمة، مع إضافة جدولك إلى تقويم الجوال لتصلك تنبيهات قبل كل حصة.</p></div><a class="btn primary" href="#myday">فتح جدولي</a></div>' : '') +
       '</div></section>' + libraryPage('الجداول والاختبارات', 'جداول الحصص الأسبوعية وجداول اختبارات المدارس الملحقة', D.schedules).replace(/^[\s\S]*?(<section class="block">)/, '$1');
+  };
+
+  /* ---------- رصد الدرجات (المعلمون والإدارة) ---------- */
+  P.grades = function () {
+    setTimeout(function () { if (window.GRADES && $('#grRoot')) GRADES.mount($('#grRoot'), { SES: SES, AUTH: !!AUTH, esc: esc, toast: toast, ar: ar, teachers: crsMembers() }); });
+    return pageHead('رصد درجات الطلاب', 'نموذج رصد لكل معلم حسب دليل توزيع الدرجات، ويضم طلاب المادة التي يدرّسها') +
+      '<section class="block"><div class="container" id="grRoot"><div class="empty">جارٍ التحميل…</div></div></section>';
   };
 
   /* ---------- التقرير الأسبوعي الموحد (المدير والوكيل) ---------- */
