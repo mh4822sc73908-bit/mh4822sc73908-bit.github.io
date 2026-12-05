@@ -879,19 +879,6 @@ window.SITE_DATA = {
    ]
   },
   {
-   "title": "زيارة إشرافية",
-   "type": "زيارات",
-   "date": "أغسطس 2026",
-   "desc": "زيارة إشرافية للمدرسة اطّلع فيها الزائر على تجهيزات الفصول الافتراضية وسير الحصص عن بُعد.",
-   "cover": "docs/activities/staff.jpg",
-   "gallery": [
-    "docs/activities/staff.jpg",
-    "docs/activities/visit-1.jpg",
-    "docs/activities/visit-2.jpg"
-   ],
-   "files": []
-  },
-  {
    "title": "يوم المعلم",
    "type": "تعليمية",
    "date": "أكتوبر 2026",
