@@ -138,6 +138,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/timetable.js"></script>
+<script src="assets/js/screen-slides.js"></script>
 <script>
 (function () {
   'use strict';
@@ -188,6 +189,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
   /* ---- العرض المتتابع ---- */
   var SL = [];
   (function buildSlides() {
+    if (window.SCREEN_SLIDES && SCREEN_SLIDES.length) { SL = SCREEN_SLIDES.slice(); return; } /* صور مجلد «الصور» فقط */
     var plat = (D.initiatives || []).filter(function (i) { return i.cover; }).map(function (i) { return { tag: 'منصاتنا ومبادراتنا', title: i.title, sub: i.sub || i.desc, img: i.cover }; });
     var ach = (D.achievements || []).filter(function (a) { return a.img; }).map(function (a) { return { tag: 'إنجازاتنا', title: a.title, sub: a.desc, img: a.img }; });
     var certs = [];
