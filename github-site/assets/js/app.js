@@ -450,14 +450,67 @@ function libraryPage(title, sub, list, key) {
   /* ---------- Mandatory courses ---------- */
   var CKEY = 'mk-courses-v1';
   var SHORT = { media: 'الوسائط المتعددة', design: 'التصميم التعليمي', ai: 'الذكاء الاصطناعي', strategies: 'استراتيجيات التعليم الإلكتروني', elearning: 'التدريس الإلكتروني', citizenship: 'المواطنة الرقمية', critical: 'التفكير الناقد' };
-  function loadCourses() { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { return []; } }
-  function saveCourses(a) { try { localStorage.setItem(CKEY, JSON.stringify(a)); return true; } catch (e) { toast('تعذّر الحفظ: مساحة المتصفح ممتلئة'); return false; } }
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { return []; } }
+  function saveLocal(a) { try { localStorage.setItem(CKEY, JSON.stringify(a)); return true; } catch (e) { toast('تعذّر الحفظ: مساحة المتصفح ممتلئة'); return false; } }
+
+  /* ---- السحابة: الدورات المضافة تُحفظ في Firestore فتظهر للجميع فورًا ---- */
+  var FB_CFG = { apiKey: 'AIzaSyBvvZ3itXIu0p-XuGellYVBY-VGjn3yAzU', authDomain: 'masarat-markaziyah.firebaseapp.com', projectId: 'masarat-markaziyah', storageBucket: 'masarat-markaziyah.firebasestorage.app', messagingSenderId: '1061511909502', appId: '1:1061511909502:web:a907f4410b00c54a84082f' };
+  var CLOUD = { ready: false, failed: false, list: [], col: null, waiters: [] };
+  function loadScript(src) { return new Promise(function (res, rej) { var x = document.createElement('script'); x.src = src; x.onload = res; x.onerror = rej; document.head.appendChild(x); }); }
+  function cloudInit() {
+    if (CLOUD.started) return; CLOUD.started = true;
+    var V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    (window.firebase && firebase.firestore ? Promise.resolve() : loadScript(V + 'firebase-app-compat.js').then(function () { return loadScript(V + 'firebase-firestore-compat.js'); }))
+      .then(function () {
+        var app = (firebase.apps || []).filter(function (a) { return a.name === 'school'; })[0] || firebase.initializeApp(FB_CFG, 'school');
+        CLOUD.col = app.firestore().collection('school_courses');
+        CLOUD.col.onSnapshot(function (snap) {
+          CLOUD.list = snap.docs.map(function (d) { var x = d.data(); delete x.added; x.cloud = true; return x; });
+          var first = !CLOUD.ready; CLOUD.ready = true; CLOUD.failed = false;
+          if (first) migrateLocal();
+          cloudRefresh();
+        }, function (err) { CLOUD.failed = true; console.warn('cloud', err); cloudRefresh(); });
+      }).catch(function () { CLOUD.failed = true; cloudRefresh(); });
+  }
+  function cloudRefresh() {
+    var h = location.hash || '';
+    if (h === '#development' && !($('#modal') && $('#modal').classList.contains('open'))) {
+      var open = $('#crsDetail .card') ? $('#crsDetail').dataset.tid : null;
+      route(); if (open) setTimeout(function () { showTeacherCourses(open, true); }, 30);
+    }
+  }
+  function cloudPut(rec) {
+    var doc = {}; ['id', 'teacher', 'key', 'title', 'credit', 'date', 'issuer', 'kind', 'file', 'hash', 'verified'].forEach(function (k) { doc[k] = rec[k] == null ? '' : String(rec[k]); });
+    doc.added = firebase.firestore.FieldValue.serverTimestamp();
+    return CLOUD.col.doc(rec.id).set(doc);
+  }
+  function migrateLocal() { /* رفع الدورات التي أُضيفت سابقًا في هذا المتصفح */
+    var L = loadLocal(); if (!L.length) return;
+    var have = {}; CLOUD.list.forEach(function (c) { have[c.id] = 1; have['h' + c.hash] = 1; });
+    var todo = L.filter(function (c) { return !have[c.id] && !have['h' + c.hash]; });
+    Promise.all(todo.map(function (c) { return cloudPut(c).then(function () { return c.id; }, function () { return null; }); })).then(function (ids) {
+      var up = ids.filter(Boolean).length, keep = L.filter(function (c) { return !have[c.id] && !have['h' + c.hash] && ids.indexOf(c.id) < 0; });
+      saveLocal(keep);
+      if (up) toast('رُفعت ' + up + ' دورة محفوظة في هذا الجهاز إلى الموقع');
+    });
+  }
+  function loadCourses() { var ids = {}; CLOUD.list.forEach(function (c) { ids[c.id] = 1; }); return CLOUD.list.concat(loadLocal().filter(function (c) { return !ids[c.id]; }).map(function (c) { return Object.assign({ pending: true }, c); })); }
+  function addCourseRec(rec) {
+    if (CLOUD.ready) return cloudPut(rec).then(function () { return 'cloud'; }, function (e) { console.warn(e); var a = loadLocal(); a.push(rec); saveLocal(a); return 'local'; });
+    var a = loadLocal(); a.push(rec); return Promise.resolve(saveLocal(a) ? 'local' : 'fail');
+  }
+  function delCourseRec(id) {
+    var c = loadCourses().filter(function (x) { return x.id === id; })[0];
+    if (c && c.cloud) return CLOUD.col.doc(id).delete().then(function () { return true; }, function () { toast('لا يمكن حذف دورة مضى على إضافتها أكثر من يوم — تواصل مع مدير الموقع'); return false; });
+    saveLocal(loadLocal().filter(function (x) { return x.id !== id; })); return Promise.resolve(true);
+  }
   function allCourses() { return D.courses.map(function (c) { return Object.assign({ builtin: true }, c); }).concat(loadCourses()); }
   function teacherCourses(tid) { return allCourses().filter(function (c) { return c.teacher === tid; }); }
   function doneKeys(tid) { var k = {}; teacherCourses(tid).forEach(function (c) { if (c.key) k[c.key] = c; }); return k; }
   function tname(id) { var t = crsMembers().filter(function (x) { return x.id === id; })[0]; return t ? t.name : id; }
 
   P.development = function () {
+    cloudInit();
     setTimeout(function () {
       $$('[data-crs]').forEach(function (b) { b.onclick = function () { showTeacherCourses(b.dataset.crs); }; });
       if ($('#addCourse')) $('#addCourse').onclick = function () { openAddCourse(myTeacher() || (role() === 'principal' ? 'talal' : null)); };
@@ -482,7 +535,8 @@ function libraryPage(title, sub, list, key) {
       '<div class="kpi"><div class="n" data-count="' + pts + '">0</div><div class="l">نقطة تطوير مهني منجزة</div></div></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">' + M.map(function (m, i) { return '<span class="pill">' + ar(i + 1) + '. ' + esc(m.title) + ' · ' + ar(m.points) + ' ن</span>'; }).join('') + '</div>' +
       '<div class="table-wrap"><table class="matrix"><thead><tr><th>المعلم</th>' + M.map(function (m) { return '<th style="text-align:center;white-space:normal;min-width:84px;font-size:.8rem;cursor:default">' + esc(SHORT[m.key]) + '</th>'; }).join('') + '<th style="cursor:default">نسبة الانتهاء</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="muted" style="font-size:.85rem">اضغط اسم المعلم لعرض شهاداته. أُخفيت أرقام الهوية من صور الشهادات المنشورة.</p>' +
+      '<p class="muted" style="font-size:.85rem">اضغط اسم المعلم لعرض شهاداته. أُخفيت أرقام الهوية من صور الشهادات المنشورة. ' +
+      (CLOUD.ready ? '<span style="color:var(--primary)">● الإضافات متزامنة مع الموقع وتظهر للجميع فورًا.</span>' : CLOUD.failed ? '<span style="color:#B4472F">● تعذّر الاتصال بقاعدة البيانات؛ الإضافات تُحفظ في هذا الجهاز مؤقتًا.</span>' : '<span>● جارٍ الاتصال بقاعدة البيانات…</span>') + '</p>' +
       '<div id="crsDetail"></div>' +
       '<div class="sec-head" style="margin-top:2rem"><div><h2>دورات ولقاءات تربوية أخرى</h2></div></div><div class="table-wrap"><table><thead><tr><th>م</th><th>البرنامج</th><th>النوع</th><th>المعلم</th><th>المدة</th><th>الشهادة</th></tr></thead><tbody>' +
       others.map(function (c, i) { return '<tr><td>' + ar(i + 1) + '</td><td>' + esc(c.title) + '<br><small class="muted">' + esc(c.issuer) + '</small></td><td><span class="pill">' + esc(c.kind || 'دورة') + '</span></td><td>' + esc(tname(c.teacher)) + '</td><td>' + esc(c.credit) + '</td><td>' + (c.file ? '<button class="btn sm ghost" data-view="' + esc(c.file) + '" data-title="' + esc(c.title) + '">عرض</button>' : '') + '</td></tr>'; }).join('') +
@@ -492,18 +546,19 @@ function libraryPage(title, sub, list, key) {
       '</div></div></section>';
   };
 
-  function showTeacherCourses(tid) {
+  function showTeacherCourses(tid, quiet) {
     var list = teacherCourses(tid), k = doneKeys(tid);
     var miss = D.mandatory.filter(function (m) { return !k[m.key]; });
     $('#crsDetail').innerHTML = '<div class="card fade" style="margin-top:1rem"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem"><h3 style="margin:0">شهادات ' + esc(tname(tid)) + '</h3>' + (canEditTeacher(tid) ? '<button class="btn sm primary" id="addForT">＋ إضافة دورة لهذا المعلم</button>' : '') + '</div>' +
       (list.length ? '<div class="grid g3" style="margin-top:.8rem">' + list.map(function (c) {
         return '<div class="card media"><div class="thumb contain" style="background-image:url(\'' + esc(c.file) + '\');cursor:pointer" data-view="' + esc(c.file) + '" data-title="' + esc(c.title) + '"></div><div class="in"><span class="pill ' + (c.key ? '' : 'gold') + '">' + (c.key ? 'إلزامية' : esc(c.kind || 'دورة')) + '</span><h3 style="margin-top:.35rem;font-size:.95rem">' + esc(c.title) + '</h3><div class="meta">' + esc([c.credit, c.date ? fdate(c.date) : ''].filter(Boolean).join(' · ')) + '</div><div class="meta" style="color:var(--primary-2)">✔ ' + esc(c.verified) + '</div>' +
-          (c.builtin || !canEditTeacher(c.teacher) ? '' : '<button class="btn sm danger" style="margin-top:.4rem" data-delc="' + esc(c.id) + '">حذف</button>') + '</div></div>';
+          (c.pending ? '<div><span class="pill" style="background:#FFF4E0;color:#8A5A00">محفوظة في هذا الجهاز — بانتظار الرفع</span></div>' : '') + (c.builtin || !canEditTeacher(c.teacher) ? '' : '<button class="btn sm danger" style="margin-top:.4rem" data-delc="' + esc(c.id) + '">حذف</button>') + '</div></div>';
       }).join('') + '</div>' : '<div class="empty" style="margin-top:.8rem">لا توجد شهادات مسجلة بعد</div>') +
       (miss.length ? '<div class="note" style="margin-top:1rem">الدورات الإلزامية المتبقية: ' + miss.map(function (m) { return esc(m.title); }).join('، ') + '</div>' : '<div class="note" style="margin-top:1rem;background:#E8F5EE;border-color:#BFE3CF;color:#155D3B">أكمل جميع الدورات الإلزامية ✔</div>') + '</div>';
     if ($('#addForT')) $('#addForT').onclick = function () { openAddCourse(tid); };
-    $$('[data-delc]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'تأكيد الحذف؟'; return; } saveCourses(loadCourses().filter(function (c) { return c.id !== b.dataset.delc; })); route(); setTimeout(function () { showTeacherCourses(tid); }, 50); toast('تم الحذف'); }; });
-    $('#crsDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $$('[data-delc]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'تأكيد الحذف؟'; return; } delCourseRec(b.dataset.delc).then(function (ok) { if (!ok) return; route(); setTimeout(function () { showTeacherCourses(tid); }, 50); toast('تم الحذف'); }); }; });
+    $('#crsDetail').dataset.tid = tid;
+    if (!quiet) $('#crsDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ----- certificate verification ----- */
@@ -657,8 +712,12 @@ function libraryPage(title, sub, list, key) {
       e.preventDefault(); if (!state || $('#cSave').disabled) return;
       var k = $('#cK').value, m = D.mandatory.filter(function (x) { return x.key === k; })[0];
       var rec = { id: 'c' + Date.now(), teacher: state.t, key: k, title: m ? m.title : $('#cTitle').value.trim(), credit: $('#cCredit').value.trim(), date: $('#cDate').value, issuer: state.v.issuer || '', kind: 'دورة', file: state.r.thumb, hash: state.r.hash, verified: state.v.readable ? 'تحقق آلي: مطابقة الاسم والجهة والعنوان' : 'تحقق يدوي بمطابقة صورة الشهادة' };
-      var arr = loadCourses(); arr.push(rec);
-      if (saveCourses(arr)) { closeModal(); toast('تمت إضافة الدورة بعد التحقق'); if ((location.hash || '') === '#development') { route(); setTimeout(function () { showTeacherCourses(rec.teacher); }, 60); } }
+      $('#cSave').disabled = true; $('#cSave').textContent = 'جارٍ الحفظ…';
+      addCourseRec(rec).then(function (where) {
+        if (where === 'fail') { $('#cSave').disabled = false; $('#cSave').textContent = 'حفظ الدورة'; return; }
+        closeModal(); toast(where === 'cloud' ? 'أُضيفت الدورة وتظهر الآن للجميع' : 'حُفظت الدورة في هذا الجهاز وستُرفع تلقائيًا عند توفر الاتصال');
+        if ((location.hash || '') === '#development') { route(); setTimeout(function () { showTeacherCourses(rec.teacher); }, 60); }
+      });
     };
   }
 
