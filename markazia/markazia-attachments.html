@@ -421,8 +421,9 @@ function renderTeachers(){
     <td style="width:130px"><select id="tf${i}" data-p="card.teachers.${i}.facil" aria-label="ميسّر">${opts(["نعم","لا"],t.facil)}</select></td>
     <td><button class="del no-print" type="button" data-del="teachers.${i}" aria-label="حذف">×</button></td></tr>`).join("");
 }
+const SUBJECTS_EXTRA = {"مدرسة الجبيلي الابتدائية":["اللغة الإنجليزية"]};
 function renderRemote(){
-  $("remoteChips").innerHTML = SUBJECTS.map((s,k)=>`<label class="chip" for="r${k}"><input type="checkbox" id="r${k}" data-subj="${s}"${S.card.remote.includes(s)?" checked":""}>${s}</label>`).join("");
+  $("remoteChips").innerHTML = SUBJECTS.concat(SUBJECTS_EXTRA[$("school").value]||[]).map((s,k)=>`<label class="chip" for="r${k}"><input type="checkbox" id="r${k}" data-subj="${s}"${S.card.remote.includes(s)?" checked":""}>${s}</label>`).join("");
 }
 function renderEquip(){
   $("equipBody").innerHTML = EQUIP.map(([k,n])=>{ const e=S.card.equip[k]||{}; return `<tr>
