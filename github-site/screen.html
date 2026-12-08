@@ -107,6 +107,25 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 .start button{font:inherit;font-size:1.8vw;font-weight:700;background:var(--gold);color:#082E28;border:0;border-radius:1vw;padding:1.6vh 3vw;cursor:pointer}
 .start a{color:var(--muted);font-size:1.1vw}
 .hidden{display:none!important}
+/* الاختبارات */
+.exams{padding:1.4vh 1.2vw;flex:none}
+.exams .eh{display:flex;align-items:center;gap:.8vw;margin-bottom:1vh}
+.exams .eh .tag{font-size:.95vw;color:#082E28;background:var(--gold);border-radius:99px;padding:.15vh .8vw;font-weight:700}
+.exams .eh b{font-size:1.5vw}.exams .eh .cnt2{margin-inline-start:auto;font-size:1vw;color:var(--muted)}
+.exams table{width:100%;border-collapse:collapse;font-size:1.05vw}
+.exams th{color:var(--muted);font-weight:500;text-align:right;padding:.4vh .4vw;border-bottom:1px solid var(--line);font-size:.9vw}
+.exams td{padding:.7vh .4vw;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.exams td small{display:block;color:var(--muted);font-size:.85vw}
+.exams td.sj{font-weight:700;color:var(--gold)}.exams td.sc{font-size:.9vw;color:var(--muted)}
+.exams tr.cur td{background:rgba(216,180,106,.16)}.exams tr.done td{opacity:.45}
+.exams .lv{background:var(--warn);color:#2A1A00;border-radius:99px;padding:.1vh .6vw;font-size:.85vw;font-weight:700;white-space:nowrap}
+.gc .now.exam{background:rgba(216,180,106,.18);border:1.5px solid var(--gold)}
+.gc .now.exam .lb{color:var(--gold);font-weight:700}
+.gc .nx .ex{color:var(--gold);font-weight:700}
+.banner.exb{background:var(--gold)}
+.flash .fl div.exf{border-color:var(--gold);background:rgba(216,180,106,.2)}
+.exnote{margin-top:1.4vh;font-size:1.3vw!important;color:var(--gold)!important;font-weight:600}
+.off .col{display:flex;flex-direction:column;gap:1.4vh;min-height:0}
 .test{position:fixed;bottom:.6vh;left:.8vw;font-size:.9vw;background:var(--red);color:#fff;border-radius:.4vw;padding:.2vh .6vw;z-index:50}
 @media (max-aspect-ratio:4/3){ /* شاشة عمودية أو جوال */
   .main{grid-template-columns:1fr}.grades{grid-template-columns:1fr}.slides{min-height:40vh}
@@ -139,6 +158,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 <script src="assets/js/data.js"></script>
 <script src="assets/js/timetable.js"></script>
 <script src="assets/js/screen-slides.js"></script>
+<script src="assets/js/exams.js"></script>
 <script>
 (function () {
   'use strict';
@@ -232,16 +252,51 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 
   /* ---- الحالة ---- */
   var layout = '', lastKey = '', warned = {}, rang = {};
+  /* ---- الاختبارات ---- */
+  var EX = window.EXAMS || null;
+  function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function examsOn(d) { return EX ? EX.list.filter(function (x) { return x.date === dkey(d); }) : []; }
+  function examAt(d, p, g) { return examsOn(d).filter(function (x) { return x.p === p && x.grade === +g; })[0] || null; }
+  function nextExamDay(d) { if (!EX) return null; var k = dkey(d), L = EX.list.filter(function (x) { return x.date > k; }); return L.length ? L[0].date : null; }
+  function gname(g) { return T.grades[g] ? T.grades[g].name : ''; }
+  function examRows(list, d, live) {
+    var t = TT.nowMin(d);
+    return list.map(function (x) {
+      var b = TT.bellOf(x.p), f = TT.mins(b.from), e = TT.mins(b.to), c = !live ? '' : (t >= e ? 'done' : (t >= f ? 'cur' : ''));
+      return '<tr class="' + c + '"><td><b>' + esc(b.name.replace('الحصة ', '')) + '</b><small dir="ltr">' + hm(b.from) + '</small></td><td>' + esc(gname(x.grade)) + '</td><td class="sj">' + esc(x.subj) + '</td><td>أ. ' + esc(x.teacher.replace(/ بن /g, ' ')) + '</td><td class="sc">' + esc(x.schools.join('، ')) + '</td><td>' + (c === 'cur' ? '<span class="lv">جارٍ الآن</span>' : c === 'done' ? '✓' : '') + '</td></tr>';
+    }).join('');
+  }
+  function examPanel(d, live, heading) {
+    var L = examsOn(d); if (!L.length) return '';
+    return '<div class="panel exams"><div class="eh"><span class="tag">📝 ' + esc(EX.title) + '</span><b>' + esc(heading || 'اختبارات اليوم') + '</b><span class="cnt2">' + L.length + ' اختبارات</span></div>' +
+      '<table><thead><tr><th>الحصة</th><th>الصف</th><th>المادة</th><th>المعلم</th><th>المدارس</th><th></th></tr></thead><tbody>' + examRows(L, d, live) + '</tbody></table></div>';
+  }
+  function examPreview(d) { /* بعد الدوام / الإجازة: اختبارات أقرب يوم */
+    var k = nextExamDay(new Date(d.getTime() - 1)); if (!k) return '';
+    if (k === dkey(d)) return examPanel(d, false, 'اختبارات اليوم');
+    var p = k.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]);
+    var diff = Math.round((new Date(x.getFullYear(), x.getMonth(), x.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return examPanel(x, false, (diff === 1 ? 'اختبارات الغد' : 'اختبارات ' + T.dayNames[x.getDay()]) + ' — ' + EX.list.filter(function (y) { return y.date === k; })[0].hijri + 'هـ');
+  }
+  function examCountdown(d) {
+    if (!EX) return '';
+    var k = dkey(d); if (k >= EX.from) return '';
+    var p = EX.from.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]), n = Math.round((x - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    if (n > 7) return '';
+    return '<p class="exnote">📝 تبدأ ' + esc(EX.title) + ' ' + (n === 1 ? 'غدًا' : 'بعد ' + n + ' أيام') + ': من ' + esc(EX.fromH) + ' إلى ' + esc(EX.toH) + '</p>';
+  }
+
   function gradeCards(st) {
     var di = st.di, p = st.cur && st.cur.p, nxt = st.next && st.next.p;
     return '<div class="grades">' + Object.keys(T.grades).map(function (g) {
       var G = T.grades[g], c = p ? TT.cell(g, di, p) : null, n = nxt ? TT.cell(g, di, nxt) : null;
       var nowH, nxH;
+      var d0 = now(), ec = p ? examAt(d0, p, g) : null, en = nxt ? examAt(d0, nxt, g) : null;
       if (st.kind === 'period') {
-        nowH = c ? '<div class="now"><div class="s">' + esc(c[0]) + '</div><div class="t">أ. ' + esc(tname(c[1])) + '</div></div>' : '<div class="now empty"><div class="s">لا توجد حصة</div></div>';
-        nxH = n ? 'التالية: <b>' + esc(n[0]) + '</b> — أ. ' + esc(tname(n[1])) : (nxt ? 'التالية: لا توجد حصة' : 'آخر حصة اليوم');
+        nowH = ec ? '<div class="now exam"><div class="lb">📝 اختبار الفترة الثانية</div><div class="s">' + esc(ec.subj) + '</div><div class="t">أ. ' + esc(tname(c ? c[1] : '')) + ' · ' + esc(ec.schools.join('، ')) + '</div></div>' : c ? '<div class="now"><div class="s">' + esc(c[0]) + '</div><div class="t">أ. ' + esc(tname(c[1])) + '</div></div>' : '<div class="now empty"><div class="s">لا توجد حصة</div></div>';
+        nxH = n ? 'التالية: ' + (en ? '<span class="ex">📝 اختبار</span> ' : '') + '<b>' + esc(n[0]) + '</b> — أ. ' + esc(tname(n[1])) : (nxt ? 'التالية: لا توجد حصة' : 'آخر حصة اليوم');
       } else { /* انتقال أو راحة: نعرض الحصة القادمة */
-        nowH = n ? '<div class="now soon"><div class="lb">التالية · تبدأ ' + hm(st.next.from) + '</div><div class="s">' + esc(n[0]) + '</div><div class="t">أ. ' + esc(tname(n[1])) + '</div></div>'
+        nowH = n ? '<div class="now soon' + (en ? ' exam' : '') + '"><div class="lb">' + (en ? '📝 اختبار · ' : '') + 'التالية · تبدأ ' + hm(st.next.from) + '</div><div class="s">' + esc(n[0]) + '</div><div class="t">أ. ' + esc(tname(n[1])) + '</div></div>'
           : '<div class="now empty"><div class="s">' + (nxt ? 'لا توجد حصة' : 'انتهت حصص الصف') + '</div></div>';
         nxH = esc(st.cur.name) + ' حتى ' + hm(st.cur.to);
       }
@@ -275,11 +330,12 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
           sub = nd ? 'أقرب يوم دراسي: ' + T.dayNames[nd.getDay()] + '، والحصة الأولى الساعة ' + hm(first.from) : '';
         }
         $('#main').innerHTML = '<section class="off"><div class="msg panel"><div class="lbl" style="font-size:1.3vw;color:var(--muted)">' + esc(T.dayNames[d.getDay()]) + '</div><h2>' + title + '</h2><p>' + esc(sub) + '</p>' +
-          (st.kind === 'before' ? '<div class="count" id="cnt" style="margin-top:2vh">' + mmss(st.until) + '</div>' : '') + '</div>' + slidesHTML() + '</section>';
+          (st.kind === 'before' ? '<div class="count" id="cnt" style="margin-top:2vh">' + mmss(st.until) + '</div>' : '') + examCountdown(d) + '</div>' +
+          '<div class="col">' + (st.kind === 'before' ? examPanel(d, false) : examPreview(d)) + slidesHTML() + '</div></section>';
       } else {
         $('#main').innerHTML = '<section class="col"><div class="panel status' + (st.kind === 'break' ? ' brk' : '') + '"><div class="lbl">' + (st.kind === 'period' ? 'الآن' : (st.cur.gap ? 'الآن · وقت الانتقال بين الحصص' : 'الآن · استراحة')) + '</div>' +
           '<h2>' + esc(st.cur.name) + '</h2><div class="row"><div class="count"><small>الوقت المتبقي</small><span id="cnt">' + mmss(st.left) + '</span></div>' +
-          '<div class="next" id="nxt"></div></div><div class="bar"><i id="bar"></i></div></div>' + gradeCards(st) + '</section>' + '<section class="col">' + slidesHTML() + '</section>';
+          '<div class="next" id="nxt"></div></div><div class="bar"><i id="bar"></i></div></div>' + gradeCards(st) + '</section>' + '<section class="col">' + examPanel(d, true) + slidesHTML() + '</section>';
       }
       showSlide(); timeline(st);
     }
@@ -294,8 +350,10 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
     var b = $('#banner');
     if (st.next && st.until != null && st.until <= 5 && st.until > 0) {
       var p = st.next.p, k = dayKey + p;
-      var list = Object.keys(T.grades).map(function (g) { var c = TT.cell(g, st.di, p); return c ? T.grades[g].cls + ': ' + c[0] : null; }).filter(Boolean).join('  ·  ');
-      b.innerHTML = '⏰ ' + esc(st.next.name) + ' تبدأ بعد ' + mmss(st.until) + (list ? '  —  ' + esc(list) : '');
+      var list = Object.keys(T.grades).map(function (g) { var c = TT.cell(g, st.di, p), e = examAt(d, p, g); return c ? T.grades[g].cls + ': ' + (e ? '📝 اختبار ' : '') + c[0] : null; }).filter(Boolean).join('  ·  ');
+      var hasEx = examsOn(d).some(function (x) { return x.p === p; });
+      b.innerHTML = (hasEx ? '📝 ' : '⏰ ') + esc(st.next.name) + (hasEx ? ' (فيها اختبار)' : '') + ' تبدأ بعد ' + mmss(st.until) + (list ? '  —  ' + esc(list) : '');
+      b.classList.toggle('exb', hasEx);
       b.classList.add('on');
       if (!warned[k]) { warned[k] = 1; chime(false); }
     } else b.classList.remove('on');
@@ -305,9 +363,10 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
       if (!rang[k2]) {
         rang[k2] = 1; chime(true);
         var F = $('#flash');
-        F.innerHTML = '<div class="bell">🔔</div><h2>بدأت ' + esc(st.cur.name) + '</h2><div class="fl">' + Object.keys(T.grades).map(function (g) {
-          var c = TT.cell(g, st.di, st.cur.p);
-          return '<div><b>' + esc(T.grades[g].name) + '</b><span>' + esc(c ? c[0] : '—') + '</span><small>' + (c ? 'أ. ' + esc(tname(c[1])) : 'لا توجد حصة') + '</small></div>';
+        var anyEx = examsOn(d).some(function (x) { return x.p === st.cur.p; });
+        F.innerHTML = '<div class="bell">' + (anyEx ? '📝' : '🔔') + '</div><h2>بدأت ' + esc(st.cur.name) + (anyEx ? ' — وقت الاختبار' : '') + '</h2><div class="fl">' + Object.keys(T.grades).map(function (g) {
+          var c = TT.cell(g, st.di, st.cur.p), e = examAt(d, st.cur.p, g);
+          return '<div' + (e ? ' class="exf"' : '') + '><b>' + esc(T.grades[g].name) + (e ? ' · اختبار' : '') + '</b><span>' + esc(c ? c[0] : '—') + '</span><small>' + (c ? 'أ. ' + esc(tname(c[1])) : 'لا توجد حصة') + (e ? '<br>' + esc(e.schools.join('، ')) : '') + '</small></div>';
         }).join('') + '</div><p style="font-size:1.4vw;color:var(--muted)" dir="ltr">' + hm(st.cur.from) + ' – ' + hm(st.cur.to) + '</p>';
         F.classList.add('on');
         setTimeout(function () { F.classList.remove('on'); }, 20000);
