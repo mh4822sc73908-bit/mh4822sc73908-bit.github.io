@@ -119,8 +119,14 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 .exams td.sj{font-weight:700;color:var(--gold)}.exams td.sc{font-size:.9vw;color:var(--muted)}
 .exams tr.cur td{background:rgba(216,180,106,.16)}.exams tr.done td{opacity:.45}
 .exams .lv{background:var(--warn);color:#2A1A00;border-radius:99px;padding:.1vh .6vw;font-size:.85vw;font-weight:700;white-space:nowrap}
-.gc .now.exam{background:rgba(216,180,106,.18);border:1.5px solid var(--gold)}
-.gc .now.exam .lb{color:var(--gold);font-weight:700}
+.gc .now.exam{background:linear-gradient(135deg,#F2CF7A,#D9913D);border:2px solid #FFE3A3;color:#2A1A00;box-shadow:0 0 2.2vw rgba(242,190,90,.35)}
+.gc .now.exam .s{color:#2A1A00}.gc .now.exam .t{color:rgba(42,26,0,.8);font-weight:600}
+.gc .now.exam .lb{color:#5A2E00;font-weight:800;background:rgba(255,255,255,.45);border-radius:99px;padding:.2vh .7vw;align-self:flex-start}
+.gc .now.exam.soon{opacity:.92}
+.col .status{flex:none}.col .grades{flex:1 1 auto;min-height:24vh}
+.hasex .status{padding-top:1.4vh;padding-bottom:1.4vh}.hasex .status h2{font-size:2.6vw;margin:0}.hasex .status .count{font-size:4.2vw}.hasex .status .count small{font-size:1vw}.hasex .status .next{font-size:1.2vw}
+.hasex .gc .now .s{font-size:1.9vw}.col .grades+.exams{flex:none}.col .exams .eh b{font-size:1.3vw}
+.col .exams td{padding:.45vh .4vw}.col .exams .eh{margin-bottom:.5vh}
 .gc .nx .ex{color:var(--gold);font-weight:700}
 .banner.exb{background:var(--gold)}
 .flash .fl div.exf{border-color:var(--gold);background:rgba(216,180,106,.2)}
@@ -267,8 +273,13 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
     }).join('');
   }
   function examPanel(d, live, heading) {
-    var L = examsOn(d); if (!L.length) return '';
-    return '<div class="panel exams"><div class="eh"><span class="tag">📝 ' + esc(EX.title) + '</span><b>' + esc(heading || 'اختبارات اليوم') + '</b><span class="cnt2">' + L.length + ' اختبارات</span></div>' +
+    var L = examsOn(d), all = L.length, left = all;
+    if (live) { /* أثناء الدوام: الاختبار الجاري والقادمة فقط */
+      var t = TT.nowMin(d);
+      L = L.filter(function (x) { return t < TT.mins(TT.bellOf(x.p).to); }); left = L.length; L = L.slice(0, 3);
+    }
+    if (!L.length) return '';
+    return '<div class="panel exams"><div class="eh"><span class="tag">📝 ' + esc(EX.title) + '</span><b>' + esc(heading || 'اختبارات اليوم') + '</b><span class="cnt2">' + (live ? 'المتبقي ' + left + ' من ' + all : all + ' اختبارات') + '</span></div>' +
       '<table><thead><tr><th>الحصة</th><th>الصف</th><th>المادة</th><th>المعلم</th><th>المدارس</th><th></th></tr></thead><tbody>' + examRows(L, d, live) + '</tbody></table></div>';
   }
   function examPreview(d) { /* بعد الدوام / الإجازة: اختبارات أقرب يوم */
@@ -333,9 +344,10 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
           (st.kind === 'before' ? '<div class="count" id="cnt" style="margin-top:2vh">' + mmss(st.until) + '</div>' : '') + examCountdown(d) + '</div>' +
           '<div class="col">' + (st.kind === 'before' ? examPanel(d, false) : examPreview(d)) + slidesHTML() + '</div></section>';
       } else {
-        $('#main').innerHTML = '<section class="col"><div class="panel status' + (st.kind === 'break' ? ' brk' : '') + '"><div class="lbl">' + (st.kind === 'period' ? 'الآن' : (st.cur.gap ? 'الآن · وقت الانتقال بين الحصص' : 'الآن · استراحة')) + '</div>' +
+        var EP = examPanel(d, true);
+        $('#main').innerHTML = '<section class="col' + (EP ? ' hasex' : '') + '"><div class="panel status' + (st.kind === 'break' ? ' brk' : '') + '"><div class="lbl">' + (st.kind === 'period' ? 'الآن' : (st.cur.gap ? 'الآن · وقت الانتقال بين الحصص' : 'الآن · استراحة')) + '</div>' +
           '<h2>' + esc(st.cur.name) + '</h2><div class="row"><div class="count"><small>الوقت المتبقي</small><span id="cnt">' + mmss(st.left) + '</span></div>' +
-          '<div class="next" id="nxt"></div></div><div class="bar"><i id="bar"></i></div></div>' + gradeCards(st) + '</section>' + '<section class="col">' + examPanel(d, true) + slidesHTML() + '</section>';
+          '<div class="next" id="nxt"></div></div><div class="bar"><i id="bar"></i></div></div>' + gradeCards(st) + EP + '</section>' + '<section class="col">' + slidesHTML() + '</section>';
       }
       showSlide(); timeline(st);
     }
