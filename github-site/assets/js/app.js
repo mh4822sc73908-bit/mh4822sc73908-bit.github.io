@@ -391,13 +391,14 @@ function libraryPage(title, sub, list, key) {
     var m = SES.me;
     setTimeout(function () { $$('[data-mynote]').forEach(function (b) { b.onclick = function () { var n = SES.notes[+b.dataset.mynote]; openSecure(n.title, n); }; }); });
     return pageHead('صفحتي', m.name + ' — ' + m.cls + ' · ابتدائية ' + m.school) +
-      '<section class="block"><div class="container">' +
+      '<section class="block"><div class="container">' + (m.newStudent ?
+      '<div class="card" style="margin-bottom:1.2rem;border-inline-start:4px solid var(--gold,#C9A24D)"><h3>أهلًا بك في المدرسة المركزية 🎉</h3><p class="muted" style="margin-top:.4rem">انضممت حديثًا' + (m.joined ? ' (' + esc(m.joined) + ')' : '') + '؛ ستظهر مؤشرات غيابك وواجباتك وإشعاراتك هنا بعد أول تحديث لبيانات منصة مدرستي.</p></div>' : (
       '<div class="kpis" style="margin:0 0 1.2rem;grid-template-columns:repeat(4,1fr)">' +
       '<div class="kpi"><div class="n">' + ar(m.absentDays) + '</div><div class="l">أيام غياب – الأسبوع الحادي عشر</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.hwDone) + '/' + ar(m.hwTotal) + '</div><div class="l">واجبات محلولة – الأسبوع الحادي عشر</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.semHw) + '٪</div><div class="l">إنجاز الواجبات – الفصل</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.semAct) + '٪</div><div class="l">إنجاز الأنشطة – الفصل</div></div></div>' +
-      '<div class="card" style="margin-bottom:1.2rem"><h3>مؤشراتي في منصة مدرستي</h3>' + bars([['الواجبات', m.semHw], ['الأنشطة والمهام', m.semAct], ['الاختبارات القصيرة', m.semTest]], 100, '٪') + '</div>' +
+      '<div class="card" style="margin-bottom:1.2rem"><h3>مؤشراتي في منصة مدرستي</h3>' + bars([['الواجبات', m.semHw], ['الأنشطة والمهام', m.semAct], ['الاختبارات القصيرة', m.semTest]], 100, '٪') + '</div>')) +
       '<div class="sec-head"><div><h2>إشعاراتي</h2><p>إشعارات النتائج الصادرة لك من المدرسة المركزية</p></div></div><div class="grid g3">' +
       SES.notes.map(function (n, i) { var r = D.notifications.rounds.filter(function (x) { return x.id === n.round; })[0] || {}; return '<div class="card"><span class="pill gold">' + esc(r.when || '') + '</span><h3 style="margin-top:.4rem">' + esc(n.title) + '</h3><div class="meta">' + esc(fdate(r.date)) + '</div><button class="btn primary sm" style="margin-top:.6rem" data-mynote="' + i + '">عرض الإشعار</button></div>'; }).join('') +
       '</div><div class="sec-head" style="margin-top:2rem"><div><h2>روابط تهمك</h2></div></div><div class="grid g3">' +

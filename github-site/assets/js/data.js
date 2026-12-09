@@ -25,7 +25,7 @@ window.SITE_DATA = {
  "annexed": [
   {
    "name": "ابتدائية جبلة",
-   "students": 13,
+   "students": 14,
    "grades": "الرابع – الخامس – السادس"
   },
   {
@@ -131,7 +131,7 @@ window.SITE_DATA = {
    },
    {
     "label": "طالبًا",
-    "value": 21,
+    "value": 22,
     "icon": "users"
    },
    {
@@ -158,7 +158,7 @@ window.SITE_DATA = {
   "bySchool": [
    [
     "جبلة",
-    13
+    14
    ],
    [
     "الجبيلي",
@@ -172,7 +172,7 @@ window.SITE_DATA = {
   "byGrade": [
    [
     "الرابع",
-    8
+    9
    ],
    [
     "الخامس",
