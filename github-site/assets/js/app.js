@@ -15,7 +15,7 @@
   var STAFF = ['teacher', 'supervisor', 'principal', 'admin'];
   function role() { return AUTH ? (SES && SES.role) || null : 'admin'; }
   function isStaff() { return STAFF.indexOf(role()) > -1; }
-  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'] };
+  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'], links: ['teacher', 'principal', 'admin'] };
   function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
   function myTeacher() { return AUTH ? SES && SES.teacherId : null; }
   function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid) || (role() === 'principal' && tid === 'talal'); }
@@ -90,6 +90,7 @@
     $$('.role-link').forEach(function (x) { x.remove(); });
     if (role() === 'student') nav.insertAdjacentHTML('afterbegin', '<a href="#me" data-r="me" class="role-link">صفحتي</a>');
     if (role() === 'principal' || role() === 'admin') $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#adminfiles" data-r="adminfiles" class="role-link">الملفات الإدارية</a>');
+    if (allowed('links')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#links" data-r="links" class="role-link">روابط المواقع الخاصة بالمدرسة</a>');
     var chip = $('#userChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'userChip'; $('.govbar .tools').prepend(chip); }
     chip.innerHTML = '<span>' + esc(SES.name) + ' · ' + esc(SES.roleAr) + '</span><button type="button" id="logoutBtn">خروج</button>';
     $('#logoutBtn').onclick = logout;
@@ -420,6 +421,66 @@ function libraryPage(title, sub, list, key) {
       '</div><div class="sec-head" style="margin-top:2rem"><div><h2>روابط تهمك</h2></div></div><div class="grid g3">' +
       D.guides.filter(function (g) { return g.cat === 'أدلة الطالب والأسرة'; }).map(function (d) { return docCard(d); }).join('') + '</div></div></section>';
   };
+  /* ---------- روابط المواقع الخاصة بالمدرسة (للمعلمين ومدير المدرسة ومدير الموقع) ---------- */
+  var GH = 'https://mh4822sc73908-bit.github.io/', SITEURL = GH + 'github-site/';
+  function linkGroups() {
+    var ini = D.initiatives.filter(function (x) { return x.link; }).map(function (x) { return { t: x.title, d: x.sub || x.target, u: x.link, ic: '💡' }; });
+    return [
+      { h: 'شاشات العرض', p: 'تُفتح على شاشة كبيرة أو جهاز عرض', L: [
+        { t: 'شاشة العمليات', d: 'عرض تقديمي تفاعلي للموقع وأثره (للمسؤولين والزوار) — الأسهم للتنقّل وF لملء الشاشة', u: SITEURL + 'ops.html', ic: '🖥️', hot: 1 },
+        { t: 'شاشة المدرسة', d: 'الحصة الحالية والعدّ التنازلي والتنبيهات وتذكير الاختبارات', u: SITEURL + 'screen.html', ic: '📺', hot: 1 }] },
+      { h: 'الموقع الرسمي للمدرسة', p: 'الروابط المباشرة لأقسام الموقع', L: [
+        { t: 'الصفحة الرئيسية', d: 'الموقع الرسمي للمدرسة المركزية للبنين بحائل', u: SITEURL, ic: '🏫' },
+        { t: 'عن المدرسة', d: 'النبذة والمدارس الملحقة والمواد وفريق العمل', u: SITEURL + '#about', ic: 'ℹ️' },
+        { t: 'الجداول والاختبارات', d: 'جداول الحصص واختبارات الفترات لكل مدرسة ومعلم', u: SITEURL + '#schedules', ic: '🗓️' },
+        { t: 'الأدلة', d: 'أدلة الطالب والأسرة والمعلم والتقويم', u: SITEURL + '#guides', ic: '📘' },
+        { t: 'المؤشرات', d: 'إحصاءات منصة مدرستي', u: SITEURL + '#stats', ic: '📈' },
+        { t: 'المبادرات والمنصات', d: 'مبادرات معلمي المدرسة', u: SITEURL + '#initiatives', ic: '💡' },
+        { t: 'الأنشطة', d: 'الأنشطة والفعاليات الموثّقة', u: SITEURL + '#activities', ic: '🎉' },
+        { t: 'الإنجازات والشهادات', d: 'الإنجازات وشهادات الشكر والتقدير', u: SITEURL + '#achievements', ic: '🏅' },
+        { t: 'التواصل مع المدرسة', d: 'نموذج التواصل عبر واتساب', u: SITEURL + '#contact', ic: '✉️' }] },
+      { h: 'أدوات المعلم والإدارة', p: 'تتطلب تسجيل الدخول بحساب المعلم أو المدير', L: [
+        { t: 'جدولي اليوم', d: 'حصص المعلم لليوم مع تصدير التقويم', u: SITEURL + '#myday', ic: '⏰' },
+        { t: 'رصد الدرجات', d: 'نموذج رصد وفق دليل توزيع الدرجات 2025م', u: SITEURL + '#grades', ic: '📝' },
+        { t: 'مركز الشواهد', d: 'شواهد الأداء الوظيفي للمعلمين', u: SITEURL + '#evidence', ic: '📁' },
+        { t: 'التطوير المهني والدورات الإلزامية', d: 'إضافة شهادات الدورات ومتابعتها', u: SITEURL + '#development', ic: '🎓' },
+        { t: 'إشعارات الطلاب', d: 'جولات الإشعارات لأولياء الأمور', u: SITEURL + '#notifications', ic: '📨' },
+        { t: 'التعاميم', d: 'تعاميم الإدارة والمدرسة', u: SITEURL + '#circulars', ic: '📢' },
+        { t: 'التقارير', d: 'التقارير الأسبوعية وتحليل النتائج', u: SITEURL + '#reports', ic: '📊' },
+        { t: 'التقرير الأسبوعي الموحد', d: 'لمدير المدرسة والوكيل', u: SITEURL + '#weekly', ic: '📄', roles: ['principal', 'admin'] },
+        { t: 'الملفات الإدارية', d: 'لمدير المدرسة ومدير الموقع', u: SITEURL + '#adminfiles', ic: '🔒', roles: ['principal', 'admin'] }] },
+      { h: 'المنصات والمبادرات', p: 'منصات تفاعلية للطلاب صمّمها معلمو المدرسة', L: ini },
+      { h: 'وثائق العمل مع المدارس الملحقة', p: 'منهجية العمل والجاهزية واعتمادها', L: [
+        { t: 'منهجية العمل مع المدارس الملحقة', d: 'وثيقة تنظيم العمل والمرفقات', u: GH + 'markazia/markazia-attachments.html', ic: '📑' },
+        { t: 'اعتماد منهجية العمل', d: 'وثيقة المنهجية مع اعتماد المساعد', u: GH + 'markazia/markazia-approval.html', ic: '✅' },
+        { t: 'جاهزية المدارس الملحقة', d: 'نموذج الجاهزية', u: GH + 'markazia/markazia-readiness.html', ic: '📋' },
+        { t: 'مراجعة مديري المدارس', d: 'صفحة مراجعة مديري المدارس الملحقة', u: GH + 'markazia/markazia-principals-review.html', ic: '🗂️' },
+        { t: 'الدليل التشغيلي (PDF)', d: 'دليل النموذج التشغيلي للمدارس الملحقة', u: GH + 'markazia/operational-guide.pdf', ic: '📕' }] },
+      { h: 'روابط خارجية', p: '', L: [
+        { t: 'منصة مدرستي', d: 'منصة التعليم الرسمية', u: 'https://madrasati.sa', ic: '💻' },
+        { t: 'واتساب المدرسة المركزية', d: '966536067250', u: 'https://wa.me/966536067250', ic: '💬' }] }
+    ];
+  }
+  P.links = function () {
+    var G = linkGroups(), r = AUTH ? role() : 'admin', n = 0;
+    setTimeout(function () {
+      $$('[data-cp]').forEach(function (b) { b.onclick = function () { var u = b.dataset.cp; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('نُسخ الرابط'); }, function () { prompt('انسخ الرابط:', u); }); }; });
+      var q = $('#lkq'); if (q) q.oninput = function () { var v = q.value.trim(); $$('.lk-item').forEach(function (c) { c.style.display = !v || c.textContent.indexOf(v) > -1 ? '' : 'none'; }); $$('.lk-grp').forEach(function (g) { g.style.display = g.querySelector('.lk-item:not([style*="none"])') ? '' : 'none'; }); };
+    });
+    var body = G.map(function (g) {
+      var L = g.L.filter(function (x) { return !x.roles || x.roles.indexOf(r) > -1; }); n += L.length;
+      if (!L.length) return '';
+      return '<div class="lk-grp" style="margin-bottom:1.6rem"><div class="sec-head"><div><h2>' + esc(g.h) + '</h2>' + (g.p ? '<p>' + esc(g.p) + '</p>' : '') + '</div></div><div class="grid g3">' +
+        L.map(function (x) {
+          return '<div class="card lk-item"' + (x.hot ? ' style="border-inline-start:4px solid var(--gold,#C9A24D)"' : '') + '><div style="display:flex;gap:.7rem;align-items:flex-start"><div style="font-size:1.6rem;line-height:1">' + x.ic + '</div><div style="min-width:0;flex:1"><h3 style="margin:0">' + esc(x.t) + '</h3><p class="muted" style="margin:.25rem 0 .5rem;font-size:.88rem">' + esc(x.d) + '</p>' +
+            '<div dir="ltr" style="font-size:.78rem;color:var(--muted,#6b7f7a);word-break:break-all;margin-bottom:.6rem">' + esc(x.u.replace('https://', '')) + '</div>' +
+            '<div class="actions" style="display:flex;gap:.4rem"><a class="btn sm primary" href="' + esc(x.u) + '" target="_blank" rel="noopener">فتح</a><button type="button" class="btn sm" data-cp="' + esc(x.u) + '">نسخ الرابط</button></div></div></div></div>';
+        }).join('') + '</div></div>';
+    }).join('');
+    return pageHead('روابط المواقع الخاصة بالمدرسة', 'جميع الروابط المنشورة في الموقع في مكان واحد — خاصة بالمعلمين ومدير المدرسة ومدير الموقع') +
+      '<section class="block"><div class="container"><div class="card" style="display:flex;gap:1rem;align-items:center;margin-bottom:1.4rem;flex-wrap:wrap"><input id="lkq" type="search" placeholder="ابحث في الروابط…" style="flex:1;min-width:220px;padding:.6rem .9rem;border:1px solid var(--line,#dde5e2);border-radius:.7rem;font:inherit"><span class="pill gold">' + n + ' رابطًا</span></div>' + body + '</div></section>';
+  };
+
   P.adminfiles = function () {
     if (!SES || !SES.adminFiles) return '';
     setTimeout(function () { $$('[data-adf]').forEach(function (b) { b.onclick = function () { var f = SES.adminFiles[+b.dataset.adf]; openSecure(f.title, f); }; }); });
@@ -1067,6 +1128,7 @@ function libraryPage(title, sub, list, key) {
     var titles = { about: 'عن المدرسة', guides: 'الأدلة', circulars: 'التعاميم', reports: 'التقارير', stats: 'المؤشرات', activities: 'الأنشطة', initiatives: 'المبادرات', evidence: 'توثيق الشواهد', achievements: 'الإنجازات', development: 'التطوير المهني', schedules: 'الجداول', contact: 'تواصل معنا', search: 'بحث', notifications: 'إشعارات الطلاب' };
     document.title = (titles[key] ? titles[key] + ' — ' : '') + D.school.name;
   }
+  if (!AUTH && $('#more .menu') && !$('#more [data-r="links"]')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#links" data-r="links">روابط المواقع الخاصة بالمدرسة</a>');
   window.addEventListener('hashchange', route);
 
   /* ---------- chrome ---------- */
