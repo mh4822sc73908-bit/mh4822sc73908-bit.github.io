@@ -216,6 +216,8 @@ a{color:inherit;text-decoration:none}
   function kv(label) { var k = ((D.stats || {}).kpis || []).filter(function (x) { return x.label.indexOf(label) >= 0; })[0]; return k ? k.value : 0; }
   function page(h) { return SITE + '#/' + h; }
 
+  (D.annexed || []).forEach(function (a) { if (a.byGrade) { a.students = 0; for (var g in a.byGrade) a.students += +a.byGrade[g] || 0; } });
+  if (D.stats && (D.annexed || []).every(function (a) { return a.byGrade; })) D.stats.byGrade = ['الرابع', 'الخامس', 'السادس'].map(function (g) { return [g, D.annexed.reduce(function (t, a) { return t + (+a.byGrade[g] || 0); }, 0)]; });
   var students = (D.annexed || []).reduce(function (a, x) { return a + (x.students || 0); }, 0);
   var certTotal = (D.certificates || []).reduce(function (a, c) { return a + n(c.items); }, 0);
   var stuGuides = (D.guides || []).filter(function (g) { return g.cat === 'أدلة الطالب والأسرة'; }).length;

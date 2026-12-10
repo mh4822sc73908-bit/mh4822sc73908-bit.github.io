@@ -212,6 +212,22 @@
     return '<a class="card media link fade" href="#activities" style="text-decoration:none;color:inherit"><div class="thumb" style="' + (a.cover ? 'background-image:url(\'' + esc(a.cover) + '\')' : '') + '">' + (a.cover ? '' : esc(a.title)) + '</div><div class="in"><span class="pill">' + esc(a.type) + '</span><h3 style="margin-top:.35rem">' + esc(a.title) + '</h3><div class="meta">' + esc(a.date) + '</div></div></a>';
   }
 
+  /* أعداد الطلاب: المصدر الوحيد هو annexed[].byGrade في data.js — تُشتق منه كل الأرقام */
+  (function syncStudents() {
+    if (!D || !D.annexed) return;
+    var GO = ['الرابع', 'الخامس', 'السادس'], tot = 0, byG = {};
+    D.annexed.forEach(function (a) {
+      if (a.byGrade) { a.students = 0; GO.forEach(function (g) { var n = +a.byGrade[g] || 0; a.students += n; byG[g] = (byG[g] || 0) + n; }); }
+      tot += +a.students || 0;
+    });
+    D.studentsTotal = tot;
+    if (D.stats) {
+      (D.stats.kpis || []).forEach(function (k) { if (k.label === 'طالبًا') k.value = tot; if (k.label === 'مدارس ملحقة') k.value = D.annexed.length; if (k.label.indexOf('معلم') === 0 && D.teachers) k.value = D.teachers.length; });
+      D.stats.bySchool = D.annexed.map(function (a) { return [a.name.replace('ابتدائية ', ''), a.students]; });
+      if (Object.keys(byG).length) D.stats.byGrade = GO.map(function (g) { return [g, byG[g] || 0]; });
+    }
+  })();
+
   P.about = function () {
     var s = D.school;
     return pageHead('عن المدرسة', 'نموذج «المعلم المركزي والمعلم الميسّر» لتعليم طلاب المناطق النائية') +
@@ -220,11 +236,11 @@
       '<div class="grid g2"><div><h3>الرؤية</h3><p>' + esc(s.vision) + '</p></div><div><h3>الرسالة</h3><p>' + esc(s.mission) + '</p></div></div>' +
       '<h3>القيم</h3><div style="display:flex;gap:.4rem;flex-wrap:wrap">' + s.values.map(function (v) { return '<span class="pill">' + esc(v) + '</span>'; }).join('') + '</div></div>' +
       '<div class="card"><h3>بطاقة المدرسة</h3><table><tbody>' +
-      [['المرحلة', 'الابتدائية (4–6)'], ['نمط التعليم', 'إلكتروني عن بُعد'], ['المنصة', 'مدرستي'], ['المدارس الملحقة', '3'], ['الطلاب', '21'], ['المعلمون', '9'], ['قائد المدرسة', s.principal], ['الوكيل', s.deputy]]
+      [['المرحلة', 'الابتدائية (4–6)'], ['نمط التعليم', 'إلكتروني عن بُعد'], ['المنصة', 'مدرستي'], ['المدارس الملحقة', String(D.annexed.length)], ['الطلاب', String(D.studentsTotal)], ['المعلمون', String(D.teachers.length)], ['قائد المدرسة', s.principal], ['الوكيل', s.deputy]]
         .map(function (r) { return '<tr><th style="cursor:default">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '</div></section>' +
       '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>المدارس الملحقة</h2><p>تستفيد من خدمات التعليم عن بُعد للمدرسة المركزية</p></div></div><div class="grid g3">' +
-      D.annexed.map(function (a) { return '<div class="card"><div class="person"><div class="avatar">' + icon('school') + '</div><div><h3>' + esc(a.name) + '</h3><div class="meta">الصفوف: ' + esc(a.grades) + '</div></div><div style="margin-inline-start:auto;text-align:center"><div class="big-stat" style="font-size:1.8rem">' + ar(a.students) + '</div><small class="muted">طالبًا</small></div></div></div>'; }).join('') +
+      D.annexed.map(function (a) { return '<div class="card"><div class="person"><div class="avatar">' + icon('school') + '</div><div><h3>' + esc(a.name) + '</h3><div class="meta">الصفوف: ' + esc(a.grades) + '</div>' + (a.byGrade ? '<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem">' + ['الرابع', 'الخامس', 'السادس'].filter(function (g) { return a.byGrade[g]; }).map(function (g) { return '<span class="pill">' + esc(g) + ': ' + ar(a.byGrade[g]) + '</span>'; }).join('') + '</div>' : '') + '</div><div style="margin-inline-start:auto;text-align:center"><div class="big-stat" style="font-size:1.8rem">' + ar(a.students) + '</div><small class="muted">طالبًا</small></div></div></div>'; }).join('') +
       '</div></div></section>' +
       '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>المواد المقدّمة لكل مدرسة ملحقة</h2><p>' + esc(D.subjectsBySchool.note) + '</p></div></div><div class="table-wrap"><table><thead><tr><th style="cursor:default">المدرسة</th>' + D.subjectsBySchool.subjects.map(function (x) { return '<th style="cursor:default;text-align:center;white-space:normal">' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + D.subjectsBySchool.rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td>' + r[1].map(function (v) { return '<td style="text-align:center">' + (v ? '<span class="ok">✓</span>' : '<span class="no">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></section>' +
       '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>الهيكل التنظيمي</h2></div></div><div class="card"><div class="org">' +
