@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حملة «يامال العز» — مجمع حائل التعليمي للمدارس المركزية</title>
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+/* حملة «يامال العز» — عرض الشاشات الداخلية (16:9)
+   ?s=3 يعرض شريحة واحدة ثابتة (للتصدير)، وبدونه تتناوب الشرائح كل 12 ثانية. */
+:root{
+  --green:#0B5D4B;--green2:#063A30;--deep:#04241E;--gold:#D9B26B;--gold2:#F1D9A4;--sand:#E9DCC3;--sand2:#C9B48C;
+  --silver:#E8ECEB;--ink:#FFFFFF;--muted:rgba(255,255,255,.74);
+  --kufi:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;--plex:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--plex)}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+.slide{position:absolute;width:1920px;height:1080px;transform-origin:center;opacity:0;transition:opacity 1.1s ease;overflow:hidden;color:var(--ink)}
+.slide.on{opacity:1}
+
+/* ——— الإطار المشترك ——— */
+.hd{position:absolute;top:56px;inset-inline:80px;display:flex;align-items:center;gap:26px;z-index:5}
+.hd img{width:104px;height:104px;border-radius:22px;background:#fff;object-fit:contain;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hd .nm b{display:block;font-size:40px;font-weight:700;line-height:1.25}
+.hd .nm span{font-size:24px;opacity:.78}
+.hd .sp{flex:1}
+.hd .camp{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;border:2px solid currentColor;border-radius:999px;padding:10px 28px;opacity:.9}
+.ft{position:absolute;bottom:50px;inset-inline:80px;display:flex;align-items:center;gap:22px;font-size:24px;z-index:5;opacity:.85}
+.ft .sp{flex:1}
+.ft .tags span{margin-inline-start:22px;font-weight:700}
+.rb{display:inline-block;width:34px;height:40px;vertical-align:middle}
+
+/* شعار «يامال العز» */
+.logo{font-family:var(--kufi);font-weight:700;line-height:.95;letter-spacing:0;word-spacing:.12em}
+.s2 .lead,.s3 .badge,.s4 .end,.s5 .stripe,.s5 .pray,.s6 .lead,.s7 .lead{word-spacing:.22em}
+.logo small{display:block;font-size:.46em;line-height:1;margin-bottom:.04em}
+.logo i{font-style:normal;position:relative;display:inline-block}
+.logo .rib{position:absolute;width:.42em;height:.5em;left:50%;top:58%;transform:translate(-50%,-50%);opacity:.9}
+
+.lead{font-size:66px;font-weight:700;line-height:1.5}
+.lead em{font-style:normal;color:var(--gold)}
+.sub{font-size:36px;line-height:1.75;color:var(--muted)}
+
+/* ——— 1: الافتتاحية ——— */
+.s1{background:radial-gradient(85% 120% at 85% 10%,#13806A 0%,var(--green) 35%,var(--deep) 100%)}
+.s1 .rings{position:absolute;left:-260px;top:50%;width:1100px;height:1100px;transform:translateY(-50%)}
+.s1 .body{position:absolute;top:240px;right:80px;width:1050px}
+.s1 .logo{font-size:250px}
+.s1 .lead{margin-top:40px}
+.s1 .chev{position:absolute;left:330px;top:50%;transform:translateY(-50%);width:300px}
+
+/* ——— 2: يا ذخر الوطن ——— */
+.s2{background:radial-gradient(90% 110% at 50% 0%,#127260 0%,#0B5D4B 40%,#04241E 100%)}
+.s2 .sky{position:absolute;inset:0}
+.s2 .logo{position:absolute;top:200px;width:100%;text-align:center;font-size:190px}
+.s2 .logo small{display:inline;font-size:1em;margin:0}
+.s2 .lead{position:absolute;top:445px;width:100%;text-align:center;font-family:var(--kufi);font-size:78px;color:var(--gold2)}
+.s2 .form{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);width:980px;height:300px}
+
+/* ——— 3: الحصن المنيع ——— */
+.s3{background:linear-gradient(120deg,#0E7466 0%,#0B5D4B 40%,#05372E 100%)}
+.s3 .shield{position:absolute;left:140px;top:210px;width:620px}
+.s3 .body{position:absolute;right:80px;top:250px;width:1000px}
+.s3 .logo{font-size:170px}
+.s3 .sub{margin-top:36px;font-size:44px;color:#fff}
+.s3 .badge{display:inline-block;margin-top:44px;background:var(--gold);color:#132E27;font-family:var(--kufi);font-size:76px;padding:18px 56px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+
+/* ——— 4: الدعاء ——— */
+.s4{background:radial-gradient(70% 90% at 50% 18%,#165E52 0%,#0A3D34 55%,#04241E 100%)}
+.s4 .orn{position:absolute;inset:0;opacity:.09}
+.s4 .top{position:absolute;top:215px;width:100%;text-align:center}
+.s4 .top .k{font-size:34px;color:var(--gold2);letter-spacing:2px}
+.s4 .top .logo{font-size:120px;margin-top:10px}
+.s4 .card{position:absolute;top:440px;left:50%;transform:translateX(-50%);width:1380px;background:rgba(255,255,255,.96);color:#0B3A31;border-radius:44px;padding:56px 80px;text-align:center;
+  font-family:"Amiri",serif;font-size:54px;line-height:1.65;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.s4 .card::before{content:"";position:absolute;inset:14px;border:2px solid rgba(217,178,107,.7);border-radius:34px;pointer-events:none}
+.s4 .end{position:absolute;bottom:115px;width:100%;text-align:center;font-family:var(--kufi);font-size:46px;color:var(--gold)}
+
+/* ——— 5: كل الفخر ——— */
+.s5{background:linear-gradient(180deg,#F4EEE2 0%,#E7DAC1 62%,#C9A979 100%);color:#123A31}
+.s5 .dunes{position:absolute;bottom:0;left:0;width:100%;height:420px}
+.s5 .stripe{position:absolute;right:80px;width:1180px;color:#fff;font-family:var(--kufi);font-size:84px;padding:14px 50px;transform:skewX(-6deg)}
+.s5 .stripe span{display:inline-block;transform:skewX(6deg)}
+.s5 .a{top:220px;background:#0E5A47}
+.s5 .b{top:360px;background:linear-gradient(90deg,#C9A35C,#E7C98A);color:#123A31}
+.s5 .txt{position:absolute;right:80px;top:540px;width:1180px;font-size:44px;line-height:1.75;font-weight:500}
+.s5 .pray{position:absolute;right:80px;top:770px;font-family:var(--kufi);font-size:56px;color:#0E5A47}
+.s5 .sabre{position:absolute;left:120px;top:250px;width:420px;opacity:.9}
+.s5 .hd,.s5 .ft{color:#123A31}
+
+/* ——— 6: بكم تأمن الأرض ——— */
+.s6{background:radial-gradient(70% 80% at 30% 40%,#F6EBD3 0%,#E6D1A6 45%,#B8935A 100%);color:#3A2A12}
+.s6 .sun{position:absolute;left:330px;top:250px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,#FFF7E3 0%,#F6DFA9 45%,rgba(246,223,169,0) 70%)}
+.s6 .lead{position:absolute;right:80px;top:300px;font-family:var(--kufi);font-size:120px;color:#3A2A12;line-height:1.35}
+.s6 .lead b{color:#0E5A47}
+.s6 .logo{position:absolute;right:80px;top:640px;font-size:150px;color:#0E5A47}
+.s6 .thanks{position:absolute;right:86px;top:850px;font-size:40px;font-weight:700;color:#3A2A12}
+.s6 .flower{position:absolute;left:490px;top:420px;width:300px}
+.s6 .hd,.s6 .ft{color:#3A2A12}
+
+/* ——— 7: درع وحصن ——— */
+.s7{background:linear-gradient(160deg,#0A2A33 0%,#0D3B3E 45%,#123F35 100%)}
+.s7 .jet{position:absolute;left:0;top:0;width:100%;height:100%}
+.s7 .body{position:absolute;right:80px;top:280px;width:1050px}
+.s7 .logo{font-size:220px}
+.s7 .lead{margin-top:40px;font-family:var(--kufi);font-size:78px}
+.s7 .salute{margin-top:48px;font-size:38px;color:var(--muted)}
+
+/* ——— 8: حماة الوطن وسند الديار ——— */
+.s8{background:linear-gradient(180deg,#0B5D4B 0%,#0B5D4B 42%,#2F6A55 64%,#D9AE6E 100%)}
+.s8 .city{position:absolute;bottom:0;left:0;width:100%;height:300px}
+.s8 .logo{position:absolute;top:210px;width:100%;text-align:center;font-size:190px}
+.s8 .logo small{display:inline;font-size:1em;margin:0}
+.s8 .lines{position:absolute;top:470px;width:100%;text-align:center;font-size:58px;line-height:1.65;font-weight:700;color:var(--gold2)}
+.s8 .lines span{display:block}
+.s8 .lines span:first-child{color:#fff}
+
+/* ——— النقاط والتحكم ——— */
+.dots{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:9}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:var(--gold)}
+.still .dots{display:none}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- رموز مشتركة -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="ribbon" viewBox="0 0 40 48"><path d="M20 4c-7 0-11 5-11 10 0 4 2 7 5 10L4 44h9l7-11 7 11h9L26 24c3-3 5-6 5-10 0-5-4-10-11-10zm0 6c3 0 5 2 5 4s-2 5-5 8c-3-3-5-6-5-8s2-4 5-4z" fill="currentColor"/></symbol>
+    <symbol id="palm" viewBox="0 0 120 120"><g fill="currentColor"><path d="M58 52h4l3 48h-10z"/><path d="M60 52c-6-14-20-22-36-20 12 2 24 9 30 20zM60 52c6-14 20-22 36-20-12 2-24 9-30 20zM60 50c-12-8-28-8-40 2 14-4 28-2 38 4zM60 50c12-8 28-8 40 2-14-4-28-2-38 4zM60 50c-2-14 4-28 16-34-8 9-12 20-13 32zM60 50c2-14-4-28-16-34 8 9 12 20 13 32z"/></g><g stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"><path d="M22 104c22-10 52-10 76 0"/><path d="M98 104C76 94 46 94 22 104" transform="translate(0 -6)"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- 1 -->
+<section class="slide s1" data-n="1">
+  <svg class="rings" viewBox="0 0 1100 1100" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="2"><circle cx="550" cy="550" r="520"/><circle cx="550" cy="550" r="420"/><circle cx="550" cy="550" r="320"/><circle cx="550" cy="550" r="220"/><path d="M550 30v1040M30 550h1040" stroke-dasharray="6 14"/></svg>
+  <svg class="chev" viewBox="0 0 300 420" fill="none" stroke-linejoin="round"><g stroke="#D9B26B" stroke-width="26"><path d="M30 60l120 70 120-70"/><path d="M30 170l120 70 120-70" opacity=".75"/><path d="M30 280l120 70 120-70" opacity=".5"/></g></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="body">
+    <div class="logo"><small>يامَال</small>العِز</div>
+    <div class="lead">يامال العز نردّدها..<br><em>وجنودنا تجسّدها</em></div>
+  </div>
+  <div class="ft"><span>شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 2 -->
+<section class="slide s2" data-n="2">
+  <svg class="sky" viewBox="0 0 1920 1080"><g stroke="rgba(255,255,255,.07)" stroke-width="2" fill="none"><path d="M0 780Q480 690 960 760T1920 740"/><path d="M0 700Q520 620 980 680T1920 660"/></g></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="logo"><small>يامَال </small>العِز</div>
+  <div class="lead">يا ذُخر الوطن وفخر أهله</div>
+  <svg class="form" viewBox="0 0 980 300"><g fill="#D9B26B"><circle cx="490" cy="40" r="16"/><circle cx="420" cy="76" r="12" opacity="0.90"/><circle cx="560" cy="76" r="12" opacity="0.90"/><circle cx="350" cy="112" r="12" opacity="0.80"/><circle cx="630" cy="112" r="12" opacity="0.80"/><circle cx="280" cy="148" r="12" opacity="0.70"/><circle cx="700" cy="148" r="12" opacity="0.70"/><circle cx="210" cy="184" r="12" opacity="0.60"/><circle cx="770" cy="184" r="12" opacity="0.60"/><circle cx="140" cy="220" r="12" opacity="0.50"/><circle cx="840" cy="220" r="12" opacity="0.50"/><circle cx="70" cy="256" r="12" opacity="0.40"/><circle cx="910" cy="256" r="12" opacity="0.40"/></g><path d="M60 290H920" stroke="rgba(255,255,255,.25)" stroke-width="3"/></svg>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 3 -->
+<section class="slide s3" data-n="3">
+  <svg class="shield" viewBox="0 0 620 700"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1D9A4"/><stop offset="1" stop-color="#B88E45"/></linearGradient></defs>
+    <path d="M310 20l260 90v190c0 180-120 310-260 380C170 610 50 480 50 300V110z" fill="none" stroke="url(#sg)" stroke-width="22"/>
+    <path d="M310 90l196 68v146c0 140-90 244-196 300-106-56-196-160-196-300V158z" fill="rgba(255,255,255,.06)"/>
+    <use href="#palm" x="170" y="210" width="280" height="280" style="color:#F1D9A4"/></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="body">
+    <div class="logo"><small>يامَال</small>العِز</div>
+    <div class="sub">للذين يقفون دون الوطن حصنًا منيعًا لحمايته</div>
+    <div class="badge">أنتم عزّ الوطن وفخره</div>
+  </div>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 4 -->
+<section class="slide s4" data-n="4">
+  <svg class="orn" viewBox="0 0 1920 1080"><defs><pattern id="geo" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M60 0l18 42 42 18-42 18-18 42-18-42L0 60l42-18z" fill="none" stroke="#fff" stroke-width="2"/></pattern></defs><rect width="1920" height="1080" fill="url(#geo)"/></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="top"><div class="k">حُماة الوطن..</div><div class="logo">يامَال العِز</div></div>
+  <div class="card">اللهم إنّ لنا جنودًا يحملون أمانة وطن، فكن لهم حافظًا ومعينًا، وأحطهم بعنايتك، واحفظهم بحفظك، وسدّد خطاهم، واجزهم عن وطننا وشعبنا خير الجزاء.</div>
+  <div class="end">حفظكم الله وسدّد خطاكم</div>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 5 -->
+<section class="slide s5" data-n="5">
+  <svg class="dunes" viewBox="0 0 1920 420" preserveAspectRatio="none"><path d="M0 260Q300 160 620 240T1240 220T1920 250V420H0z" fill="#C59F66" opacity=".55"/><path d="M0 330Q420 250 860 320T1920 300V420H0z" fill="#A9824B" opacity=".6"/></svg>
+  <svg class="sabre" viewBox="0 0 420 420" style="color:#0E5A47"><use href="#palm" width="420" height="420"/></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="stripe a"><span>يامال العز نردّدها..</span></div>
+  <div class="stripe b"><span>وجنودنا تجسّدها</span></div>
+  <div class="txt">كل الفخر والاعتزاز بحماة الوطن البواسل ودرعه الحصين، شكرًا لتضحياتكم وجهودكم العظيمة في صون أمن بلادنا واستقرارها.</div>
+  <div class="pray">حفظكم الله وسدّد رميكم.</div>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 6 -->
+<section class="slide s6" data-n="6">
+  <div class="sun"></div>
+  <svg class="flower" viewBox="0 0 240 240"><path d="M120 236V96" stroke="#0E5A47" stroke-width="9" stroke-linecap="round" fill="none"/><g fill="#0E5A47"><path d="M120 178c-40-2-66-28-72-62 34 2 64 26 72 62z"/><path d="M120 150c40-2 66-28 72-62-34 2-64 26-72 62z"/><path d="M120 104c-18-22-18-56 0-80 18 24 18 58 0 80z" fill="#D9B26B"/></g></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="lead">بكم تأمن الأرض،<br><b>فتُزهر.</b></div>
+  <div class="logo">يامَال العِز</div>
+  <div class="thanks">شكرًا حماة الوطن</div>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 7 -->
+<section class="slide s7" data-n="7">
+  <svg class="jet" viewBox="0 0 1920 1080" fill="none">
+    <g stroke="rgba(255,255,255,.14)" stroke-width="5" stroke-linecap="round"><path d="M-40 900C260 820 520 640 700 420"/><path d="M-40 960C300 880 580 690 770 460"/><path d="M-40 1020C340 940 640 740 840 500"/></g>
+    <g transform="translate(700 420) rotate(-50)" fill="#E8ECEB"><path d="M0-18L140 0 0 18 26 0z"/><path d="M40 0L-10-70 6-70 70 0 6 70-10 70z" opacity=".85"/><path d="M110 0L86-26 96-26 124 0 96 26 86 26z" opacity=".85"/></g>
+    <g transform="translate(770 460) rotate(-50) scale(.72)" fill="#E8ECEB" opacity=".75"><path d="M0-18L140 0 0 18 26 0z"/><path d="M40 0L-10-70 6-70 70 0 6 70-10 70z"/></g>
+    <g transform="translate(840 500) rotate(-50) scale(.6)" fill="#E8ECEB" opacity=".55"><path d="M0-18L140 0 0 18 26 0z"/><path d="M40 0L-10-70 6-70 70 0 6 70-10 70z"/></g>
+    <g fill="#D9B26B"><circle cx="300" cy="230" r="4"/><circle cx="420" cy="170" r="3"/><circle cx="210" cy="340" r="3"/><circle cx="520" cy="260" r="2"/></g>
+  </svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="body">
+    <div class="logo">يامَال العِز</div>
+    <div class="lead">يا أبطالًا هم للوطن درعٌ وحصن</div>
+    <div class="salute">تحيةُ إجلالٍ وتقدير من طلاب المجمع ومعلميه لحُماة سماء الوطن وأرضه وحدوده.</div>
+  </div>
+  <div class="ft"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+<!-- 8 -->
+<section class="slide s8" data-n="8">
+  <svg class="city" viewBox="0 0 1920 300" preserveAspectRatio="none"><path d="M0 300V190Q140 120 260 150T520 90Q600 60 700 110T900 140Q1000 60 1120 30T1340 100Q1460 140 1560 90T1780 120Q1860 140 1920 130V300z" fill="#2E4A3C" opacity=".75"/><path d="M0 300V240Q220 180 420 215T820 200Q1000 150 1200 190T1600 185Q1780 170 1920 200V300z" fill="#1E3A2F"/></svg>
+  <div class="hd"><img src="assets/img/logo.jpg" alt=""><div class="nm"><b>مجمع حائل التعليمي للمدارس المركزية</b><span>الإدارة العامة للتعليم بمنطقة حائل</span></div><div class="sp"></div><div class="camp"><svg class="rb"><use href="#ribbon"/></svg>حملة اعتزاز</div></div>
+  <div class="logo"><small>يامَال </small>العِز</div>
+  <div class="lines"><span>يا حُماة الوطن وسند الديار</span><span>بكم نفخر، وبتضحياتكم نعتزّ</span><span>وبعطائكم ننعم بالأمن والأمان</span></div>
+  <div class="ft" style="color:#fff"><span>وزارة التعليم · المملكة العربية السعودية</span><div class="sp"></div><div class="tags"><span>#يامال_العز</span><span>#اعتزاز</span></div></div>
+</section>
+
+</div>
+<div class="dots" id="dots"></div>
+<script>
+(function () {
+  var S = [].slice.call(document.querySelectorAll('.slide')), dots = document.getElementById('dots');
+  var q = new URLSearchParams(location.search), still = +q.get('s') || 0, i = still ? still - 1 : 0;
+  function fit() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); S.forEach(function (s) { s.style.transform = 'scale(' + k + ')'; }); }
+  dots.innerHTML = S.map(function () { return '<i></i>'; }).join('');
+  function show() { S.forEach(function (s, n) { s.classList.toggle('on', n === i); }); [].forEach.call(dots.children, function (d, n) { d.classList.toggle('on', n === i); }); }
+  addEventListener('resize', fit); fit(); show();
+  if (still) { document.body.classList.add('still'); return; }
+  setInterval(function () { i = (i + 1) % S.length; show(); }, 12000);
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') i = (i + 1) % S.length; else if (e.key === 'ArrowRight') i = (i - 1 + S.length) % S.length; else return; show(); });
+  addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { }); });
+})();
+</script>
+</body>
+</html>

@@ -241,7 +241,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
     return '<div class="panel slides" id="slides">' + SL.map(function (s, i) {
       if (s.kpi) return '<div class="slide" data-i="' + i + '"><div class="kpis">' + s.kpi.map(function (k) { return '<div><b>' + esc(k.value) + '</b><span>' + esc(k.label) + '</span></div>'; }).join('') +
         '</div><div class="tx"><span class="tag">المدرسة بالأرقام</span><h3>مؤشرات مجمع حائل التعليمي للمدارس المركزية</h3><p>الفصل الدراسي الأول 1448هـ</p></div></div>';
-      return '<div class="slide" data-i="' + i + '"><div class="im" data-bg="' + esc(s.img) + '"></div><div class="tx"><span class="tag">' + esc(s.tag) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.sub || '') + '</p></div></div>';
+      return '<div class="slide" data-i="' + i + '"><div class="im" data-bg="' + esc(s.img) + '"' + (s.dark ? ' style="background-color:#06302A"' : '') + '></div><div class="tx"><span class="tag">' + esc(s.tag) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.sub || '') + '</p></div></div>';
     }).join('') + '<div class="dots">' + SL.slice(0, Math.min(SL.length, 24)).map(function () { return '<i></i>'; }).join('') + '</div></div>';
   }
   function showSlide() {

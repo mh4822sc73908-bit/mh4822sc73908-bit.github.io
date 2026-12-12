@@ -1,5 +1,66 @@
 /* صور شاشة المدرسة — من مجلد «الصور» فقط (أسماء الطلاب ووجوههم محجوبة) */
+/* حملة «يامال العز» — المعروض حاليًا على شاشة المدرسة */
 window.SCREEN_SLIDES=[
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "يامال العز نردّدها.. وجنودنا تجسّدها",
+  "img": "docs/screen/yamal-alez-1.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "يا ذخر الوطن وفخر أهله",
+  "img": "docs/screen/yamal-alez-2.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "أنتم عزّ الوطن وفخره",
+  "img": "docs/screen/yamal-alez-3.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "دعاء لحُماة الوطن",
+  "img": "docs/screen/yamal-alez-4.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "كل الفخر والاعتزاز بحماة الوطن البواسل",
+  "img": "docs/screen/yamal-alez-5.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "بكم تأمن الأرض، فتُزهر",
+  "img": "docs/screen/yamal-alez-6.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "يا أبطالًا هم للوطن درعٌ وحصن",
+  "img": "docs/screen/yamal-alez-7.png",
+  "dark": true
+ },
+ {
+  "tag": "حملة اعتزاز",
+  "title": "يامال العز",
+  "sub": "يا حُماة الوطن وسند الديار",
+  "img": "docs/screen/yamal-alez-8.png",
+  "dark": true
+ }
+];
+
+/* الصور السابقة — موقوفة مؤقتًا. لإعادتها انقلها إلى SCREEN_SLIDES أعلاه */
+window.SCREEN_SLIDES_ARCHIVE=[
  {
   "tag": "اليوم الوطني السعودي 96",
   "title": "أ. مطني ناجي الشمري",
