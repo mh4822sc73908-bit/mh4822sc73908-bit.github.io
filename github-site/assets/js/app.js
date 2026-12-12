@@ -15,8 +15,8 @@
   var STAFF = ['teacher', 'supervisor', 'principal', 'admin'];
   function role() { return AUTH ? (SES && SES.role) || null : 'admin'; }
   function isStaff() { return STAFF.indexOf(role()) > -1; }
-  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'], links: ['teacher', 'principal', 'admin'] };
-  function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
+  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'], links: ['teacher', 'principal', 'admin'], compliance: ['principal', 'admin'] };
+  function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' && key !== 'compliance' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
   function myTeacher() { return AUTH ? SES && SES.teacherId : null; }
   function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid) || (role() === 'principal' && tid === 'talal'); }
   function crsMembers() { return D.teachers.concat(D.courseExtra || []); }
@@ -91,6 +91,7 @@
     if (role() === 'student') nav.insertAdjacentHTML('afterbegin', '<a href="#me" data-r="me" class="role-link">صفحتي</a>');
     if (role() === 'principal' || role() === 'admin') $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#adminfiles" data-r="adminfiles" class="role-link">الملفات الإدارية</a>');
     if (allowed('links')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#links" data-r="links" class="role-link">روابط المواقع الخاصة بالمدرسة</a>');
+    if (allowed('compliance')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#compliance" data-r="compliance" class="role-link">رحلة الالتزام والامتثال اليومي</a>');
     var chip = $('#userChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'userChip'; $('.govbar .tools').prepend(chip); }
     chip.innerHTML = '<span>' + esc(SES.name) + ' · ' + esc(SES.roleAr) + '</span><button type="button" id="logoutBtn">خروج</button>';
     $('#logoutBtn').onclick = logout;
@@ -448,6 +449,7 @@ function libraryPage(title, sub, list, key) {
         { t: 'التعاميم', d: 'تعاميم الإدارة والمدرسة', u: SITEURL + '#circulars', ic: '📢' },
         { t: 'التقارير', d: 'التقارير الأسبوعية وتحليل النتائج', u: SITEURL + '#reports', ic: '📊' },
         { t: 'التقرير الأسبوعي الموحد', d: 'لمدير المدرسة والوكيل', u: SITEURL + '#weekly', ic: '📄', roles: ['principal', 'admin'] },
+        { t: 'رحلة الالتزام والامتثال اليومي', d: 'وكيل المدير الذكي واستمارة الالتزام اليومية', u: SITEURL + '#compliance', ic: '🧭', roles: ['principal', 'admin'] },
         { t: 'الملفات الإدارية', d: 'لمدير المدرسة ومدير الموقع', u: SITEURL + '#adminfiles', ic: '🔒', roles: ['principal', 'admin'] }] },
       { h: 'المنصات والمبادرات', p: 'منصات تفاعلية للطلاب صمّمها معلمو المدرسة', L: ini },
       { h: 'وثائق العمل مع المدارس الملحقة', p: 'منهجية العمل والجاهزية واعتمادها', L: [
@@ -479,6 +481,12 @@ function libraryPage(title, sub, list, key) {
     }).join('');
     return pageHead('روابط المواقع الخاصة بالمدرسة', 'جميع الروابط المنشورة في الموقع في مكان واحد — خاصة بالمعلمين ومدير المدرسة ومدير الموقع') +
       '<section class="block"><div class="container"><div class="card" style="display:flex;gap:1rem;align-items:center;margin-bottom:1.4rem;flex-wrap:wrap"><input id="lkq" type="search" placeholder="ابحث في الروابط…" style="flex:1;min-width:220px;padding:.6rem .9rem;border:1px solid var(--line,#dde5e2);border-radius:.7rem;font:inherit"><span class="pill gold">' + n + ' رابطًا</span></div>' + body + '</div></section>';
+  };
+
+  /* رحلة الالتزام والامتثال اليومي — لمدير المدرسة ومدير الموقع فقط (assets/js/compliance.js) */
+  P.compliance = function () {
+    setTimeout(function () { var r = $('#cmpRoot'); if (r && window.COMPLIANCE) COMPLIANCE.mount(r, { SES: SES, role: role(), toast: toast, D: D }); });
+    return '<div id="cmpRoot"></div>';
   };
 
   P.adminfiles = function () {
@@ -1125,7 +1133,7 @@ function libraryPage(title, sub, list, key) {
     $('#nav').classList.remove('open');
     window.scrollTo(0, 0);
     animate();
-    var titles = { about: 'عن المدرسة', guides: 'الأدلة', circulars: 'التعاميم', reports: 'التقارير', stats: 'المؤشرات', activities: 'الأنشطة', initiatives: 'المبادرات', evidence: 'توثيق الشواهد', achievements: 'الإنجازات', development: 'التطوير المهني', schedules: 'الجداول', contact: 'تواصل معنا', search: 'بحث', notifications: 'إشعارات الطلاب' };
+    var titles = { compliance: 'رحلة الالتزام والامتثال اليومي', about: 'عن المدرسة', guides: 'الأدلة', circulars: 'التعاميم', reports: 'التقارير', stats: 'المؤشرات', activities: 'الأنشطة', initiatives: 'المبادرات', evidence: 'توثيق الشواهد', achievements: 'الإنجازات', development: 'التطوير المهني', schedules: 'الجداول', contact: 'تواصل معنا', search: 'بحث', notifications: 'إشعارات الطلاب' };
     document.title = (titles[key] ? titles[key] + ' — ' : '') + D.school.name;
   }
   if (!AUTH && $('#more .menu') && !$('#more [data-r="links"]')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#links" data-r="links">روابط المواقع الخاصة بالمدرسة</a>');
