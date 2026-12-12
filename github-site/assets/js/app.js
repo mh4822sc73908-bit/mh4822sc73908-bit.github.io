@@ -1,5 +1,5 @@
 /* ==========================================================
-   موقع المدرسة المركزية للبنين بحائل — منطق الصفحات
+   موقع مجمع حائل التعليمي للمدارس المركزية — منطق الصفحات
    ========================================================== */
 (function () {
   'use strict';
@@ -67,7 +67,7 @@
   }
   function showLogin() {
     var el = $('#login'); if (!el) { el = document.createElement('div'); el.id = 'login'; document.body.appendChild(el); }
-    el.innerHTML = '<div class="lg-box fade"><img src="assets/img/logo.jpg" alt="" class="lg-logo"><h1>المدرسة المركزية للبنين بحائل</h1><p class="muted">تسجيل الدخول حسب الصفة</p>' +
+    el.innerHTML = '<div class="lg-box fade"><img src="assets/img/logo.jpg" alt="" class="lg-logo"><h1>مجمع حائل التعليمي للمدارس المركزية</h1><p class="muted">تسجيل الدخول حسب الصفة</p>' +
       '<form id="lgForm"><div class="form-row"><label for="lgId">السجل المدني (اسم المستخدم)</label><input class="input" id="lgId" inputmode="numeric" autocomplete="username" maxlength="10" required></div>' +
       '<div class="form-row"><label for="lgPw">كلمة المرور</label><input class="input" id="lgPw" type="password" inputmode="numeric" autocomplete="current-password" required></div>' +
       '<div id="lgErr" class="lg-err"></div><button class="btn primary" style="width:100%;justify-content:center" type="submit" id="lgBtn">دخول</button></form>' +
@@ -241,7 +241,7 @@
       [['المرحلة', 'الابتدائية (4–6)'], ['نمط التعليم', 'إلكتروني عن بُعد'], ['المنصة', 'مدرستي'], ['المدارس الملحقة', String(D.annexed.length)], ['الطلاب', String(D.studentsTotal)], ['المعلمون', String(D.teachers.length)], ['قائد المدرسة', s.principal], ['الوكيل', s.deputy]]
         .map(function (r) { return '<tr><th style="cursor:default">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '</div></section>' +
-      '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>المدارس الملحقة</h2><p>تستفيد من خدمات التعليم عن بُعد للمدرسة المركزية</p></div></div><div class="grid g3">' +
+      '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>المدارس الملحقة</h2><p>تستفيد من خدمات التعليم عن بُعد لمجمع حائل التعليمي للمدارس المركزية</p></div></div><div class="grid g3">' +
       D.annexed.map(function (a) { return '<div class="card"><div class="person"><div class="avatar">' + icon('school') + '</div><div><h3>' + esc(a.name) + '</h3><div class="meta">الصفوف: ' + esc(a.grades) + '</div>' + (a.byGrade ? '<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem">' + ['الرابع', 'الخامس', 'السادس'].filter(function (g) { return a.byGrade[g]; }).map(function (g) { return '<span class="pill">' + esc(g) + ': ' + ar(a.byGrade[g]) + '</span>'; }).join('') + '</div>' : '') + '</div><div style="margin-inline-start:auto;text-align:center"><div class="big-stat" style="font-size:1.8rem">' + ar(a.students) + '</div><small class="muted">طالبًا</small></div></div></div>'; }).join('') +
       '</div></div></section>' +
       '<section class="block" style="padding-top:0"><div class="container"><div class="sec-head"><div><h2>المواد المقدّمة لكل مدرسة ملحقة</h2><p>' + esc(D.subjectsBySchool.note) + '</p></div></div><div class="table-wrap"><table><thead><tr><th style="cursor:default">المدرسة</th>' + D.subjectsBySchool.subjects.map(function (x) { return '<th style="cursor:default;text-align:center;white-space:normal">' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + D.subjectsBySchool.rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td>' + r[1].map(function (v) { return '<td style="text-align:center">' + (v ? '<span class="ok">✓</span>' : '<span class="no">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></section>' +
@@ -410,14 +410,14 @@ function libraryPage(title, sub, list, key) {
     setTimeout(function () { $$('[data-mynote]').forEach(function (b) { b.onclick = function () { var n = SES.notes[+b.dataset.mynote]; openSecure(n.title, n); }; }); });
     return pageHead('صفحتي', m.name + ' — ' + m.cls + ' · ابتدائية ' + m.school) +
       '<section class="block"><div class="container">' + (m.newStudent ?
-      '<div class="card" style="margin-bottom:1.2rem;border-inline-start:4px solid var(--gold,#C9A24D)"><h3>أهلًا بك في المدرسة المركزية 🎉</h3><p class="muted" style="margin-top:.4rem">انضممت حديثًا' + (m.joined ? ' (' + esc(m.joined) + ')' : '') + '؛ ستظهر مؤشرات غيابك وواجباتك وإشعاراتك هنا بعد أول تحديث لبيانات منصة مدرستي.</p></div>' : (
+      '<div class="card" style="margin-bottom:1.2rem;border-inline-start:4px solid var(--gold,#C9A24D)"><h3>أهلًا بك في مجمع حائل التعليمي للمدارس المركزية 🎉</h3><p class="muted" style="margin-top:.4rem">انضممت حديثًا' + (m.joined ? ' (' + esc(m.joined) + ')' : '') + '؛ ستظهر مؤشرات غيابك وواجباتك وإشعاراتك هنا بعد أول تحديث لبيانات منصة مدرستي.</p></div>' : (
       '<div class="kpis" style="margin:0 0 1.2rem;grid-template-columns:repeat(4,1fr)">' +
       '<div class="kpi"><div class="n">' + ar(m.absentDays) + '</div><div class="l">أيام غياب – الأسبوع الحادي عشر</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.hwDone) + '/' + ar(m.hwTotal) + '</div><div class="l">واجبات محلولة – الأسبوع الحادي عشر</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.semHw) + '٪</div><div class="l">إنجاز الواجبات – الفصل</div></div>' +
       '<div class="kpi"><div class="n">' + ar(m.semAct) + '٪</div><div class="l">إنجاز الأنشطة – الفصل</div></div></div>' +
       '<div class="card" style="margin-bottom:1.2rem"><h3>مؤشراتي في منصة مدرستي</h3>' + bars([['الواجبات', m.semHw], ['الأنشطة والمهام', m.semAct], ['الاختبارات القصيرة', m.semTest]], 100, '٪') + '</div>')) +
-      '<div class="sec-head"><div><h2>إشعاراتي</h2><p>إشعارات النتائج الصادرة لك من المدرسة المركزية</p></div></div><div class="grid g3">' +
+      '<div class="sec-head"><div><h2>إشعاراتي</h2><p>إشعارات النتائج الصادرة لك من مجمع حائل التعليمي للمدارس المركزية</p></div></div><div class="grid g3">' +
       SES.notes.map(function (n, i) { var r = D.notifications.rounds.filter(function (x) { return x.id === n.round; })[0] || {}; return '<div class="card"><span class="pill gold">' + esc(r.when || '') + '</span><h3 style="margin-top:.4rem">' + esc(n.title) + '</h3><div class="meta">' + esc(fdate(r.date)) + '</div><button class="btn primary sm" style="margin-top:.6rem" data-mynote="' + i + '">عرض الإشعار</button></div>'; }).join('') +
       '</div><div class="sec-head" style="margin-top:2rem"><div><h2>روابط تهمك</h2></div></div><div class="grid g3">' +
       D.guides.filter(function (g) { return g.cat === 'أدلة الطالب والأسرة'; }).map(function (d) { return docCard(d); }).join('') + '</div></div></section>';
@@ -431,7 +431,7 @@ function libraryPage(title, sub, list, key) {
         { t: 'شاشة العمليات', d: 'عرض تقديمي تفاعلي للموقع وأثره (للمسؤولين والزوار) — الأسهم للتنقّل وF لملء الشاشة', u: SITEURL + 'ops.html', ic: '🖥️', hot: 1 },
         { t: 'شاشة المدرسة', d: 'الحصة الحالية والعدّ التنازلي والتنبيهات وتذكير الاختبارات', u: SITEURL + 'screen.html', ic: '📺', hot: 1 }] },
       { h: 'الموقع الرسمي للمدرسة', p: 'الروابط المباشرة لأقسام الموقع', L: [
-        { t: 'الصفحة الرئيسية', d: 'الموقع الرسمي للمدرسة المركزية للبنين بحائل', u: SITEURL, ic: '🏫' },
+        { t: 'الصفحة الرئيسية', d: 'الموقع الرسمي لمجمع حائل التعليمي للمدارس المركزية', u: SITEURL, ic: '🏫' },
         { t: 'عن المدرسة', d: 'النبذة والمدارس الملحقة والمواد وفريق العمل', u: SITEURL + '#about', ic: 'ℹ️' },
         { t: 'الجداول والاختبارات', d: 'جداول الحصص واختبارات الفترات لكل مدرسة ومعلم', u: SITEURL + '#schedules', ic: '🗓️' },
         { t: 'الأدلة', d: 'أدلة الطالب والأسرة والمعلم والتقويم', u: SITEURL + '#guides', ic: '📘' },
@@ -460,7 +460,7 @@ function libraryPage(title, sub, list, key) {
         { t: 'الدليل التشغيلي (PDF)', d: 'دليل النموذج التشغيلي للمدارس الملحقة', u: GH + 'markazia/operational-guide.pdf', ic: '📕' }] },
       { h: 'روابط خارجية', p: '', L: [
         { t: 'منصة مدرستي', d: 'منصة التعليم الرسمية', u: 'https://madrasati.sa', ic: '💻' },
-        { t: 'واتساب المدرسة المركزية', d: '966536067250', u: 'https://wa.me/966536067250', ic: '💬' }] }
+        { t: 'واتساب مجمع حائل التعليمي للمدارس المركزية', d: '966536067250', u: 'https://wa.me/966536067250', ic: '💬' }] }
     ];
   }
   P.links = function () {
@@ -503,7 +503,7 @@ function libraryPage(title, sub, list, key) {
   P.notifications = function () {
     var N = D.notifications, total = N.rounds.reduce(function (a, r) { return a + sumCount(r); }, 0);
     var hasFiles = N.rounds.some(function (r) { return r.files; });
-    return pageHead('إشعارات الطلاب وأولياء الأمور', 'سجل جولات الإشعارات الأسبوعية والفترية التي تصدرها المدرسة المركزية لكل طالب في المدارس الملحقة') +
+    return pageHead('إشعارات الطلاب وأولياء الأمور', 'سجل جولات الإشعارات الأسبوعية والفترية التي يصدرها مجمع حائل التعليمي للمدارس المركزية لكل طالب في المدارس الملحقة') +
       '<section class="block"><div class="container">' +
       '<div class="kpis" style="margin:0 0 1.2rem;grid-template-columns:repeat(4,1fr)">' +
       '<div class="kpi"><div class="n" data-count="' + N.rounds.length + '">0</div><div class="l">جولات إشعار</div></div>' +
@@ -869,7 +869,7 @@ function libraryPage(title, sub, list, key) {
         '<div class="card"><h3>جدولي الأسبوعي <span class="pill gold">' + ar(total) + ' حصة</span></h3><div class="table-wrap">' + week + '</div></div>';
     }
     function ics() {
-      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Markazia Hail//Timetable//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:جدول الحصص — المدرسة المركزية',
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Markazia Hail//Timetable//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:جدول الحصص — مجمع حائل التعليمي للمدارس المركزية',
         'BEGIN:VTIMEZONE', 'TZID:Asia/Riyadh', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0300', 'TZNAME:AST', 'END:STANDARD', 'END:VTIMEZONE'];
       var base = new Date(), stamp = base.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
       function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1096,7 +1096,7 @@ function libraryPage(title, sub, list, key) {
   $('#mClose').onclick = closeModal;
   function contactText() {
     var g = function (id) { var el = $(id); return el ? el.value.trim() : ''; };
-    var t = 'السلام عليكم، رسالة من موقع المدرسة المركزية للبنين بحائل\n' +
+    var t = 'السلام عليكم، رسالة من موقع مجمع حائل التعليمي للمدارس المركزية\n' +
       'النوع: ' + g('#ct') + '\nالاسم: ' + g('#cn') + ' (' + g('#cr') + ')' +
       (g('#cs') ? '\nالطالب والصف: ' + g('#cs') : '') + '\n\n' + g('#cm');
     return t;

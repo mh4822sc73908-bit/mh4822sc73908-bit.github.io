@@ -74,7 +74,7 @@ window.WEEKLY = (function () {
     return '' +
       sec('ترويسة الخطاب', '<div class="grid g3 wk-g">' + fld('الرقم', inp('ref', 'رقم الخطاب')) + fld('التاريخ (هجري)', inp('hdate', '1448/06/18')) + fld('المرفقات', inp('attach', 'مثال: لا يوجد')) + '</div>') +
       sec('بيانات التقرير',
-        '<div class="grid g3 wk-g">' + fld('المدرسة المركزية', inp('school')) + fld('بنين / بنات', '<select class="input" data-k="gender"><option' + (R.gender === 'بنين' ? ' selected' : '') + '>بنين</option><option' + (R.gender === 'بنات' ? ' selected' : '') + '>بنات</option></select>') + fld('اسم المشرف أو المشرفة', inp('supervisor', 'اسم مشرف الإدارة المدرسية')) + '</div>' +
+        '<div class="grid g3 wk-g">' + fld('مجمع حائل التعليمي للمدارس المركزية', inp('school')) + fld('بنين / بنات', '<select class="input" data-k="gender"><option' + (R.gender === 'بنين' ? ' selected' : '') + '>بنين</option><option' + (R.gender === 'بنات' ? ' selected' : '') + '>بنات</option></select>') + fld('اسم المشرف أو المشرفة', inp('supervisor', 'اسم مشرف الإدارة المدرسية')) + '</div>' +
         '<div class="grid g4 wk-g">' + fld('الأسبوع', '<select class="input" data-k="week">' + ws + '</select>') + fld('فترة التقرير: من', inp('from', '1448/06/12')) + fld('إلى', inp('to', '1448/06/16')) + fld('تاريخ الإعداد', inp('prep', '1448/06/18')) + '</div>' +
         '<div class="grid g3 wk-g">' + fld('عدد الطلاب الإجمالي', inp('students', '', '', 'number')) + fld('عدد الهيئة الإدارية', inp('adminCount', '', '', 'number')) + fld('عدد غياب الهيئة الإدارية', inp('adminAbsent', '', '', 'number')) +
         fld('عدد الغياب الإجمالي (الطلاب)', inp('absent', '', '', 'number')) + fld('عدد الهيئة التعليمية مع مدير المدرسة', inp('teachCount', '', '', 'number')) + fld('عدد غياب الهيئة التعليمية', inp('teachAbsent', '', '', 'number')) + '</div>' +
@@ -93,7 +93,7 @@ window.WEEKLY = (function () {
       sec('التحديات والإجراءات', '<div class="wk-rows">' + R.ch.map(function (r, i) { var b = 'ch.' + i + '.'; return '<div class="wk-row"><div class="grid g2 wk-g">' + fld('التحدي وأثره على الحصص', area(b + 'c', '', 2)) + fld('الإجراء المنفذ فعليًا', area(b + 'a', '', 2)) + '</div><div class="grid g2 wk-g">' + fld('المسؤول / والموعد', inp(b + 'who')) + fld('الحالة', radios(b + 'st', ['مغلق', 'جارٍ', 'متعثر'])) + '</div><div style="text-align:left">' + delBtn('ch', i) + '</div></div>'; }).join('') + '</div>' + addBtn('ch', 'إضافة تحدٍّ') +
         '<p class="muted wk-note">يُعد التحدي مغلقًا بعد تنفيذ الإجراء والتحقق من أثره في المدرسة المستقبلة.</p>') +
       sec('الخلاصة والتوصيات', fld('الخلاصة والتوصيات', area('summary', '', 4)) + fld('أبرز ما تحقق', area('achieved', '', 3)) + fld('أولوية المتابعة للأسبوع القادم', area('priority', '', 3)) +
-        '<div class="grid g2 wk-g">' + fld('اسم مشرف/ة الإدارة المدرسية', inp('supName')) + fld('اسم مدير/ة المدرسة المركزية', inp('prinName')) + '</div>');
+        '<div class="grid g2 wk-g">' + fld('اسم مشرف/ة الإدارة المدرسية', inp('supName')) + fld('اسم مدير/ة مجمع حائل التعليمي للمدارس المركزية', inp('prinName')) + '</div>');
   }
   function sec(t, body) { return '<section class="card wk-sec"><h3>' + t + '</h3>' + body + '</section>'; }
   function fld(l, c) { return '<div class="form-row"><label>' + l + '</label>' + c + '</div>'; }
@@ -116,7 +116,7 @@ window.WEEKLY = (function () {
     var weekTxt = R.week ? 'الأسبوع ' + WEEKS[R.week - 1] : '';
     var p1 = '<h1 class="wk-title">التقرير الأسبوعي الموحد لمتابعة تشغيل المدارس المركزية والبث للمدارس المستقبلة</h1>' +
       '<h2 class="wk-h">بيانات التقرير</h2><table class="wk-pt"><thead><tr><th style="width:36%">عنصر التقرير</th><th>التفاصيل</th></tr></thead><tbody>' +
-      '<tr><td>المدرسة المركزية</td><td>' + t(R.school) + '</td></tr>' +
+      '<tr><td>مجمع حائل التعليمي للمدارس المركزية</td><td>' + t(R.school) + '</td></tr>' +
       '<tr><td>بنين / بنات / اسم المشرف أو المشرفة</td><td>' + t(R.gender) + ' / ' + t(R.supervisor) + '</td></tr>' +
       '<tr><td>الأسبوع / فترة التقرير / تاريخ الإعداد</td><td>' + t(weekTxt) + ' &nbsp; من ' + t(R.from || '........') + ' إلى ' + t(R.to || '........') + ' &nbsp; تاريخ الإعداد ' + t(R.prep || '..../..../....') + '</td></tr>' +
       '<tr><td>عدد الطلاب الإجمالي / ' + t(R.students) + '<br>عدد الغياب الإجمالي / ' + t(R.absent) + '</td><td><div class="wk-two"><span>عدد الهيئة الإدارية / ' + t(R.adminCount) + '<br>عدد الهيئة التعليمية مع مدير/ة المدرسة / ' + t(R.teachCount) + '</span><span>عدد غياب الهيئة الإدارية / ' + t(R.adminAbsent) + '<br>عدد غياب الهيئة التعليمية / ' + t(R.teachAbsent) + '</span></div></td></tr>' +
@@ -140,8 +140,8 @@ window.WEEKLY = (function () {
     var p3 = '<h2 class="wk-h">الخلاصة والتوصيات</h2><div class="wk-text">' + multiline(R.summary) + '</div>' +
       '<h3 class="wk-h3">أبرز ما تحقق</h3><div class="wk-text">' + multiline(R.achieved) + '</div>' +
       '<h3 class="wk-h3">أولوية المتابعة للأسبوع القادم</h3><div class="wk-text">' + multiline(R.priority) + '</div>' +
-      '<table class="wk-pt wk-sign"><thead><tr><th>مشرف أو مشرفة الإدارة المدرسية</th><th>مدير أو مديرة المدرسة المركزية</th></tr></thead><tbody><tr><td>الاسم: ' + t(R.supName) + '</td><td>الاسم: ' + t(R.prinName) + '</td></tr><tr><td>التوقيع:</td><td>التوقيع:</td></tr></tbody></table>' +
-      '<ul class="wk-bul"><li>يُعبأ تقرير واحد للمدرسة المركزية مع إدراج جميع المدارس المستقبلة للبث خلال فترة التقرير. تُثبت الملاحظات والإجراءات بناءً على التحقق من المدرسة المركزية والمدارس المستقبلة.</li></ul>';
+      '<table class="wk-pt wk-sign"><thead><tr><th>مشرف أو مشرفة الإدارة المدرسية</th><th>مدير أو مديرة مجمع حائل التعليمي للمدارس المركزية</th></tr></thead><tbody><tr><td>الاسم: ' + t(R.supName) + '</td><td>الاسم: ' + t(R.prinName) + '</td></tr><tr><td>التوقيع:</td><td>التوقيع:</td></tr></tbody></table>' +
+      '<ul class="wk-bul"><li>يُعبأ تقرير واحد لمجمع حائل التعليمي للمدارس المركزية مع إدراج جميع المدارس المستقبلة للبث خلال فترة التقرير. تُثبت الملاحظات والإجراءات بناءً على التحقق من مجمع حائل التعليمي للمدارس المركزية والمدارس المستقبلة.</li></ul>';
     /* page 2 layout: like the original when rows fit; otherwise continue on extra pages */
     var mid = [];
     if (R.fu.length <= 3 && R.ch.length <= 3) mid.push(fuRows(R.fu) + quality + chHead + chRows(R.ch) + chNote);

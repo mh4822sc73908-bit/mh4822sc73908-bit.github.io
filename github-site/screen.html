@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شاشة المدرسة — المدرسة المركزية للبنين بحائل</title>
+<title>شاشة المدرسة — مجمع حائل التعليمي للمدارس المركزية</title>
 <link rel="icon" href="assets/img/logo.jpg">
 <style>
 :root{--bg:#06302A;--bg2:#0A3F37;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--ink:#F2F7F5;--muted:#A9C4BD;
@@ -143,7 +143,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 <div class="wrap">
   <header class="top">
     <img src="assets/img/logo.jpg" alt="شعار المدرسة">
-    <div class="nm"><h1>المدرسة المركزية للبنين بحائل</h1><p>التعليم عن بُعد للمدارس الملحقة: جبلة · الجبيلي · الحدق</p></div>
+    <div class="nm"><h1>مجمع حائل التعليمي للمدارس المركزية</h1><p>التعليم عن بُعد للمدارس الملحقة: جبلة · الجبيلي · الحدق</p></div>
     <div class="sp"></div>
     <div class="dates"><b id="dH"></b><br><span id="dG"></span></div>
     <div class="clock" id="clock">--:--<small>:--</small></div>
@@ -155,7 +155,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
 <div class="flash" id="flash"></div>
 <div class="start" id="start">
   <img src="assets/img/logo.jpg" alt="">
-  <h2>شاشة المدرسة المركزية</h2>
+  <h2>شاشة مجمع حائل التعليمي للمدارس المركزية</h2>
   <p>تعرض الحصة الحالية والوقت المتبقي، وتنبّه قبل بداية كل حصة بخمس دقائق وعند بدايتها بصوت جرس، مع عرض متتابع للمنصات والإنجازات وشهادات الشكر والتقدير.</p>
   <button id="go" type="button">تشغيل الشاشة 🔔</button>
   <a href="index.html">العودة إلى موقع المدرسة</a>
@@ -240,7 +240,7 @@ body{background:radial-gradient(120% 90% at 100% 0%,#0E5348 0%,var(--bg) 55%,#04
   function slidesHTML() {
     return '<div class="panel slides" id="slides">' + SL.map(function (s, i) {
       if (s.kpi) return '<div class="slide" data-i="' + i + '"><div class="kpis">' + s.kpi.map(function (k) { return '<div><b>' + esc(k.value) + '</b><span>' + esc(k.label) + '</span></div>'; }).join('') +
-        '</div><div class="tx"><span class="tag">المدرسة بالأرقام</span><h3>مؤشرات المدرسة المركزية</h3><p>الفصل الدراسي الأول 1448هـ</p></div></div>';
+        '</div><div class="tx"><span class="tag">المدرسة بالأرقام</span><h3>مؤشرات مجمع حائل التعليمي للمدارس المركزية</h3><p>الفصل الدراسي الأول 1448هـ</p></div></div>';
       return '<div class="slide" data-i="' + i + '"><div class="im" data-bg="' + esc(s.img) + '"></div><div class="tx"><span class="tag">' + esc(s.tag) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.sub || '') + '</p></div></div>';
     }).join('') + '<div class="dots">' + SL.slice(0, Math.min(SL.length, 24)).map(function () { return '<i></i>'; }).join('') + '</div></div>';
   }

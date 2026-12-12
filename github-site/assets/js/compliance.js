@@ -22,7 +22,7 @@
   var BG = 'docs/compliance/';
   var TABS = [['home', 'الرئيسية'], ['today', 'رحلة اليوم'], ['agent', 'الوكيل الذكي'], ['evidence', 'الشواهد'], ['form', 'الاستمارة اليومية'], ['actions', 'الإجراءات التصحيحية'], ['recheck', 'إعادة التحقق'], ['reports', 'التقارير والإحصائيات'], ['archive', 'الأرشيف'], ['settings', 'الإعدادات والربط']];
   var DEF_SCHOOLS = [
-    { id: 'central', name: 'المدرسة المركزية للبنين', keys: ['المركزية'] },
+    { id: 'central', name: 'مجمع حائل التعليمي للمدارس المركزية', keys: ['المركزية'] },
     { id: 'jubbah', name: 'مدرسة جبلة الابتدائية', keys: ['جبلة', 'جبله'] },
     { id: 'jubaili', name: 'مدرسة الجبيلي الابتدائية', keys: ['الجبيلي'] },
     { id: 'hadaq', name: 'مدرسة الحدق الابتدائية', keys: ['الحدق'] }
@@ -157,7 +157,7 @@
     return {
       principal: s.principal || (D.school && D.school.principal) || 'طلال خليف الشمري',
       supervisor: s.supervisor || '', admin: s.admin || 'الإدارة العامة للتعليم بمنطقة حائل', ministryNo: s.ministryNo || '',
-      schoolName: s.schoolName || 'المدرسة المركزية للبنين بحائل', stage: s.stage || 'الابتدائية',
+      schoolName: s.schoolName || 'مجمع حائل التعليمي للمدارس المركزية', stage: s.stage || 'الابتدائية',
       target: s.target || 90, days: s.days || [0, 1, 2, 3, 4], holidays: s.holidays || [],
       schools: s.schools && s.schools.length ? s.schools : DEF_SCHOOLS.slice(),
       sched: s.sched && s.sched.length ? s.sched : DEF_SCHED.map(function (x) { return Object.assign({}, x); }),
@@ -384,10 +384,10 @@
         return Promise.resolve(ans(cw == null && pw == null ? 'لا توجد استمارات معتمدة كافية للمقارنة بعد.' : 'متوسط الالتزام هذا الأسبوع: <b>' + (cw == null ? '—' : cw + '%') + '</b> — الأسبوع الماضي: <b>' + (pw == null ? '—' : pw + '%') + '</b>' + (cw != null && pw != null ? ' (' + (cw >= pw ? '+' : '') + Math.round((cw - pw) * 10) / 10 + ')' : '') + '. المقارنة تعتمد الاستمارات المعتمدة فقط.'));
       case 'visitFile': return exportZip(d).then(function () { ans('جهّزتُ ملف الزيارة الإشرافية (الاستمارة + الشواهد مرتبة حسب البنود + سجل المتابعة) وبدأ التنزيل.'); }, function (e) { ans('تعذّر تجهيز الملف: ' + esc(e.message || e)); });
       case 'help': default:
-        return Promise.resolve(ans((c.cmd ? '' : 'لم أفهم الأمر بدقة. ') + 'أستطيع تنفيذ: اجلب شواهد اليوم · تحقق من الحضور والغياب · طابق الغياب مع الإشعارات · اعرض الشواهد الناقصة · حلل تقارير مدرستي المرفقة · أضف هذا الملف شاهدًا للبند الخامس · استخرج شواهد الأسبوع · ما البنود التي تمنع 100%؟ · جهز الإجراءات التصحيحية · أنشئ الاستمارة اليومية · قارن بالأسبوع الماضي · جهز ملف الزيارة الإشرافية.<br><small>جلب البيانات من نظام نور غير متاح (نور غير متاح للمدرسة المركزية)، والجلب من مدرستي يتم عبر ملفات التقارير أو «أداة الجلب من مدرستي» داخل جلستك.</small>'));
+        return Promise.resolve(ans((c.cmd ? '' : 'لم أفهم الأمر بدقة. ') + 'أستطيع تنفيذ: اجلب شواهد اليوم · تحقق من الحضور والغياب · طابق الغياب مع الإشعارات · اعرض الشواهد الناقصة · حلل تقارير مدرستي المرفقة · أضف هذا الملف شاهدًا للبند الخامس · استخرج شواهد الأسبوع · ما البنود التي تمنع 100%؟ · جهز الإجراءات التصحيحية · أنشئ الاستمارة اليومية · قارن بالأسبوع الماضي · جهز ملف الزيارة الإشرافية.<br><small>جلب البيانات من نظام نور غير متاح (نور غير متاح لمجمع حائل التعليمي للمدارس المركزية)، والجلب من مدرستي يتم عبر ملفات التقارير أو «أداة الجلب من مدرستي» داخل جلستك.</small>'));
     }
   }
-  function srcNote() { return '<br><small>المصادر: المجلد الذكي ' + (S.folder ? '✓' : '✗ غير مربوط') + ' · أداة مدرستي ' + (S.inboxCount ? '✓' : '— لم تُستخدم اليوم') + ' · نور: غير متاح للمدرسة المركزية</small>'; }
+  function srcNote() { return '<br><small>المصادر: المجلد الذكي ' + (S.folder ? '✓' : '✗ غير مربوط') + ' · أداة مدرستي ' + (S.inboxCount ? '✓' : '— لم تُستخدم اليوم') + ' · نور: غير متاح لمجمع حائل التعليمي للمدارس المركزية</small>'; }
   function attToday(d) { var a = null; dayEv(d.id).forEach(function (e) { if (e.parsed && e.parsed.attendance && e.parsed.attendance.days[d.id]) a = e.parsed.attendance.days[d.id]; }); return a; }
   function missingHTML(d) { var L = d.items.filter(function (x) { return x.ai && x.ai.missing.length; }); return L.length ? 'الشواهد الناقصة لهذا اليوم:<ul>' + L.map(function (x) { return '<li><b>البند ' + x.n + '</b>: ' + x.ai.missing.map(esc).join('؛ ') + '</li>'; }).join('') + '</ul>' : 'لا توجد نواقص مسجلة — شغّل التحليل أولًا إن لم تفعل.'; }
   function weekAvg(ws) { var L = Object.keys(S.days).filter(function (k) { return k >= ws && k <= E.addDays(ws, 6) && S.days[k].final; }).map(function (k) { return S.days[k].final.pct; }); return L.length ? Math.round(L.reduce(function (a, b) { return a + b; }, 0) / L.length * 10) / 10 : null; }
@@ -452,7 +452,7 @@
   function hdr() {
     var d = new Date(), st = S.settings;
     var agentOk = S.cloudState === 'ok', srvLast = S.srv.length ? S.srv.slice().sort(function (a, b) { return b.at - a.at; })[0] : null, al = alerts();
-    return '<header class="cm-hdr"><div class="cm-id"><img src="assets/img/logo.jpg" alt="شعار المدرسة المركزية"><div><small>الإدارة العامة للتعليم بمنطقة حائل · المدرسة المركزية للبنين</small><h1>رحلة الالتزام والامتثال اليومي</h1><p>Daily Compliance AI Agent</p></div></div>' +
+    return '<header class="cm-hdr"><div class="cm-id"><img src="assets/img/logo.jpg" alt="شعار مجمع حائل التعليمي للمدارس المركزية"><div><small>الإدارة العامة للتعليم بمنطقة حائل · مجمع حائل التعليمي للمدارس المركزية</small><h1>رحلة الالتزام والامتثال اليومي</h1><p>Daily Compliance AI Agent</p></div></div>' +
       '<div class="cm-meta"><div><span>مدير المدرسة</span><b id="cmPrin" title="اضغط للتعديل" tabindex="0" role="button">' + esc(st.principal) + ' ✎</b></div><div><span>اليوم</span><b>' + E.DAYN[d.getDay()] + ' ' + E.hijriStr(d) + '</b><small>' + d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) + 'م</small></div>' +
       '<div><span>وكيل الذكاء الاصطناعي</span><b class="st-' + (agentOk ? 'ok' : S.cloudState === 'fail' ? 'no' : 'wait') + '">● ' + (agentOk ? 'متصل ويعمل' : S.cloudState === 'fail' ? 'غير متزامن' : 'جارٍ الاتصال') + '</b><small>آخر مزامنة ناجحة: ' + fmtT(S.lastSync) + '</small></div>' +
       '<button class="cm-bell" data-go="alerts" aria-label="التنبيهات">🔔<i>' + (al.length || '') + '</i></button></div></header>';
@@ -632,7 +632,7 @@
     var bm = "javascript:(function(){var T=[].map.call(document.querySelectorAll('table'),function(t){return [].map.call(t.rows,function(r){return [].map.call(r.cells,function(c){return (c.innerText||'').trim()})})});if(!T.length){alert('لا توجد جداول في هذه الصفحة');return}var d={type:'mk-madrasati',title:document.title,url:location.href,at:new Date().toISOString(),tables:T},u='" + location.origin + location.pathname + "#compliance',w=window.open(u,'mkc'),n=0,ok=0;window.addEventListener('message',function(e){if(e.data&&e.data.type==='mk-ack')ok=1});var i=setInterval(function(){if(ok||++n>60)return clearInterval(i);try{w.postMessage(d,'" + location.origin + "')}catch(e){}},700)})();";
     var conn = [
       ['منصة مدرستي', 'جلب مباشر من جلستك عبر «أداة الجلب من مدرستي» + استيراد تقارير Excel/CSV المصدّرة', S.inboxCount ? 'ok' : 'wait', S.inboxCount ? 'استُخدمت في هذه الجلسة' : 'جاهزة — لم تُستخدم بعد'],
-      ['نظام نور', 'غير متاح للمدرسة المركزية — تُعتمد سجلات مدرستي والمدارس الملحقة بديلًا، ولا يُستبعد أي بند', 'no', 'غير متاح'],
+      ['نظام نور', 'غير متاح لمجمع حائل التعليمي للمدارس المركزية — تُعتمد سجلات مدرستي والمدارس الملحقة بديلًا، ولا يُستبعد أي بند', 'no', 'غير متاح'],
       ['Microsoft Teams', 'استيراد تقارير حضور الاجتماعات (CSV/XLSX) عبر المجلد الذكي أو الرفع', 'wait', 'استيراد ملفات'],
       ['OneDrive — المجلد الذكي', 'مجلد «' + esc(st.folderName) + '» داخل OneDrive المتزامن على الحاسب', S.folder ? 'ok' : 'wait', S.folder ? 'مربوط: ' + esc(S.folder.name) : 'غير مربوط على هذا الجهاز'],
       ['SharePoint / Graph API', 'يتطلب تسجيل تطبيق في Microsoft Entra ID بحساب الوزارة', 'no', 'غير مهيأ'],
