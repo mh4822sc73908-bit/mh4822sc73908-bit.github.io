@@ -468,8 +468,8 @@
   function render() {
     if (!S || !S.root || !document.body.contains(S.root)) return;
     var x = S.root.scrollTop;
-    S.root.innerHTML = '<div class="cm">' + hdr() + nav() + dayBar() + '<main class="cm-body">' + (VIEWS[S.tab] || VIEWS.home)() + '</main></div>';
-    bind();
+    try { S.root.innerHTML = '<div class="cm">' + hdr() + nav() + dayBar() + '<main class="cm-body">' + (VIEWS[S.tab] || VIEWS.home)() + '</main></div>'; bind(); }
+    catch (e) { console.error(e); S.root.innerHTML = '<div class="cm"><section class="cm-card"><h3>تعذّر عرض الصفحة</h3><p>' + esc(e && e.message || e) + '</p><button class="cm-btn" onclick="location.reload()">إعادة المحاولة</button></section></div>'; }
   }
   var VIEWS = {};
   VIEWS.home = function () {
@@ -874,9 +874,11 @@
       S.ctx = ctx; S.root = root;
       if (keep) { render(); return; }
       root.innerHTML = '<div class="cm"><section class="cm-card"><p>جارٍ فتح السجلات المشفّرة…</p></section></div>';
-      crypto.subtle.importKey('raw', b64u8(ses.compliance.ck), 'AES-GCM', false, ['encrypt', 'decrypt']).then(function (k) { S.key = k; return idb('meta', 'get', 'folder'); })
-        .then(function (h) { S.folder = h || null; return loadAll().catch(function () { }); })
-        .then(function () { S.ready = true; if (!S.days[S.dayId] && isSchoolDay(S.dayId)) S.days[S.dayId] = newDay(S.dayId); render(); processInbox(); tick(); if (!S.timer) S.timer = setInterval(function () { tick(); var b = $('.cm-hdr .cm-bell i'); if (b) b.textContent = alerts().length || ''; }, 30000); });
+      S.settings = fixSettings({});
+      function tmo(p, ms, v) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(v); }, ms); })]); }
+      crypto.subtle.importKey('raw', b64u8(ses.compliance.ck), 'AES-GCM', false, ['encrypt', 'decrypt']).then(function (k) { S.key = k; return tmo(idb('meta', 'get', 'folder'), 3000, null); })
+        .then(function (h) { S.folder = h || null; return tmo(loadAll().catch(function () { }), 15000, 'timeout'); })
+        .then(function (t) { if (t === 'timeout' && S.cloudState !== 'ok') { S.cloudState = 'fail'; S.syncErr = 'انتهت مهلة الاتصال بقاعدة البيانات'; } S.ready = true; if (!S.days[S.dayId] && isSchoolDay(S.dayId)) S.days[S.dayId] = newDay(S.dayId); render(); processInbox(); tick(); if (!S.timer) S.timer = setInterval(function () { tick(); var b = $('.cm-hdr .cm-bell i'); if (b) b.textContent = alerts().length || ''; }, 30000); });
     }
   };
 })();
