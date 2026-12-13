@@ -272,6 +272,30 @@ window.CMPE = (function () {
           if (vals.length) P.homework = { sheet: s.name, rows: vals.length, avg: vals.reduce(function (a, b) { return a + b; }, 0) / vals.length };
         }
       }
+      /* 1-ب) تقرير غياب الحصص: رأس فيه «الاسم» وأعمدة «الحصة …»، وتاريخ اليوم في أسطر العنوان أعلاه */
+      var pi = P.attendance ? -1 : findHeader(R, ['الاسم', 'الحصه']);
+      if (pi > -1) {
+        var PH = R[pi], pn = col(PH, ['اسم الطالب', 'الاسم']), pcl = col(PH, ['الفصل', 'الصف']), psc = col(PH, ['المدرسه']), pcols = [];
+        PH.forEach(function (h, j) { if (normAr(h).indexOf('الحصه') > -1) pcols.push(j); });
+        var pdate = findDates(R.slice(0, pi).map(function (r) { return r.join(' '); }).join(' ') + ' ' + s.name)[0];
+        if (pdate && pn > -1 && pcols.length) {
+          var pd = { date: pdate, present: 0, absent: 0, late: 0, partial: 0, periods: pcols.length, periodAbsences: 0, unexcused: 0, absentees: [], bySchool: {} };
+          R.slice(pi + 1).forEach(function (r) {
+            if (!r[pn]) return;
+            var rec = 0, ab = 0, un = 0, school = psc > -1 ? r[psc] : '';
+            pcols.forEach(function (j) {
+              var v = normAr(r[j]); if (!v) return; rec++;
+              if (v.indexOf('غاءب') > -1 || v.indexOf('غائب') > -1 || v.indexOf('غياب') > -1 || v === 'غ') { ab++; if (v.indexOf('بدون') > -1) un++; }
+            });
+            if (!rec) return;
+            pd.periodAbsences += ab; pd.unexcused += un;
+            if (ab && ab === rec) { pd.absent++; pd.absentees.push({ name: r[pn], school: school, cls: pcl > -1 ? r[pcl] : '' }); pd.bySchool[school] = (pd.bySchool[school] || 0) + 1; }
+            else { pd.present++; if (ab) pd.partial++; }
+          });
+          var pdays = {}; pdays[pdate] = pd;
+          P.attendance = { sheet: s.name, days: pdays, byPeriod: true };
+        }
+      }
       /* 2) تقرير الرسائل المرسلة */
       var mi = findHeader(R, ['التاريخ', 'نص الرساله']);
       if (mi < 0) mi = findHeader(R, ['المرسل له']);
@@ -348,7 +372,7 @@ window.CMPE = (function () {
     if (n === 1) {
       if (!att) { R.missing.push('لم يُعثر على سجل حضور وغياب بتاريخ اليوم في التقارير المرفقة'); }
       else {
-        R.reasons.push('سجل الحضور لليوم: حاضر ' + att.present + '، غائب ' + att.absent);
+        R.reasons.push('سجل الحضور لليوم: حاضر ' + att.present + '، غائب ' + att.absent + (att.periods ? ' (رصد ' + att.periods + ' حصص: ' + att.partial + ' طالبًا غابوا عن بعض الحصص، و' + att.periodAbsences + ' حالة غياب حصة منها ' + att.unexcused + ' بدون عذر)' : ''));
         if (ck.reality === true) { R.score = 2; R.conf = 0.85; R.reasons.push('أكّد المدير مطابقة الرصد للواقع الفعلي'); }
         else if (ck.reality === false) { R.score = 0; R.conf = 0.85; R.reasons.push('سُجّل اختلاف بين الرصد والواقع الفعلي'); }
         else R.missing.push('تأكيد مطابقة الرصد للواقع الفعلي (عدّ الحاضرين في الفصول/المدارس الملحقة)');
