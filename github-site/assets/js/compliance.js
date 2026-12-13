@@ -238,7 +238,7 @@
   }
   function slimParsed(P) {
     if (!P) return null; var o = {};
-    if (P.attendance) { o.attendance = { days: {} }; Object.keys(P.attendance.days).forEach(function (k) { var x = P.attendance.days[k]; o.attendance.days[k] = { present: x.present, absent: x.absent, late: x.late, bySchool: x.bySchool, absentees: x.absentees.slice(0, 60) }; }); }
+    if (P.attendance) { o.attendance = { days: {} }; Object.keys(P.attendance.days).forEach(function (k) { var x = P.attendance.days[k]; o.attendance.days[k] = { present: x.present, absent: x.absent, late: x.late, bySchool: x.bySchool, absentees: x.absentees.slice(0, 60), periods: x.periods, partial: x.partial, periodAbsences: x.periodAbsences, unexcused: x.unexcused }; }); }
     if (P.messages) o.messages = { list: P.messages.list.slice(0, 400).map(function (m) { return { date: m.date, absence: m.absence, to: m.to, channel: m.channel, time: m.time }; }) };
     if (P.homework) o.homework = P.homework;
     if (P.teams) o.teams = { participants: P.teams.participants, organizers: P.teams.organizers };
