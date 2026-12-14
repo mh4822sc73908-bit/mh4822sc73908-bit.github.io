@@ -107,8 +107,8 @@ window.CMPE = (function () {
     if (pct >= 70) return { k: 'mid', name: 'متوسط', range: 'من 70% إلى 89%', act: 'إجراءات تحسينية', cls: 'part' };
     return { k: 'low', name: 'منخفض', range: 'أقل من 70%', act: 'إجراءات إدارية وخطط علاجية عاجلة', cls: 'no' };
   }
-  function scoreName(v) { return v === 2 ? 'متحقق' : v === 1 ? 'متحقق جزئيًا' : v === 0 ? 'غير متحقق' : 'بانتظار المراجعة'; }
-  function scoreCls(v) { return v === 2 ? 'ok' : v === 1 ? 'part' : v === 0 ? 'no' : 'wait'; }
+  function scoreName(v) { return v === 'x' ? 'مستبعد (لا ينطبق)' : v === 2 ? 'متحقق' : v === 1 ? 'متحقق جزئيًا' : v === 0 ? 'غير متحقق' : 'بانتظار المراجعة'; }
+  function scoreCls(v) { return v === 'x' ? 'ex' : v === 2 ? 'ok' : v === 1 ? 'part' : v === 0 ? 'no' : 'wait'; }
 
   /* ================= أدوات عامة ================= */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -530,7 +530,7 @@ window.CMPE = (function () {
       ITEMS.map(function (it, i) {
         var x = (o.items || [])[i] || {};
         return '<tr style="height:47pt"><td class="num">' + it.n + '</td><td class="it">' + esc(it.text) + '</td>' +
-          '<td class="sc">' + cfBx(x.v === 2) + '</td><td class="sc">' + (it.noPartial ? '<span class="na">—</span>' : cfBx(x.v === 1)) + '</td><td class="sc">' + cfBx(x.v === 0) + '</td>' +
+          (x.v === 'x' ? '<td class="sc" colspan="3" style="text-align:center"><b>مستبعد — لا ينطبق</b></td>' : '<td class="sc">' + cfBx(x.v === 2) + '</td><td class="sc">' + (it.noPartial ? '<span class="na">—</span>' : cfBx(x.v === 1)) + '</td><td class="sc">' + cfBx(x.v === 0) + '</td>') +
           '<td class="how">' + esc(it.how || '') + '</td><td class="nt">' + (x.note ? esc(x.note) : '') + '</td></tr>';
       }).join('') + '</tbody></table>' + foot(1);
     out[1] = p1;
@@ -543,9 +543,9 @@ window.CMPE = (function () {
       '<div class="h' + (lk === 'high' ? ' sel' : '') + '"><b>' + (lk === 'high' ? '✓ ' : '') + 'مرتفع</b><small>من 90% إلى 100%</small></div>' +
       '<div class="m' + (lk === 'mid' ? ' sel' : '') + '"><b>' + (lk === 'mid' ? '✓ ' : '') + 'متوسط</b><small>من 70% إلى 89%</small></div>' +
       '<div class="l' + (lk === 'low' ? ' sel' : '') + '"><b>' + (lk === 'low' ? '✓ ' : '') + 'منخفض</b><small>أقل من 70%</small></div></div>' +
-      '<div class="cf-note"><b>آلية الاحتساب:</b> تُحدَّد درجة كل بند وفق مستوى التحقق: متحقق (2)، متحقق جزئيًا (1)، غير متحقق (0)، وتُحسب نسبة الالتزام بقسمة مجموع الدرجات المحققة على إجمالي الدرجات الممكنة (20 درجة) × 100.</div>' +
+      '<div class="cf-note"><b>آلية الاحتساب:</b> تُحدَّد درجة كل بند وفق مستوى التحقق: متحقق (2)، متحقق جزئيًا (1)، غير متحقق (0)، وتُحسب نسبة الالتزام بقسمة مجموع الدرجات المحققة على إجمالي الدرجات الممكنة (' + (o.max || 20) + ' درجة' + ((o.max || 20) < 20 ? '، بعد استبعاد البنود غير المنطبقة' : '') + ') × 100.</div>' +
       '<div class="cf-sec"><i>٦</i>ملخص نتيجة الزيارة</div><table><thead><tr><th>مجموع الدرجات المحققة</th><th>إجمالي الدرجات الممكنة</th><th>نسبة الالتزام</th><th>مستوى الالتزام</th><th>المستوى بعد إعادة التحقق</th></tr></thead><tbody><tr style="height:46pt">' +
-      '<td style="text-align:center" class="big">' + (o.total != null ? o.total : '') + '</td><td style="text-align:center" class="big">20</td><td style="text-align:center" class="big">' + (o.total != null ? o.pct + '%' : '') + '</td>' +
+      '<td style="text-align:center" class="big">' + (o.total != null ? o.total : '') + '</td><td style="text-align:center" class="big">' + (o.max || 20) + '</td><td style="text-align:center" class="big">' + (o.total != null ? o.pct + '%' : '') + '</td>' +
       '<td class="chk">' + cfBx(lk === 'high') + ' مرتفع<br>' + cfBx(lk === 'mid') + ' متوسط<br>' + cfBx(lk === 'low') + ' منخفض</td>' +
       '<td class="chk">' + cfBx(rk === 'high') + ' مرتفع<br>' + cfBx(rk === 'mid') + ' متوسط<br>' + cfBx(rk === 'low') + ' منخفض</td></tr></tbody></table>' +
       '<div class="cf-sign"><div>مدير المدرسة: ' + vv('principal') + '<br><br>التوقيع: ..................</div><div>مشرف الالتزام التعليمي: ' + vv('supervisor') + '<br><br>التوقيع: ..................</div></div>' + foot(2);

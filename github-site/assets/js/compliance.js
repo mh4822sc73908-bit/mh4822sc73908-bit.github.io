@@ -176,16 +176,21 @@
   }
   function day(id) { id = id || S.dayId; if (!S.days[id]) S.days[id] = newDay(id); return S.days[id]; }
   function dayEv(id) { return Object.keys(S.ev).map(function (k) { return S.ev[k]; }).filter(function (e) { return e.day === id && !e.removed; }); }
+  /* البند المستبعد (لا ينطبق على المدرسة): لا يدخل في البسط ولا في المقام */
+  function apl(d) { return d.items.filter(function (x) { return !x.excl; }); }
+  function vOf(x) { return x.excl ? 'x' : x.appr != null ? x.appr : x.sug; }
   function result(d) {
-    var vals = d.items.map(function (x) { return x.appr; }), done = vals.every(function (v) { return v === 0 || v === 1 || v === 2; });
+    var A = apl(d), max = A.length * 2;
+    var vals = A.map(function (x) { return x.appr; }), done = A.length > 0 && vals.every(function (v) { return v === 0 || v === 1 || v === 2; });
     var sum = vals.reduce(function (a, v) { return a + (v || 0); }, 0);
-    var prov = d.items.map(function (x) { return x.appr != null ? x.appr : x.sug; }), pdone = prov.filter(function (v) { return v != null; }).length, psum = prov.reduce(function (a, v) { return a + (v || 0); }, 0);
-    return { done: done, total: done ? sum : null, pct: done ? Math.round(sum / 20 * 1000) / 10 : null, level: done ? E.level(sum / 20 * 100) : null,
-      approvedCount: vals.filter(function (v) { return v != null; }).length, provPct: Math.round(psum / 20 * 1000) / 10, provDone: pdone };
+    var prov = A.map(function (x) { return x.appr != null ? x.appr : x.sug; }), pdone = prov.filter(function (v) { return v != null; }).length, psum = prov.reduce(function (a, v) { return a + (v || 0); }, 0);
+    var pc = function (s) { return max ? Math.round(s / max * 1000) / 10 : 0; };
+    return { done: done, total: done ? sum : null, pct: done ? pc(sum) : null, level: done ? E.level(sum / max * 100) : null, max: max, count: A.length, excl: d.items.length - A.length,
+      approvedCount: vals.filter(function (v) { return v != null; }).length, provPct: pc(psum), provDone: pdone };
   }
   function evStats(d) {
     var evs = dayEv(d.id), complete = 0, missing = 0;
-    d.items.forEach(function (x) { var ok = evs.some(function (e) { return e.item === x.n && e.status !== 'dup' && e.status !== 'old'; }); if (ok) complete++; else missing++; });
+    apl(d).forEach(function (x) { var ok = evs.some(function (e) { return e.item === x.n && e.status !== 'dup' && e.status !== 'old'; }); if (ok) complete++; else missing++; });
     return { complete: complete, missing: missing, review: evs.filter(function (e) { return e.status === 'review'; }).length, total: evs.length };
   }
   function isSchoolDay(id) { var d = E.fromIso(id); return S.settings.days.indexOf(d.getDay()) > -1 && S.settings.holidays.indexOf(id) < 0; }
@@ -340,11 +345,11 @@
     return saveDay(d, 'إعداد مسودة الاستمارة').catch(function () { });
   }
   function approve(d) {
-    var pend = d.items.filter(function (x) { return x.appr == null; });
+    var pend = d.items.filter(function (x) { return x.appr == null && !x.excl; });
     if (pend.length) { toast('لا يمكن الاعتماد: بنود بانتظار التقييم — ' + pend.map(function (x) { return x.n; }).join('، ')); return Promise.resolve(false); }
     d.status = 'approved'; d.approvedBy = me(); d.approvedAt = now();
     var r = result(d); d.final = { total: r.total, pct: r.pct, level: r.level.k };
-    var ps = d.items.filter(function (x) { return x.appr < 2; }).map(function (x) {
+    var ps = d.items.filter(function (x) { return !x.excl && x.appr != null && x.appr < 2; }).map(function (x) {
       var exist = Object.keys(S.cor).map(function (k) { return S.cor[k]; }).filter(function (c) { return c.day === d.id && c.item === x.n; })[0];
       if (exist) return null;
       return saveCor({ id: uid(), day: d.id, item: x.n, lv: x.appr, note: x.note || (x.ai && x.ai.reasons.join('؛ ')) || '', action: x.action || x.actionSug || E.actionFor(x.n, x.appr), owner: '', due: E.addDays(d.id, 7), newEv: [], re: null, reDate: '', closed: false, created: now(), by: me() });
@@ -375,9 +380,9 @@
         return processFiles(files, { source: 'command', item: c.item || null, school: sch, date: c.date && S.days[c.date] ? c.date : null }).then(function (r) { ans('حفظتُ ' + r.length + ' ملفات' + (c.item ? ' ضمن البند ' + c.item + ' (' + E.ITEMS[c.item - 1].short + ')' : ' وصنّفتها تلقائيًا') + (sch ? ' — ' + esc(schoolName(sch)) : '') + '، وسجّلتُ العملية.'); });
       case 'week': var ws = E.weekStart(S.dayId), L = Object.keys(S.ev).map(function (k) { return S.ev[k]; }).filter(function (e) { return !e.removed && e.day >= ws && e.day <= E.addDays(ws, 6); });
         return Promise.resolve(ans('شواهد الأسبوع الحالي: <b>' + L.length + '</b> شاهدًا.<br>' + E.ITEMS.map(function (it) { var n = L.filter(function (e) { return e.item === it.n; }).length; return 'البند ' + it.n + ': ' + n; }).join(' · ') + '<br><button class="cm-btn sm" data-act="zipweek">تنزيل شواهد الأسبوع ZIP</button>'));
-      case 'blockers': var B = d.items.filter(function (x) { var v = x.appr != null ? x.appr : x.sug; return v !== 2; });
+      case 'blockers': var B = apl(d).filter(function (x) { var v = x.appr != null ? x.appr : x.sug; return v !== 2; });
         return Promise.resolve(ans(B.length ? 'البنود التي تمنع الوصول إلى 100%:<ul>' + B.map(function (x) { var v = x.appr != null ? x.appr : x.sug; return '<li><b>البند ' + x.n + '</b> — ' + esc(E.ITEMS[x.n - 1].short) + ': ' + E.scoreName(v) + (x.ai && x.ai.missing[0] ? ' (' + esc(x.ai.missing[0]) + ')' : '') + '</li>'; }).join('') + '</ul>' : 'كل البنود متحققة (2) — لا شيء يمنع 100%.'));
-      case 'actions': d.items.forEach(function (x) { var v = x.appr != null ? x.appr : x.sug; if (v != null && v < 2 && !x.action) x.action = E.actionFor(x.n, v); });
+      case 'actions': apl(d).forEach(function (x) { var v = x.appr != null ? x.appr : x.sug; if (v != null && v < 2 && !x.action) x.action = E.actionFor(x.n, v); });
         return saveDay(d, 'اقتراح إجراءات تصحيحية').then(function () { var L2 = d.items.filter(function (x) { return x.action; }); ans(L2.length ? 'جهّزتُ الإجراءات التصحيحية (قابلة للتعديل في بطاقات البنود):<ul>' + L2.map(function (x) { return '<li><b>البند ' + x.n + ':</b> ' + esc(x.action) + '</li>'; }).join('') + '</ul>' : 'لا توجد بنود بدرجة أقل من 2 حتى الآن.'); });
       case 'form': return buildDraft(d).then(function () { ans('أعددتُ مسودة الاستمارة اليومية. راجع البنود واعتمدها، ثم افتح تبويب «الاستمارة اليومية» للمعاينة والطباعة.<br><button class="cm-btn sm" data-go="form">فتح الاستمارة</button>'); });
       case 'compare': var cw = weekAvg(E.weekStart(S.dayId)), pw = weekAvg(E.addDays(E.weekStart(S.dayId), -7));
@@ -433,11 +438,11 @@
     if (S.folder === null && S.ready) L.push({ k: 'folder', lv: 'wait', t: 'المجلد الذكي غير مربوط — اربطه لجلب التقارير اليومية تلقائيًا.', go: 'settings' });
     if (st.missing && isSchoolDay(d.id)) L.push({ k: 'miss', lv: 'part', t: 'توجد ' + st.missing + ' بنود بلا شواهد اليوم.', go: 'today' });
     if (st.review) L.push({ k: 'rev', lv: 'part', t: 'يوجد ' + st.review + ' شاهد بانتظار تأكيد التصنيف.', go: 'evidence' });
-    var i9 = d.items[8]; if (!dayEv(d.id).some(function (e) { return e.item === 9; }) && d.items[8].appr == null) L.push({ k: 'i9', lv: 'part', t: 'لم يتم العثور على شاهد مشاركة الخطة الأسبوعية.', go: 'item-9' });
+    var i9 = d.items[8]; if (!dayEv(d.id).some(function (e) { return e.item === 9; }) && d.items[8].appr == null && !d.items[8].excl) L.push({ k: 'i9', lv: 'part', t: 'لم يتم العثور على شاهد مشاركة الخطة الأسبوعية.', go: 'item-9' });
     var a = attToday(d); if (a && a.absent && !dayEv(d.id).some(function (e) { return e.parsed && e.parsed.messages; })) L.push({ k: 'i2', lv: 'no', t: 'توجد ' + a.absent + ' حالات غياب تحتاج إلى مطابقة مع إشعارات أولياء الأمور.', go: 'item-2' });
     if (d.items[3].ai && d.items[3].ai.reasons.some(function (r) { return /تعارض/.test(r); })) L.push({ k: 'i4', lv: 'part', t: 'يوجد تعارض بين الجدول المدرسي وتقارير الحصص.', go: 'item-4' });
     Object.keys(S.cor).map(function (k) { return S.cor[k]; }).filter(function (c) { return !c.closed && c.due; }).forEach(function (c) { var left = (E.fromIso(c.due) - E.fromIso(t)) / 864e5; if (left <= 2) L.push({ k: 'cor' + c.id, lv: left < 0 ? 'no' : 'part', t: (left < 0 ? 'تجاوز ' : 'اقترب ') + 'موعد الإجراء التصحيحي للبند ' + c.item + ' (' + c.due + ').', go: 'actions' }); });
-    if (d.status !== 'approved' && d.items.every(function (x) { return x.appr != null; })) L.push({ k: 'ready', lv: 'ok', t: 'الاستمارة اليومية جاهزة للاعتماد.', go: 'form' });
+    if (d.status !== 'approved' && d.items.every(function (x) { return x.appr != null || x.excl; }) && apl(d).length) L.push({ k: 'ready', lv: 'ok', t: 'الاستمارة اليومية جاهزة للاعتماد.', go: 'form' });
     S.alertsSrv.filter(function (x) { return x.day === t; }).forEach(function (x) { L.push({ k: x.k, lv: 'wait', t: x.text + ' (من الخادم)', go: 'today' }); });
     return L;
   }
@@ -448,7 +453,7 @@
     return '<svg class="cm-ring lv-' + lv + '" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" role="img" aria-label="نسبة الالتزام ' + (pct == null ? 'غير مكتملة' : pct + '%') + '"><circle cx="60" cy="60" r="' + r + '" class="bg"/><circle cx="60" cy="60" r="' + r + '" class="fg" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - v / 100)) + '"/>' +
       '<text x="60" y="58" class="v">' + (pct == null ? '—' : pct + '%') + '</text><text x="60" y="78" class="l">' + esc(label || '') + '</text></svg>';
   }
-  function chip(v) { return '<span class="cm-chip s-' + E.scoreCls(v) + '">' + E.scoreName(v) + (v != null ? ' (' + v + ')' : '') + '</span>'; }
+  function chip(v) { return '<span class="cm-chip s-' + E.scoreCls(v) + '">' + E.scoreName(v) + (v != null && v !== 'x' ? ' (' + v + ')' : '') + '</span>'; }
   function hdr() {
     var d = new Date(), st = S.settings;
     var agentOk = S.cloudState === 'ok', srvLast = S.srv.length ? S.srv.slice().sort(function (a, b) { return b.at - a.at; })[0] : null, al = alerts();
@@ -474,19 +479,19 @@
   var VIEWS = {};
   VIEWS.home = function () {
     var d = day(), r = result(d), st = evStats(d), corOpen = Object.keys(S.cor).filter(function (k) { return !S.cor[k].closed; }).length;
-    var pend = d.items.filter(function (x) { return x.appr == null; }).length;
+    var pend = d.items.filter(function (x) { return x.appr == null && !x.excl; }).length;
     return '<section class="cm-hero"><div class="cm-steps">' +
       '<button class="cm-step" data-act="fetch"><b>①</b><span>جلب الشواهد وتحليلها</span><small>المجلد الذكي · تقارير مدرستي · المرفقات</small></button>' +
-      '<button class="cm-step" data-go="today"><b>②</b><span>مراجعة النتائج واعتمادها</span><small>' + (10 - pend) + ' من 10 بنود معتمدة</small></button>' +
+      '<button class="cm-step" data-go="today"><b>②</b><span>مراجعة النتائج واعتمادها</span><small>' + (r.count - pend) + ' من ' + r.count + ' بنود معتمدة' + (r.excl ? ' · ' + r.excl + ' مستبعدة' : '') + '</small></button>' +
       '<button class="cm-step" data-go="form"><b>③</b><span>طباعة الاستمارة وحفظها</span><small>' + (d.status === 'approved' ? 'جاهزة للطباعة' : 'تُطبع بعد الاعتماد أو كمسودة') + '</small></button></div>' +
-      '<div class="cm-score">' + ring(r.pct, 190, r.done ? r.level.name : 'بانتظار اكتمال التقييم') + '<div><p>' + (r.done ? 'نسبة الالتزام المعتمدة لليوم' : 'لا تُحتسب النتيجة النهائية قبل اعتماد البنود العشرة. النسبة المؤقتة وفق المقترح: <b>' + r.provPct + '%</b>') + '</p><p class="cm-target">المستهدف المدرسي: أعلى من ' + S.settings.target + '%</p></div></div></section>' +
+      '<div class="cm-score">' + ring(r.pct, 190, r.done ? r.level.name : 'بانتظار اكتمال التقييم') + '<div><p>' + (r.done ? 'نسبة الالتزام المعتمدة لليوم' : 'لا تُحتسب النتيجة النهائية قبل اعتماد ' + (r.excl ? 'البنود المنطبقة (' + r.count + ')' : 'البنود العشرة') + '. النسبة المؤقتة وفق المقترح: <b>' + r.provPct + '%</b>') + '</p><p class="cm-target">المستهدف المدرسي: أعلى من ' + S.settings.target + '%</p></div></div></section>' +
       agentCard(true) +
-      '<section class="cm-kpis">' + [['إجمالي بنود الالتزام', 10], ['الدرجة الكلية', 20], ['الدرجة المحققة', r.total == null ? '—' : r.total], ['نسبة الالتزام', r.pct == null ? '—' : r.pct + '%'], ['الشواهد المكتملة', st.complete + ' / 10'], ['الشواهد الناقصة', st.missing], ['الإجراءات التصحيحية', corOpen], ['البنود بانتظار المراجعة', pend]].map(function (k) { return '<div><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</section>' +
-      '<p class="cm-note">نسبة اكتمال الشواهد (' + st.complete * 10 + '%) منفصلة عن نسبة الالتزام الفعلية؛ وجود ملف لا يمنح الدرجة.</p>' +
+      '<section class="cm-kpis">' + [['إجمالي بنود الالتزام' + (r.excl ? ' (المنطبقة)' : ''), r.count], ['الدرجة الكلية', r.max], ['الدرجة المحققة', r.total == null ? '—' : r.total], ['نسبة الالتزام', r.pct == null ? '—' : r.pct + '%'], ['الشواهد المكتملة', st.complete + ' / ' + r.count], ['الشواهد الناقصة', st.missing], ['الإجراءات التصحيحية', corOpen], ['البنود بانتظار المراجعة', pend]].map(function (k) { return '<div><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</section>' +
+      '<p class="cm-note">نسبة اكتمال الشواهد (' + (r.count ? Math.round(st.complete / r.count * 100) : 0) + '%) منفصلة عن نسبة الالتزام الفعلية؛ وجود ملف لا يمنح الدرجة.</p>' +
       track(d) + '<section class="cm-grid2"><div class="cm-card"><h3>مستوى الالتزام — آخر 7 أيام دراسية</h3>' + chartDays(7) + '</div><div class="cm-card"><h3>التنبيهات</h3>' + alertsHTML() + '</div></section>';
   };
   function track(d) {
-    return '<section class="cm-track" aria-label="مسار البنود العشرة">' + d.items.map(function (x) { var v = x.appr != null ? x.appr : x.sug; return '<button class="tk s-' + E.scoreCls(v) + (x.appr != null ? ' appr' : '') + '" data-go="item-' + x.n + '" title="' + esc(E.ITEMS[x.n - 1].short) + ' — ' + E.scoreName(v) + (x.appr != null ? ' (معتمد)' : x.sug != null ? ' (مقترح)' : '') + '"><b>' + x.n + '</b><span>' + esc(E.ITEMS[x.n - 1].short) + '</span></button>'; }).join('') + '</section>';
+    return '<section class="cm-track" aria-label="مسار البنود العشرة">' + d.items.map(function (x) { var v = vOf(x); return '<button class="tk s-' + E.scoreCls(v) + (x.appr != null || x.excl ? ' appr' : '') + '" data-go="item-' + x.n + '" title="' + esc(E.ITEMS[x.n - 1].short) + ' — ' + E.scoreName(v) + (x.excl ? ' (لا ينطبق)' : x.appr != null ? ' (معتمد)' : x.sug != null ? ' (مقترح)' : '') + '"><b>' + x.n + '</b><span>' + esc(E.ITEMS[x.n - 1].short) + '</span></button>'; }).join('') + '</section>';
   }
   function agentCard(compact) {
     var B = [['start', '🤖 بدء رحلة الالتزام اليومية'], ['fetch', '🔄 جلب شواهد اليوم'], ['import', '📥 استيراد تقارير مدرستي'], ['bulk', '📂 رفع الشواهد دفعة واحدة'], ['analyze', '🔍 تحليل الشواهد'], ['missing', '⚠️ اكتشاف النواقص'], ['draft', '📝 إعداد الاستمارة اليومية'], ['approve', '✅ اعتماد التقرير'], ['print', '🖨️ طباعة الاستمارة']];
@@ -515,15 +520,16 @@
       checks = '<fieldset><legend>الشواهد المطلوبة (يؤكدها المدير بعد المعاينة)</legend>' + it.need.map(function (n, i) { return '<label><input type="checkbox" data-have="' + i + '"' + ((ck.have || {})[i] ? ' checked' : '') + dis + '> ' + esc(n) + '</label>'; }).join('') +
         '<label class="cm-row"><span>التنفيذ الفعلي:</span><select data-ck="exec"' + dis + '><option value="">—</option><option value="1"' + (ck.exec === true ? ' selected' : '') + '>مُنفَّذ</option><option value="0"' + (ck.exec === false ? ' selected' : '') + '>غير مُنفَّذ</option></select></label><input data-ck="issue" placeholder="ملاحظة محدودة (تعارض، تأخر، نقص توثيق…) تجعل البند جزئيًا" value="' + esc(ck.issue || '') + '"' + dis + '></fieldset>';
     }
-    var v = x.appr != null ? x.appr : x.sug;
-    return '<article class="cm-item s-' + E.scoreCls(v) + '" id="item-' + x.n + '"><header><b class="n">' + x.n + '</b><div><h3>' + esc(it.short) + '</h3><p>' + esc(it.text) + '</p></div>' + chip(v) + '</header>' +
+    var v = vOf(x);
+    return '<article class="cm-item s-' + E.scoreCls(v) + (x.excl ? ' is-ex' : '') + '" id="item-' + x.n + '"><header><b class="n">' + x.n + '</b><div><h3>' + esc(it.short) + '</h3><p>' + esc(it.text) + '</p></div>' + chip(v) + '</header>' +
       '<details><summary>كيف يتحقق البند والشواهد المطلوبة وسلّم التقدير</summary><p><b>كيف يتحقق:</b> ' + esc(it.how) + '</p><p><b>يبحث الوكيل عن:</b> ' + esc(it.seek) + '</p><ul>' + it.need.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul><p class="cm-sup">' + esc(it.sup) + '</p>' +
       '<div class="cm-rub"><div class="s-ok"><b>متحقق (2)</b>' + esc(it.r2).replace(/\n/g, '<br>') + '</div><div class="s-part"><b>متحقق جزئيًا (1)</b>' + esc(it.r1).replace(/\n/g, '<br>') + '</div><div class="s-no"><b>غير متحقق (0)</b>' + esc(it.r0).replace(/\n/g, '<br>') + '</div></div>' + (it.field ? '<p class="cm-note">بند ميداني: يُستورد شاهده من المدرسة الملحقة مع تحديد الجهة المسؤولة عن التنفيذ.</p>' : '') + '</details>' +
       '<div class="cm-ev"><h4>الشواهد التي تم جمعها (' + evs.length + ')</h4>' + (evs.length ? '<ul>' + evs.map(function (e) { return '<li class="es-' + e.status + '"><span>' + esc(e.name) + '</span><small>' + srcName(e.source) + ' · ' + esc(schoolName(e.school)) + ' · ' + fmtT(e.at) + ' · ' + statusName(e.status) + '</small><button class="lnk" data-prev="' + e.id + '">معاينة</button></li>'; }).join('') + '</ul>' : '<p class="cm-empty">لم يُجمع شاهد بعد — ' + (ai.missing[0] ? esc(ai.missing[0]) : 'ارفع الشاهد أو اجلبه') + '</p>') + '</div>' +
       checks +
       '<div class="cm-ai"><h4>نتيجة تحليل الوكيل</h4>' + (x.ai ? '<p>الدرجة المقترحة: ' + chip(x.sug) + (ai.conf ? ' <small>ثقة ' + Math.round(ai.conf * 100) + '%</small>' : '') + '</p>' + (ai.reasons.length ? '<p><b>المبررات:</b> ' + ai.reasons.map(esc).join('؛ ') + '</p>' : '') + (ai.missing.length ? '<p class="t-part"><b>ينقص:</b> ' + ai.missing.map(esc).join('؛ ') + '</p>' : '') + (ai.blocks.length ? '<p class="t-no">' + ai.blocks.map(esc).join('<br>') + '</p>' : '') : '<p class="cm-empty">لم يُحلَّل بعد.</p>') + '</div>' +
       '<div class="cm-appr"><span>الدرجة المعتمدة:</span>' + [2, 1, 0].map(function (s) { var no = it.noPartial && s === 1; return '<label class="s-' + E.scoreCls(s) + (no ? ' off' : '') + '"><input type="radio" name="ap' + x.n + '" data-appr="' + s + '"' + (x.appr === s ? ' checked' : '') + (no || L ? ' disabled' : '') + '> ' + E.scoreName(s) + ' (' + s + ')' + (no ? ' — لا يوجد مستوى جزئي' : '') + '</label>'; }).join('') +
-      (x.appr != null && !L ? '<button class="lnk" data-clear="' + x.n + '">إلغاء</button>' : '') + (x.sug != null && x.appr == null && !L && !(it.noPartial && x.sug === 1) ? '<button class="cm-btn sm" data-accept="' + x.n + '">اعتماد المقترح</button>' : '') + '</div>' +
+      '<label class="s-ex" title="البند لا ينطبق على المدرسة؛ لا يدخل في الدرجة الكلية ولا في نسبة الالتزام"><input type="radio" name="ap' + x.n + '" data-excl="1"' + (x.excl ? ' checked' : '') + dis + '> مستبعد (لا ينطبق)</label>' +
+      ((x.appr != null || x.excl) && !L ? '<button class="lnk" data-clear="' + x.n + '">إلغاء</button>' : '') + (x.sug != null && x.appr == null && !x.excl && !L && !(it.noPartial && x.sug === 1) ? '<button class="cm-btn sm" data-accept="' + x.n + '">اعتماد المقترح</button>' : '') + '</div>' +
       '<div class="cm-2"><label>الملاحظات<textarea data-f="note" rows="2"' + dis + ' placeholder="' + esc(x.noteSug || '') + '">' + esc(x.note) + '</textarea></label><label>الإجراء التصحيحي<textarea data-f="action" rows="2"' + dis + ' placeholder="' + esc(x.actionSug || '') + '">' + esc(x.action) + '</textarea></label></div>' +
       '<footer><button class="cm-btn sm" data-add="' + x.n + '"' + dis + '>＋ إضافة شاهد</button><button class="cm-btn sm" data-fetchi="' + x.n + '"' + dis + '>⤓ جلب الشاهد</button><button class="cm-btn sm" data-previ="' + x.n + '">👁 معاينة الشواهد</button><button class="cm-btn sm" data-recheck="' + x.n + '"' + dis + '>↻ إعادة التحقق</button></footer></article>';
   }
@@ -553,20 +559,20 @@
   VIEWS.form = function () {
     var d = day(), r = result(d);
     return '<div class="cm-bar"><button class="cm-btn pri" data-print="1,2,3,4,5">🖨️ طباعة الاستمارة كاملة</button><button class="cm-btn" data-print="1,2">طباعة الصفحتين الأولى والثانية</button><button class="cm-btn" data-print="4,5">طباعة نموذج إعادة التحقق</button><button class="cm-btn" data-act="pdf">تصدير PDF مطابق</button><button class="cm-btn" data-act="xlsx">تصدير Excel لسجل المتابعة</button><button class="cm-btn" data-act="evpdf">PDF مستقل للشواهد</button><button class="cm-btn" data-act="zip">ZIP منظم حسب البنود</button></div>' +
-      (r.done ? '' : '<p class="cm-note t-part">الاستمارة غير مكتملة: ' + (10 - r.approvedCount) + ' بنود لم تُعتمد بعد. تُطبع البنود المعتمدة فقط، ولا تُحتسب النتيجة قبل اكتمال التقييم.</p>') +
+      (r.done ? '' : '<p class="cm-note t-part">الاستمارة غير مكتملة: ' + (r.count - r.approvedCount) + ' بنود لم تُعتمد بعد. تُطبع البنود المعتمدة فقط، ولا تُحتسب النتيجة قبل اكتمال التقييم.</p>') +
       '<div class="pf-wrap" id="cmPreview">' + formPages(d, [1, 2, 3, 4, 5]) + '</div>';
   };
   function corForDay(d) { var a = []; Object.keys(S.cor).forEach(function (k) { var c = S.cor[k]; if (c.day === d.id) a[c.item - 1] = { lv: c.lv, re: c.re, closed: c.closed, action: c.action, owner: c.owner, due: c.due }; }); return a; }
   function formPages(d, which) {
     var r = result(d), rc = recheckResult(d);
-    var acts = d.actions || d.items.filter(function (x) { return x.appr != null && x.appr < 2 && (x.action || x.actionSug); }).map(function (x) { return 'البند ' + x.n + ': ' + (x.action || x.actionSug); }).join('\n');
-    return E.pages({ esc: esc, bg: BG, which: which, visit: d.visit, items: d.items.map(function (x) { return { v: x.appr, note: x.note }; }), notes: d.notes, actions: acts, total: r.total, pct: r.pct, level: r.level, recheckLevel: rc ? rc.level : null, cor: corForDay(d) });
+    var acts = d.actions || apl(d).filter(function (x) { return x.appr != null && x.appr < 2 && (x.action || x.actionSug); }).map(function (x) { return 'البند ' + x.n + ': ' + (x.action || x.actionSug); }).join('\n');
+    return E.pages({ esc: esc, bg: BG, which: which, visit: d.visit, items: d.items.map(function (x) { return { v: x.excl ? 'x' : x.appr, note: x.note }; }), notes: d.notes, actions: acts, total: r.total, max: r.max, pct: r.pct, level: r.level, recheckLevel: rc ? rc.level : null, cor: corForDay(d) });
   }
   function recheckResult(d) {
     var C = Object.keys(S.cor).map(function (k) { return S.cor[k]; }).filter(function (c) { return c.day === d.id; });
     if (!C.length || !C.some(function (c) { return c.re != null; }) || !result(d).done) return null;
-    var sum = d.items.reduce(function (a, x) { var c = C.filter(function (y) { return y.item === x.n && y.re != null; })[0]; return a + (c ? c.re : x.appr); }, 0);
-    return { total: sum, pct: Math.round(sum / 20 * 1000) / 10, level: E.level(sum / 20 * 100) };
+    var A = apl(d), max = A.length * 2, sum = A.reduce(function (a, x) { var c = C.filter(function (y) { return y.item === x.n && y.re != null; })[0]; return a + (c ? c.re : x.appr); }, 0);
+    return { total: sum, pct: Math.round(sum / max * 1000) / 10, level: E.level(sum / max * 100) };
   }
   VIEWS.actions = function () {
     var L = Object.keys(S.cor).map(function (k) { return S.cor[k]; }).sort(function (a, b) { return a.closed - b.closed || (a.due > b.due ? 1 : -1); });
@@ -587,7 +593,7 @@
   };
   VIEWS.reports = function () {
     var ap = Object.keys(S.days).filter(function (k) { return S.days[k].final; }).sort();
-    var per = E.ITEMS.map(function (it) { var v = ap.map(function (k) { return S.days[k].items[it.n - 1].appr; }), ok = v.filter(function (x) { return x === 2; }).length; return [it, v.length ? Math.round(ok / v.length * 100) : null]; });
+    var per = E.ITEMS.map(function (it) { var v = ap.map(function (k) { return S.days[k].items[it.n - 1]; }).filter(function (x) { return !x.excl; }).map(function (x) { return x.appr; }), ok = v.filter(function (x) { return x === 2; }).length; return [it, v.length ? Math.round(ok / v.length * 100) : null]; });
     return '<section class="cm-grid2"><div class="cm-card"><h3>آخر 7 أيام دراسية</h3>' + chartDays(7) + '</div><div class="cm-card"><h3>آخر 30 يومًا</h3>' + chartDays(30) + '</div></section>' +
       '<section class="cm-grid2"><div class="cm-card"><h3>مقارنة بين الأسابيع</h3>' + chartWeeks() + '</div><div class="cm-card"><h3>نسبة التحقق الكامل لكل بند (الاستمارات المعتمدة: ' + ap.length + ')</h3><div class="cm-hbars">' + per.map(function (p) { return '<div><span>' + p[0].n + '. ' + esc(p[0].short) + '</span><i><u style="width:' + (p[1] || 0) + '%" class="s-' + (p[1] == null ? 'wait' : E.level(p[1]).cls) + '"></u></i><b>' + (p[1] == null ? '—' : p[1] + '%') + '</b></div>'; }).join('') + '</div></div></section>' +
       '<div class="cm-bar"><button class="cm-btn" data-act="xlsxAll">تصدير Excel لكل الاستمارات</button><button class="cm-btn" data-act="backup">نسخة احتياطية (مشفّرة)</button></div>';
@@ -669,7 +675,7 @@
       if (D.fetchi) { fetchAll(true).then(function () { goTo('item-' + D.fetchi); }); return; }
       if (D.recheck) { analyzeDay(d).then(function () { goTo('item-' + D.recheck); }); return; }
       if (D.accept) { var x = d.items[+D.accept - 1]; x.appr = x.sug; x.apprBy = me(); x.apprAt = now(); saveDay(d, 'اعتماد مقترح البند ' + D.accept + ': ' + E.scoreName(x.appr)).catch(function () { }); render(); goTo('item-' + D.accept, true); return; }
-      if (D.clear) { d.items[+D.clear - 1].appr = null; saveDay(d, 'إلغاء اعتماد البند ' + D.clear).catch(function () { }); render(); goTo('item-' + D.clear, true); return; }
+      if (D.clear) { d.items[+D.clear - 1].appr = null; d.items[+D.clear - 1].excl = false; saveDay(d, 'إلغاء اعتماد البند ' + D.clear).catch(function () { }); render(); goTo('item-' + D.clear, true); return; }
       if (D.print) { printPages(d, D.print.split(',').map(Number)); return; }
       if (D.day) { S.dayId = D.day; S.tab = 'today'; render(); return; }
       if (D.mon) { var m = E.fromIso((S.month || S.dayId.slice(0, 7)) + '-15'); m.setMonth(m.getMonth() + +D.mon); S.month = E.iso(m).slice(0, 7); render(); return; }
@@ -686,7 +692,8 @@
       if (t.id === 'cmFiles') { var fs = [].slice.call(t.files); t.value = ''; if (fs.length) processFiles(fs, { source: 'upload' }); return; }
       if (t.id === 'cmCorF') { var fs2 = [].slice.call(t.files), c = S.cor[S.corPick]; t.value = ''; if (!fs2.length || !c) return; processFiles(fs2, { item: c.item, source: 'upload' }).then(function (L) { c.newEv = (c.newEv || []).concat(L.map(function (x) { return x.id; })); return saveCor(c); }).then(render); return; }
       if (t.id === 'cmRestore') { restore(t.files[0]); return; }
-      if (D.appr != null && n) { var x = d.items[n - 1]; x.appr = +D.appr; x.apprBy = me(); x.apprAt = now(); saveDay(d, 'اعتماد البند ' + n + ': ' + E.scoreName(x.appr)).catch(function () { }); render(); goTo('item-' + n, true); return; }
+      if (D.excl && n) { var xe = d.items[n - 1]; xe.excl = true; xe.appr = null; xe.apprBy = me(); xe.apprAt = now(); saveDay(d, 'استبعاد البند ' + n + ' (لا ينطبق)').catch(function () { }); render(); goTo('item-' + n, true); return; }
+      if (D.appr != null && n) { var x = d.items[n - 1]; x.excl = false; x.appr = +D.appr; x.apprBy = me(); x.apprAt = now(); saveDay(d, 'اعتماد البند ' + n + ': ' + E.scoreName(x.appr)).catch(function () { }); render(); goTo('item-' + n, true); return; }
       if (D.ck && n) { var ck = d.items[n - 1].checks, v = t.type === 'checkbox' ? t.checked : t.type === 'radio' ? t.value === '1' : t.tagName === 'SELECT' ? (t.value === '' ? undefined : t.value === '1') : t.value; ck[D.ck] = v; analyzeDay(d, true).then(function () { goTo('item-' + n, true); }); return; }
       if (D.have != null && n) { var c2 = d.items[n - 1].checks; c2.have = c2.have || {}; c2.have[D.have] = t.checked; analyzeDay(d, true).then(function () { goTo('item-' + n, true); }); return; }
       if (D.smp != null && n) { var c3 = d.items[n - 1].checks; c3.sample = c3.sample || []; var s = c3.sample[+D.smp] = c3.sample[+D.smp] || {}; s[D.f] = D.f === 'ok' ? (t.value === '' ? null : t.value === '1') : t.value; analyzeDay(d, true).then(function () { goTo('item-' + n, true); }); return; }
@@ -731,7 +738,7 @@
       case 'approve': approve(d).then(function (ok) { if (ok) { S.tab = 'form'; } render(); }); return;
       case 'reopen': reopen(d); return;
       case 'print': printPages(d, [1, 2, 3, 4, 5]); return;
-      case 'acceptAll': d.items.forEach(function (x) { if (x.appr == null && x.sug != null) { x.appr = x.sug; x.apprBy = me(); x.apprAt = now(); } }); saveDay(d, 'قبول المقترحات المكتملة').catch(function () { }); render(); return;
+      case 'acceptAll': d.items.forEach(function (x) { if (x.appr == null && !x.excl && x.sug != null) { x.appr = x.sug; x.apprBy = me(); x.apprAt = now(); } }); saveDay(d, 'قبول المقترحات المكتملة').catch(function () { }); render(); return;
       case 'pdf': exportPdf(d, [1, 2, 3, 4, 5]).catch(err); return;
       case 'xlsx': exportXlsx(false).catch(err); return;
       case 'xlsxAll': exportXlsx(true).catch(err); return;
@@ -798,7 +805,7 @@
       X.utils.book_append_sheet(wb, ws, 'سجل المتابعة');
       if (all) {
         var rows = [['اليوم', 'الهجري', 'الحالة'].concat(E.ITEMS.map(function (it) { return 'البند ' + it.n; })).concat(['المجموع', 'النسبة %', 'المستوى', 'اعتمدها'])];
-        Object.keys(S.days).sort().forEach(function (k) { var x = S.days[k], r = result(x); rows.push([k, E.hijriStr(E.fromIso(k)), x.status === 'approved' ? 'معتمدة' : 'مسودة'].concat(x.items.map(function (i) { return i.appr == null ? '' : i.appr; })).concat([r.total == null ? '' : r.total, r.pct == null ? '' : r.pct, r.level ? r.level.name : '', x.approvedBy || ''])); });
+        Object.keys(S.days).sort().forEach(function (k) { var x = S.days[k], r = result(x); rows.push([k, E.hijriStr(E.fromIso(k)), x.status === 'approved' ? 'معتمدة' : 'مسودة'].concat(x.items.map(function (i) { return i.excl ? 'مستبعد' : i.appr == null ? '' : i.appr; })).concat([r.total == null ? '' : r.total, r.pct == null ? '' : r.pct, r.level ? r.level.name : '', x.approvedBy || ''])); });
         var w2 = X.utils.aoa_to_sheet(rows); X.utils.book_append_sheet(wb, w2, 'الاستمارات اليومية');
       }
       wb.Workbook = { Views: [{ RTL: true }] };
@@ -808,7 +815,7 @@
   }
   function evCover(d, evs) {
     var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;padding:40px;background:#fff;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;color:#0b2b46';
-    host.innerHTML = '<h1 style="font-size:24px;margin:0 0 6px">ملف شواهد الالتزام والامتثال</h1><p style="margin:0 0 18px;color:#476">' + esc(S.settings.schoolName) + ' — ' + esc(fmtD(d.id)) + '</p><table style="width:100%;border-collapse:collapse;font-size:13px">' + E.ITEMS.map(function (it) { var L = evs.filter(function (e) { return e.item === it.n; }); return '<tr><td style="border:1px solid #cdd;padding:6px;width:30px;background:#0b3d4f;color:#fff;text-align:center">' + it.n + '</td><td style="border:1px solid #cdd;padding:6px">' + esc(it.short) + '</td><td style="border:1px solid #cdd;padding:6px">' + (L.map(function (e) { return esc(e.name); }).join('<br>') || '—') + '</td><td style="border:1px solid #cdd;padding:6px;text-align:center">' + E.scoreName(d.items[it.n - 1].appr) + '</td></tr>'; }).join('') + '</table>';
+    host.innerHTML = '<h1 style="font-size:24px;margin:0 0 6px">ملف شواهد الالتزام والامتثال</h1><p style="margin:0 0 18px;color:#476">' + esc(S.settings.schoolName) + ' — ' + esc(fmtD(d.id)) + '</p><table style="width:100%;border-collapse:collapse;font-size:13px">' + E.ITEMS.map(function (it) { var L = evs.filter(function (e) { return e.item === it.n; }); return '<tr><td style="border:1px solid #cdd;padding:6px;width:30px;background:#0b3d4f;color:#fff;text-align:center">' + it.n + '</td><td style="border:1px solid #cdd;padding:6px">' + esc(it.short) + '</td><td style="border:1px solid #cdd;padding:6px">' + (L.map(function (e) { return esc(e.name); }).join('<br>') || '—') + '</td><td style="border:1px solid #cdd;padding:6px;text-align:center">' + E.scoreName(d.items[it.n - 1].excl ? 'x' : d.items[it.n - 1].appr) + '</td></tr>'; }).join('') + '</table>';
     document.body.appendChild(host);
     return E.lib('h2c').then(function (h) { return h(host, { scale: 2, backgroundColor: '#fff' }); }).then(function (c) { host.remove(); return c; });
   }
@@ -842,7 +849,7 @@
       if (r[1]) z.file('01 - الاستمارة اليومية ' + d.id + '.pdf', r[1]);
       var miss = [];
       return evs.reduce(function (p, ev) { return p.then(function () { return getBlob(ev).then(function (b) { var dir = (ev.item ? 'البند ' + (ev.item < 10 ? '0' : '') + ev.item + ' - ' + E.ITEMS[ev.item - 1].short : 'بانتظار التصنيف') + (week ? '/' + ev.day : ''); if (b) z.file(dir + '/' + ev.name, b); else miss.push(ev.name); }); }); }, Promise.resolve()).then(function () {
-        z.file('ملخص.txt', 'رحلة الالتزام والامتثال اليومي\n' + S.settings.schoolName + '\n' + (week ? 'شواهد الأسبوع من ' + ws : fmtD(d.id)) + '\n\n' + E.ITEMS.map(function (it) { return 'البند ' + it.n + ' — ' + it.short + ': ' + evs.filter(function (e) { return e.item === it.n; }).length + ' شواهد' + (week ? '' : ' — ' + E.scoreName(d.items[it.n - 1].appr)); }).join('\n') + (miss.length ? '\n\nملفات غير متاحة على هذا الجهاز (موجودة في المجلد الذكي): ' + miss.join('، ') : ''));
+        z.file('ملخص.txt', 'رحلة الالتزام والامتثال اليومي\n' + S.settings.schoolName + '\n' + (week ? 'شواهد الأسبوع من ' + ws : fmtD(d.id)) + '\n\n' + E.ITEMS.map(function (it) { return 'البند ' + it.n + ' — ' + it.short + ': ' + evs.filter(function (e) { return e.item === it.n; }).length + ' شواهد' + (week ? '' : ' — ' + E.scoreName(d.items[it.n - 1].excl ? 'x' : d.items[it.n - 1].appr)); }).join('\n') + (miss.length ? '\n\nملفات غير متاحة على هذا الجهاز (موجودة في المجلد الذكي): ' + miss.join('، ') : ''));
         return z.generateAsync({ type: 'blob' });
       });
     }).then(function (b) { setBusy(''); save(b, (week ? 'شواهد الأسبوع - ' + ws : 'ملف الزيارة - ' + d.id) + '.zip'); audit('تنزيل ZIP', evs.length + ' شاهدًا', d.id); }, function (e) { setBusy(''); throw e; });

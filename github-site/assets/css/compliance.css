@@ -193,3 +193,9 @@
   .pf-wrap{align-items:flex-start}.pf-wrap .pf-page{zoom:.55}
 }
 @media (prefers-reduced-motion:reduce){.cm *{animation:none!important;transition:none!important}}
+/* البند المستبعد (لا ينطبق على المدرسة) */
+.cm-chip.s-ex{background:#EEE9F6;color:#5B4A80}
+.cm-track .tk.s-ex{opacity:.55;border-style:dashed}
+.cm-item.is-ex{opacity:.8;border-style:dashed}
+.cm-appr label.s-ex{border:1.5px dashed #8E7DB5;color:#5B4A80}
+.cm-appr label.s-ex:has(input:checked){background:#6E5C9A;border-color:#6E5C9A;color:#fff}
