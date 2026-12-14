@@ -474,44 +474,104 @@ window.CMPE = (function () {
   };
   function mk(x, y, dy) { return '<span class="pf-mk" style="left:' + (x - 1.4) + 'pt;top:' + (y + (dy == null ? -4.2 : dy)) + 'pt">✓</span>'; }
   function tx(x0, x1, y0, y1, html, cls) { return '<div class="pf-tx ' + (cls || '') + '" style="left:' + x0 + 'pt;width:' + (x1 - x0) + 'pt;top:' + y0 + 'pt;height:' + (y1 - y0) + 'pt">' + html + '</div>'; }
+  /* الاستمارة المطبوعة — تصميم HTML (بدل الصور الممسوحة)، البنود والسلالم من ITEMS نفسها */
+  var CF_CSS = '<style>' +
+    '.cf{position:relative;width:595.2pt;height:841.92pt;overflow:hidden;background:#fff;direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#10263a;box-sizing:border-box;padding:22pt 26pt 0}' +
+    '.cf *{box-sizing:border-box}' +
+    '.cf-hd{display:flex;align-items:center;gap:10pt;padding-bottom:8pt;border-bottom:2.2pt solid #0E5A47;position:relative}' +
+    '.cf-hd:after{content:"";position:absolute;right:0;bottom:-4.6pt;width:70pt;height:2.4pt;background:#C9A24A}' +
+    '.cf-logo{width:46pt;height:46pt;border-radius:9pt;object-fit:contain;border:1pt solid #dfe7e3;background:#fff;padding:2pt}' +
+    '.cf-org{flex:1;line-height:1.35}.cf-org small{display:block;font-size:6.6pt;color:#5b6b78}.cf-org b{display:block;font-size:10.5pt;color:#0E5A47}' +
+    '.cf-ttl{text-align:left;line-height:1.3}.cf-ttl b{display:block;font-size:12.5pt;color:#06302A}.cf-ttl small{font-size:6.8pt;color:#8a6d22;letter-spacing:.2pt}' +
+    '.cf-sec{display:flex;align-items:center;gap:6pt;margin:11pt 0 5pt;font-size:9pt;font-weight:700;color:#06302A}' +
+    '.cf-sec i{display:inline-flex;width:15pt;height:15pt;border-radius:4pt;background:#0E5A47;color:#fff;font-style:normal;font-size:7.5pt;align-items:center;justify-content:center}' +
+    '.cf-sec:after{content:"";flex:1;height:.8pt;background:#d6e2dd}' +
+    '.cf table{width:100%;border-collapse:separate;border-spacing:0;font-size:7pt;line-height:1.35}' +
+    '.cf th{background:#0E5A47;color:#fff;font-weight:700;padding:4pt 3pt;text-align:center;border-left:.6pt solid #2b7a65}' +
+    '.cf th:last-child{border-left:0}.cf tr:first-child th:first-child{border-top-right-radius:5pt}.cf tr:first-child th:last-child{border-top-left-radius:5pt}' +
+    '.cf td{border-bottom:.6pt solid #dfe6e3;border-left:.6pt solid #eef2f0;padding:3pt 4pt;vertical-align:middle}' +
+    '.cf td:last-child{border-left:0}.cf tbody tr:nth-child(even) td{background:#f7faf9}' +
+    '.cf .num{width:17pt}.cf td.num{text-align:center;font-weight:700;color:#0E5A47;font-size:8.5pt}' +
+    '.cf .vis td{height:26pt;text-align:center;font-size:7.4pt;font-weight:600}.cf .vis th{font-size:6.4pt;padding:3pt 2pt}' +
+    '.cf .it{font-weight:600;color:#10263a}.cf .how{color:#4a5a66;font-size:6.4pt}' +
+    '.cf .sc{width:30pt;text-align:center}.cf th.s2{background:#1f8a5b}.cf th.s1{background:#c98a14}.cf th.s0{background:#b8433a}' +
+    '.cf .bx{display:inline-flex;width:10pt;height:10pt;border:1pt solid #8aa39a;border-radius:2.5pt;align-items:center;justify-content:center;font:700 8pt/1 Arial;color:#fff;vertical-align:middle}' +
+    '.cf .bx.on{background:#0E5A47;border-color:#0E5A47}.cf .na{color:#b0bab6}' +
+    '.cf .nt{width:92pt}.cf td.nt{font-size:6.3pt;color:#334}' +
+    '.cf-box{border:.8pt solid #d6e2dd;border-radius:6pt;padding:6pt 8pt;font-size:7.6pt;line-height:1.55;background:#fbfdfc;overflow:hidden}' +
+    '.cf-lv{display:flex;gap:6pt}.cf-lv div{flex:1;border-radius:6pt;padding:7pt 6pt;text-align:center;border:1pt solid transparent}' +
+    '.cf-lv b{display:block;font-size:10pt}.cf-lv small{font-size:7pt}' +
+    '.cf-lv .h{background:#e6f4ec;color:#17603f}.cf-lv .m{background:#fbf1dc;color:#8a5a06}.cf-lv .l{background:#f9e3e1;color:#8f2f27}' +
+    '.cf-lv .sel{border-color:currentColor;box-shadow:0 0 0 1.6pt currentColor inset}' +
+    '.cf-note{font-size:6.8pt;color:#4a5a66;background:#f3f7f5;border-radius:5pt;padding:5pt 7pt;margin-top:6pt;line-height:1.5}' +
+    '.cf .big{font-size:13pt;font-weight:800;color:#0E5A47}' +
+    '.cf .r2{background:#eef8f2!important}.cf .r1{background:#fdf6e6!important}.cf .r0{background:#fcefee!important}.cf .rna{background:#f1f3f2!important;color:#8a9590;text-align:center}' +
+    '.cf .chk{white-space:nowrap;font-size:6.6pt;line-height:1.75}' +
+    '.cf-sign{display:flex;gap:10pt;margin-top:12pt}.cf-sign div{flex:1;border-top:.8pt dashed #9fb3ab;padding-top:4pt;text-align:center;font-size:7pt;color:#4a5a66}' +
+    '.cf-ft{position:absolute;left:26pt;right:26pt;bottom:14pt;display:flex;justify-content:space-between;font-size:6.4pt;color:#7b8a85;border-top:.6pt solid #e1e8e5;padding-top:4pt}' +
+    '</style>';
+  function cfBx(on) { return '<span class="bx' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span>'; }
   function pages(o) {
-    /* o: {day, visit, items:[{v, note}], notes, actions, total, pct, level, recheckLevel, cor:[...10], which:[1..5], bg:'path'} */
-    var esc = o.esc, out = {};
-    var p1 = '';
-    GEO.visitCols.forEach(function (c) { var v = o.visit[c[2]]; if (v != null && v !== '') p1 += tx(c[0] + 2, c[1] - 2, GEO.visitY[0] + 2, GEO.visitY[1] - 2, esc(String(v)), 'pf-c'); });
-    if (o.visit.type === 'recheck') p1 += mk(GEO.visitType.recheck[0], GEO.visitType.recheck[1]); else if (o.visit.type) p1 += mk(GEO.visitType.follow[0], GEO.visitType.follow[1]);
-    o.items.forEach(function (it, i) {
-      var top = GEO.rowY0 + GEO.rowH * i;
-      if (it.v === 2 || it.v === 1 || it.v === 0) p1 += mk(GEO.box[it.v], top + GEO.boxDy);
-      if (it.note) p1 += tx(GEO.notes[0] + 2, GEO.notes[1] - 2, top + 2, top + GEO.rowH - 3, esc(it.note), 'pf-n');
-    });
-    out[1] = p1;
-    var g = GEO.p2, p2 = '';
-    if (o.notes) p2 += tx(g.notes[0] + 6, g.notes[1] - 6, g.notes[2] + 4, g.notes[3] - 4, esc(o.notes).replace(/\n/g, '<br>'), 'pf-b');
-    if (o.actions) p2 += tx(g.acts[0] + 6, g.acts[1] - 6, g.acts[2] + 4, g.acts[3] - 4, esc(o.actions).replace(/\n/g, '<br>'), 'pf-b');
-    if (o.level) p2 += tx(g.levels[o.level.k][0], g.levels[o.level.k][1], g.levY[0], g.levY[1], '<b class="pf-big">✓ ' + esc(o.level.name) + '</b>', 'pf-c');
-    if (o.total != null) {
-      p2 += tx(g.sum[0][0], g.sum[0][1], g.sumY[0], g.sumY[1], '<b class="pf-big">' + o.total + '</b>', 'pf-c');
-      p2 += tx(g.sum[2][0], g.sum[2][1], g.sumY[0], g.sumY[1], '<b class="pf-big">' + o.pct + '%</b>', 'pf-c');
+    /* o: {visit, items:[{v, note}], notes, actions, total, pct, level, recheckLevel, cor:[...10], which:[1..5], logo} */
+    var esc = o.esc, V = o.visit || {}, logo = o.logo || 'assets/img/logo.jpg', out = {};
+    var school = V.school || 'مجمع حائل التعليمي للمدارس المركزية';
+    function head(t, s) {
+      return '<header class="cf-hd"><img class="cf-logo" src="' + logo + '" alt=""><div class="cf-org"><small>المملكة العربية السعودية · وزارة التعليم</small><small>' + esc(V.admin || 'الإدارة العامة للتعليم بمنطقة حائل') + '</small><b>' + esc(school) + '</b></div>' +
+        '<div class="cf-ttl"><b>' + t + '</b><small>' + s + '</small></div></header>';
     }
-    if (o.level) p2 += mk(g.lvBox[o.level.k][0], g.lvBox[o.level.k][1]);
-    if (o.recheckLevel) p2 += mk(g.upBox[o.recheckLevel.k][0], g.upBox[o.recheckLevel.k][1]);
-    out[2] = p2; out[3] = '';
-    var p = GEO.p4, p4 = '', p5 = '';
-    (o.cor || []).forEach(function (c, i) {
-      if (!c) return;
-      var top = i < 9 ? p.y0[i] : p.y10, s = '';
-      if (c.lv === 2 || c.lv === 1 || c.lv === 0) s += mk(p.lv[c.lv][0], top + p.lv[c.lv][1], -8.6);
-      if (c.re === 2 || c.re === 1 || c.re === 0) s += mk(p.re[c.re][0], top + p.re[c.re][1], -8.6);
-      if (c.closed) s += mk(p.close[0], top + p.close[1], -8.6);
-      if (c.action) s += tx(p.cols.act[0] + 3, p.cols.act[1] - 3, top + 3, top + p.rowH - 3, esc(c.action), 'pf-n');
-      if (c.owner || c.due) s += tx(p.cols.owner[0] + 3, p.cols.owner[1] - 3, top + 3, top + p.rowH - 3, esc(c.owner || '') + (c.due ? '<br><b>' + esc(c.due) + '</b>' : ''), 'pf-n');
-      if (i < 9) p4 += s; else p5 += s;
-    });
-    out[4] = p4; out[5] = p5;
-    return (o.which || [1, 2, 3, 4, 5]).map(function (n) {
-      return '<section class="pf-page"><img class="pf-bg" src="' + o.bg + 'form-p' + n + '.jpg" alt=""><div class="pf-ov">' + out[n] + '</div></section>';
-    }).join('');
+    function foot(n) { return '<footer class="cf-ft"><span>' + esc(school) + ' · استمارة المدراء في تحقيق الالتزام والامتثال</span><span>' + (V.date ? esc(String(V.date)) + ' · ' : '') + 'صفحة ' + n + ' من 5</span></footer>'; }
+    function vv(k) { var v = V[k]; return v == null || v === '' ? '' : esc(String(v)); }
+    /* ص1: بيانات الزيارة وبنود التحقق */
+    var p1 = head('استمارة المدراء في تحقيق الالتزام والامتثال', 'Compliance & Commitment Visit Form') +
+      '<div class="cf-sec"><i>١</i>بيانات الزيارة</div><table class="vis"><thead><tr><th>تاريخ الزيارة</th><th>إدارة التعليم</th><th>الرقم الوزاري</th><th>اسم المدرسة</th><th>المرحلة الدراسية</th><th>عدد الطلبة</th><th>مشرف الالتزام التعليمي</th><th>مدير المدرسة</th><th>نوع الزيارة</th><th>يوم الزيارة</th></tr></thead><tbody><tr>' +
+      '<td>' + vv('date') + '</td><td>' + vv('admin') + '</td><td>' + vv('ministryNo') + '</td><td>' + vv('school') + '</td><td>' + vv('stage') + '</td><td>' + vv('students') + '</td><td>' + vv('supervisor') + '</td><td>' + vv('principal') + '</td>' +
+      '<td class="chk">' + cfBx(V.type && V.type !== 'recheck') + ' متابعة امتثال<br>' + cfBx(V.type === 'recheck') + ' إعادة تحقق</td><td>' + vv('day') + '</td></tr></tbody></table>' +
+      '<div class="cf-sec"><i>٢</i>بنود التحقق في استمارة الزيارة</div><table><thead><tr><th class="num">م</th><th>بند التحقق</th><th class="sc s2">متحقق<br>(2)</th><th class="sc s1">جزئيًا<br>(1)</th><th class="sc s0">غير متحقق<br>(0)</th><th>كيف يتحقق البند</th><th class="nt">ملاحظات</th></tr></thead><tbody>' +
+      ITEMS.map(function (it, i) {
+        var x = (o.items || [])[i] || {};
+        return '<tr style="height:47pt"><td class="num">' + it.n + '</td><td class="it">' + esc(it.text) + '</td>' +
+          '<td class="sc">' + cfBx(x.v === 2) + '</td><td class="sc">' + (it.noPartial ? '<span class="na">—</span>' : cfBx(x.v === 1)) + '</td><td class="sc">' + cfBx(x.v === 0) + '</td>' +
+          '<td class="how">' + esc(it.how || '') + '</td><td class="nt">' + (x.note ? esc(x.note) : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' + foot(1);
+    out[1] = p1;
+    /* ص2: الملاحظات والإجراءات ومستوى الالتزام */
+    var lk = o.level ? o.level.k : '', rk = o.recheckLevel ? o.recheckLevel.k : '';
+    var p2 = head('الملاحظات ونتيجة الزيارة', 'Notes · Corrective Actions · Result') +
+      '<div class="cf-sec"><i>٣</i>الملاحظات</div><div class="cf-box" style="height:175pt">' + (o.notes ? esc(o.notes).replace(/\n/g, '<br>') : '') + '</div>' +
+      '<div class="cf-sec"><i>٤</i>الإجراءات التصحيحية المتخذة</div><div class="cf-box" style="height:150pt">' + (o.actions ? esc(o.actions).replace(/\n/g, '<br>') : '') + '</div>' +
+      '<div class="cf-sec"><i>٥</i>مستويات الالتزام</div><div class="cf-lv">' +
+      '<div class="h' + (lk === 'high' ? ' sel' : '') + '"><b>' + (lk === 'high' ? '✓ ' : '') + 'مرتفع</b><small>من 90% إلى 100%</small></div>' +
+      '<div class="m' + (lk === 'mid' ? ' sel' : '') + '"><b>' + (lk === 'mid' ? '✓ ' : '') + 'متوسط</b><small>من 70% إلى 89%</small></div>' +
+      '<div class="l' + (lk === 'low' ? ' sel' : '') + '"><b>' + (lk === 'low' ? '✓ ' : '') + 'منخفض</b><small>أقل من 70%</small></div></div>' +
+      '<div class="cf-note"><b>آلية الاحتساب:</b> تُحدَّد درجة كل بند وفق مستوى التحقق: متحقق (2)، متحقق جزئيًا (1)، غير متحقق (0)، وتُحسب نسبة الالتزام بقسمة مجموع الدرجات المحققة على إجمالي الدرجات الممكنة (20 درجة) × 100.</div>' +
+      '<div class="cf-sec"><i>٦</i>ملخص نتيجة الزيارة</div><table><thead><tr><th>مجموع الدرجات المحققة</th><th>إجمالي الدرجات الممكنة</th><th>نسبة الالتزام</th><th>مستوى الالتزام</th><th>المستوى بعد إعادة التحقق</th></tr></thead><tbody><tr style="height:46pt">' +
+      '<td style="text-align:center" class="big">' + (o.total != null ? o.total : '') + '</td><td style="text-align:center" class="big">20</td><td style="text-align:center" class="big">' + (o.total != null ? o.pct + '%' : '') + '</td>' +
+      '<td class="chk">' + cfBx(lk === 'high') + ' مرتفع<br>' + cfBx(lk === 'mid') + ' متوسط<br>' + cfBx(lk === 'low') + ' منخفض</td>' +
+      '<td class="chk">' + cfBx(rk === 'high') + ' مرتفع<br>' + cfBx(rk === 'mid') + ' متوسط<br>' + cfBx(rk === 'low') + ' منخفض</td></tr></tbody></table>' +
+      '<div class="cf-sign"><div>مدير المدرسة: ' + vv('principal') + '<br><br>التوقيع: ..................</div><div>مشرف الالتزام التعليمي: ' + vv('supervisor') + '<br><br>التوقيع: ..................</div></div>' + foot(2);
+    out[2] = p2;
+    /* ص3: سلالم التقدير */
+    out[3] = head('سلالم التقدير', 'معيار الحكم على كل بند من بنود التحقق') +
+      '<table style="margin-top:12pt"><thead><tr><th class="num">م</th><th style="width:105pt">بند التحقق</th><th class="s2">متحقق (2)</th><th class="s1">متحقق جزئيًا (1)</th><th class="s0">غير متحقق (0)</th></tr></thead><tbody>' +
+      ITEMS.map(function (it) {
+        return '<tr><td class="num">' + it.n + '</td><td class="it">' + esc(it.text) + '</td><td class="r2" style="font-size:6.3pt">' + esc(it.r2 || '') + '</td>' +
+          (it.noPartial ? '<td class="rna" style="font-size:6.3pt">لا يوجد مستوى جزئي لهذا البند</td>' : '<td class="r1" style="font-size:6.3pt">' + esc(it.r1 || '') + '</td>') +
+          '<td class="r0" style="font-size:6.3pt">' + esc(it.r0 || '') + '</td></tr>';
+      }).join('') + '</tbody></table>' + foot(3);
+    /* ص4–5: متابعة معالجة الملحوظات وإعادة التحقق (5 بنود في كل صفحة) */
+    function corPage(from, to, n) {
+      return head('متابعة معالجة الملحوظات وإعادة التحقق', 'للبنود التي انخفض فيها مستوى الالتزام' + (n === 5 ? ' — تابع' : '')) +
+        '<table style="margin-top:12pt"><thead><tr><th class="num">م</th><th style="width:118pt">بند التحقق</th><th style="width:66pt">مستوى التحقق في الزيارة</th><th>الإجراء التصحيحي المطلوب</th><th style="width:82pt">الجهة المسؤولة وموعد المعالجة</th><th style="width:62pt">نتيجة إعادة التحقق</th><th style="width:28pt">إغلاق</th></tr></thead><tbody>' +
+        ITEMS.slice(from, to).map(function (it, k) {
+          var i = from + k, c = (o.cor || [])[i] || {};
+          return '<tr style="height:118pt"><td class="num">' + it.n + '</td><td class="it">' + esc(it.text) + '</td>' +
+            '<td class="chk">' + cfBx(c.lv === 2) + ' متحقق (2)<br>' + cfBx(c.lv === 1) + ' جزئيًا (1)<br>' + cfBx(c.lv === 0) + ' غير متحقق (0)</td>' +
+            '<td style="font-size:6.8pt">' + (c.action ? esc(c.action) : '') + '</td><td style="font-size:6.8pt;text-align:center">' + esc(c.owner || '') + (c.due ? '<br><b>' + esc(c.due) + '</b>' : '') + '</td>' +
+            '<td class="chk">' + cfBx(c.re === 2) + ' متحقق<br>' + cfBx(c.re === 1) + ' جزئيًا<br>' + cfBx(c.re === 0) + ' غير متحقق</td><td style="text-align:center">' + cfBx(!!c.closed) + '</td></tr>';
+        }).join('') + '</tbody></table>' + foot(n);
+    }
+    out[4] = corPage(0, 5, 4); out[5] = corPage(5, 10, 5);
+    return CF_CSS + (o.which || [1, 2, 3, 4, 5]).map(function (n) { return '<section class="pf-page cf">' + out[n] + '</section>'; }).join('');
   }
 
   return {
