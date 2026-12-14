@@ -491,7 +491,7 @@
       track(d) + '<section class="cm-grid2"><div class="cm-card"><h3>مستوى الالتزام — آخر 7 أيام دراسية</h3>' + chartDays(7) + '</div><div class="cm-card"><h3>التنبيهات</h3>' + alertsHTML() + '</div></section>';
   };
   function track(d) {
-    return '<section class="cm-track" aria-label="مسار البنود العشرة">' + d.items.map(function (x) { var v = vOf(x); return '<button class="tk s-' + E.scoreCls(v) + (x.appr != null || x.excl ? ' appr' : '') + '" data-go="item-' + x.n + '" title="' + esc(E.ITEMS[x.n - 1].short) + ' — ' + E.scoreName(v) + (x.excl ? ' (لا ينطبق)' : x.appr != null ? ' (معتمد)' : x.sug != null ? ' (مقترح)' : '') + '"><b>' + x.n + '</b><span>' + esc(E.ITEMS[x.n - 1].short) + '</span></button>'; }).join('') + '</section>';
+    return '<section class="cm-track" aria-label="مسار البنود العشرة">' + d.items.map(function (x) { var v = vOf(x); return '<button class="tk s-' + E.scoreCls(v) + (x.appr != null || x.excl ? ' appr' : '') + '" data-go="item-' + x.n + '" title="' + esc(E.ITEMS[x.n - 1].short) + ' — ' + E.scoreName(v) + (x.excl ? '' : x.appr != null ? ' (معتمد)' : x.sug != null ? ' (مقترح)' : '') + '"><b>' + x.n + '</b><span>' + esc(E.ITEMS[x.n - 1].short) + '</span></button>'; }).join('') + '</section>';
   }
   function agentCard(compact) {
     var B = [['start', '🤖 بدء رحلة الالتزام اليومية'], ['fetch', '🔄 جلب شواهد اليوم'], ['import', '📥 استيراد تقارير مدرستي'], ['bulk', '📂 رفع الشواهد دفعة واحدة'], ['analyze', '🔍 تحليل الشواهد'], ['missing', '⚠️ اكتشاف النواقص'], ['draft', '📝 إعداد الاستمارة اليومية'], ['approve', '✅ اعتماد التقرير'], ['print', '🖨️ طباعة الاستمارة']];
