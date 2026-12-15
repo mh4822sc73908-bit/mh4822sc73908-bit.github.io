@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@700&display=swap');
+@page{size:A4;margin:14mm}
+body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#1F2A2E;background:#E9EEEC;margin:0;font-size:11pt;line-height:1.6}
+.tools{text-align:center;padding:10px}.tools button{font:inherit;background:#0F5C4E;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}
+.a4{width:210mm;min-height:297mm;margin:0 auto 20px;background:#fff;padding:14mm;box-sizing:border-box}
+header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0F5C4E;padding-bottom:8px;margin-bottom:12px}
+header img{width:54px;height:54px;object-fit:contain}header b{display:block;font-family:"Noto Kufi Arabic";color:#0F5C4E}
+header span{font-size:9.5pt;color:#5E6B73}header time{margin-inline-start:auto;font-size:9pt;color:#5E6B73}
+h1{font-family:"Noto Kufi Arabic";font-size:15pt;margin:6px 0 10px}h2{font-family:"Noto Kufi Arabic";font-size:12pt;margin:14px 0 6px;color:#0F5C4E}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.sum div{border:1px solid #E2E7E5;border-radius:8px;padding:6px 8px}
+.sum small{display:block;color:#5E6B73;font-size:8.5pt}.sum b{font-size:12pt}
+.bar{display:flex;gap:2px;height:12px;margin:4px 0 12px}.bar i{border:1.5px solid #B9821F;border-radius:2px}
+.bar i.done{background:#1B8354;border-color:#1B8354}.bar i.admin{border-color:#3E6A8A}.bar i.hr{border-color:#6E5A9E}.bar i.supply{border-color:#7C8B94}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid #E2E7E5;padding:4px 6px;text-align:start}th{background:#EAF3F0}
+td.done{color:#1B8354;font-weight:700}td.school{color:#8A6214}td.admin{color:#3E6A8A}td.hr{color:#6E5A9E}td.supply{color:#5C6A72}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 12px;margin:0}dl div{border-bottom:1px dashed #E2E7E5;padding:3px 0}dt{font-size:8.5pt;color:#5E6B73}dd{margin:0;font-weight:600}
+footer{margin-top:16px;font-size:8.5pt;color:#5E6B73;border-top:1px solid #E2E7E5;padding-top:6px}
+@media print{body{background:#fff}.tools{display:none}.a4{margin:0;width:auto;min-height:auto;padding:0}}

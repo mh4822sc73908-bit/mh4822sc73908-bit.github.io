@@ -1,0 +1,23 @@
+{
+  "name": "annexed-ops-functions",
+  "version": "2.0.0",
+  "description": "المنصة التشغيلية لمتابعة المدارس الملحقة الجديدة — خادم Firebase",
+  "main": "index.js",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/platform.test.js",
+    "templates": "node scripts/make-templates.js",
+    "deploy": "firebase deploy --only functions:annexedApi"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "license": "UNLICENSED"
+}
