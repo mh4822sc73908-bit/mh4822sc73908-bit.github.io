@@ -343,7 +343,7 @@
     api('GET', '/api/my/section/students').then(function (d) {
       var exp = d.expected;
       sheetEditor(el, {
-        section: 'students', title: 'بيانات الطلاب', template: 'templates/' + encodeURIComponent('قالب-الطلاب.xlsx'), status: OV.sections.students,
+        section: 'students', title: 'بيانات الطلاب', template: 'templates/students-template.xlsx', status: OV.sections.students,
         intro: '<p class="muted">الاسم الكامل، والسجل المدني (عشرة أرقام)، والصف والشعبة. تُقبل الأرقام العربية والإنجليزية. تُعرض السجلات المحفوظة مخفاة عدا آخر أربعة أرقام.</p>',
         cols: [['full_name', 'الاسم الكامل'], ['civil_id', 'السجل المدني', 'num'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة']],
         rows: d.rows.map(function (r) { return { full_name: r.full_name, civil_id: r.civil_masked, grade: r.grade, section: r.section, _saved: true }; }),
@@ -365,7 +365,7 @@
       var flat = []; d.rows.forEach(function (t) { (t.assignments.length ? t.assignments : [{}]).forEach(function (a) { flat.push({ name: t.name, specialty: t.specialty, subject: a.subject, grade: a.grade, section: a.section, periods: a.periods, weekly_load: t.weekly_load, remote_role: t.remote_role }); }); });
       var hr = OV.hr.filter(function (x) { return x.item_type === 'assignment'; });
       sheetEditor(el, {
-        section: 'teachers', title: 'المعلمون والإسناد الفعلي', template: 'templates/' + encodeURIComponent('قالب-المعلمين.xlsx'), status: OV.sections.teachers, rows: flat,
+        section: 'teachers', title: 'المعلمون والإسناد الفعلي', template: 'templates/teachers-template.xlsx', status: OV.sections.teachers, rows: flat,
         intro: '<p class="muted">صف لكل مادة يدرّسها المعلم فعلياً في صف وشعبة. كرّر اسم المعلم في صفوف مواده، واكتب نصابه الأسبوعي ودوره في مساندة التعليم عن بُعد.</p>',
         cols: [['name', 'اسم المعلم'], ['specialty', 'التخصص'], ['subject', 'المادة التي يدرّسها فعلياً'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة'], ['periods', 'حصص المادة', 'num'], ['weekly_load', 'النصاب الأسبوعي', 'num'], ['remote_role', 'دوره في مساندة التعليم عن بعد']],
         fromRows: function (teachers) { var f = []; teachers.forEach(function (t) { t.assignments.forEach(function (a) { f.push({ name: t.name, specialty: t.specialty, subject: a.subject, grade: a.grade, section: a.section, periods: a.periods, weekly_load: t.weekly_load, remote_role: t.remote_role }); }); }); return f; },
@@ -397,7 +397,7 @@
       var noDef = !!d.meta.no_deficit;
       var hr = OV.hr.filter(function (x) { return x.item_type !== 'assignment'; });
       sheetEditor(el, {
-        section: 'deficits', title: 'مواد العجز', template: 'templates/' + encodeURIComponent('قالب-مواد-العجز.xlsx'), status: OV.sections.deficits, rows: d.rows,
+        section: 'deficits', title: 'مواد العجز', template: 'templates/deficits-template.xlsx', status: OV.sections.deficits, rows: d.rows,
         intro: '<p><b>مادة العجز</b> هي المادة التي لا يوجد لها معلم حالياً في المدرسة. الإبلاغ عن العجز لا يُسند المادة للتدريس تلقائياً؛ تؤكده شؤون المعلمين أولاً.</p>',
         cols: [['subject', 'المادة'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة'], ['weekly_periods', 'الحصص الأسبوعية', 'num'], ['beneficiaries', 'الطلاب المستفيدون', 'num'], ['notes', 'ملاحظات']],
         extra: function () { return '<label class="check" style="margin-top:1rem"><input type="checkbox" id="nodef"' + (noDef ? ' checked' : '') + '><span>أقر بأنه <b>لا يوجد عجز</b> في مواد المدرسة حالياً. (النموذج الفارغ لا يُعد مكتملاً دون هذا الإقرار)</span></label>' + hrTable(hr); },
@@ -681,7 +681,7 @@
     api('GET', '/api/admin/import/server-files').then(function (d) {
       el.innerHTML = '<div class="card"><h2>استيراد ملف المدارس</h2><p class="muted">ضع الملف في مجلد الاستيراد الخاص على الخادم (خارج المستودع العام) أو ارفعه هنا. تُعرض الفروقات أولاً ولا يُكتب شيء قبل موافقتك. المدارس السابقة وإقراراتها لا تُستبدل إلا بالحقول التي تختارها.</p>' +
         '<div class="row">' + (d.files.length ? '<select id="sf">' + d.files.map(function (f) { return '<option>' + esc(f) + '</option>'; }).join('') + '</select><button class="btn primary" type="button" id="pvS">معاينة ملف الخادم</button>' : '<span class="muted">مجلد الاستيراد على الخادم فارغ.</span>') +
-        '<label class="btn ghost">رفع ملف Excel<input type="file" accept=".xlsx" hidden id="up"></label><a class="btn ghost sm" href="templates/' + encodeURIComponent('قالب-المدارس.xlsx') + '" download>قالب المدارس</a></div><div id="pv"></div></div>' +
+        '<label class="btn ghost">رفع ملف Excel<input type="file" accept=".xlsx" hidden id="up"></label><a class="btn ghost sm" href="templates/schools-template.xlsx" download>قالب المدارس</a></div><div id="pv"></div></div>' +
         '<div class="card"><h2>الدفعات</h2>' + (d.batches.length ? '<div class="tbl-wrap"><table class="t"><thead><tr><th>#</th><th>الوسم</th><th>الملف</th><th>الحالة</th><th>المدارس</th><th>الطلاب</th><th>الأجهزة</th><th>التاريخ</th></tr></thead><tbody>' +
           d.batches.map(function (b) { return '<tr><td>' + b.id + '</td><td>' + v(b.tag) + '</td><td>' + esc(b.filename) + '</td><td>' + (b.status === 'applied' ? 'مطبّقة' : 'معاينة') + '</td><td class="num">' + (b.stats.unique_ministry_numbers || 0) + '</td><td class="num">' + (b.stats.students || 0) + '</td><td class="num">' + (b.stats.devices || 0) + '</td><td>' + fmt(b.applied_at || b.created_at) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">لا توجد دفعات.</p>') + '</div>';
       if ($('#pvS')) $('#pvS').onclick = function () { api('POST', '/api/admin/import/preview?file=' + encodeURIComponent($('#sf').value)).then(showPv).catch(pvErr); };
