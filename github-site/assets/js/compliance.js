@@ -220,6 +220,7 @@
             var X = pr[0], parsed = X.sheets ? E.parseSheets(X.sheets) : null;
             if (pr[1]) agentLog('تعذّرت قراءة محتوى ' + f.name + ': ' + (pr[1].message || pr[1]) + ' — صُنّف من اسمه فقط', 'w');
             var tm = E.parseTeamsText(X.text); if (tm) { parsed = parsed || {}; parsed.teamsSummary = tm; }
+            if (X.kind === 'pdf') { var mt = E.parseMadrasatiText(X.text); if (mt) { parsed = parsed || {}; Object.keys(mt).forEach(function (k) { parsed[k] = mt[k]; }); } }
             var cls = opts.item ? { item: opts.item, conf: 1 } : E.classify(f.name, X.text, parsed);
             var dates = E.findDates(f.name + ' ' + (X.text || '').slice(0, 30000));
             if (parsed && parsed.attendance) dates = Object.keys(parsed.attendance.days).concat(dates);
@@ -243,8 +244,9 @@
   }
   function slimParsed(P) {
     if (!P) return null; var o = {};
-    if (P.attendance) { o.attendance = { days: {} }; Object.keys(P.attendance.days).forEach(function (k) { var x = P.attendance.days[k]; o.attendance.days[k] = { present: x.present, absent: x.absent, late: x.late, bySchool: x.bySchool, absentees: x.absentees.slice(0, 60), periods: x.periods, partial: x.partial, periodAbsences: x.periodAbsences, unexcused: x.unexcused }; }); }
+    if (P.attendance) { o.attendance = { days: {} }; Object.keys(P.attendance.days).forEach(function (k) { var x = P.attendance.days[k]; o.attendance.days[k] = { present: x.present, absent: x.absent, late: x.late, bySchool: x.bySchool, absentees: x.absentees.slice(0, 60), periods: x.periods, partial: x.partial, periodAbsences: x.periodAbsences, unexcused: x.unexcused, recorded: x.recorded, expected: x.expected }; }); }
     if (P.messages) o.messages = { list: P.messages.list.slice(0, 400).map(function (m) { return { date: m.date, absence: m.absence, to: m.to, channel: m.channel, time: m.time }; }) };
+    if (P.prep) o.prep = P.prep; if (P.plans) o.plans = P.plans; if (P.timetables) o.timetables = P.timetables;
     if (P.homework) o.homework = P.homework;
     if (P.teams) o.teams = { participants: P.teams.participants, organizers: P.teams.organizers };
     if (P.teamsSummary) o.teamsSummary = P.teamsSummary;

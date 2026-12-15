@@ -187,6 +187,35 @@ window.CMPE = (function () {
       return ocrWorker;
     }).then(function (w) { return w.recognize(img); }).then(function (r) { return r.data.text || ''; });
   }
+  /* ملفات PDF المطبوعة من المتصفح (مدرستي ومدرستي بلس): الحروف تُستخرج مفككة وبترتيبها المرئي — يعاد تركيبها سطرًا سطرًا من اليمين */
+  var PFORM = /[\uFB50-\uFDFF\uFE70-\uFEFC]/g;
+  function joinsNext(ch) { /* شكل حرف أولي أو وسطي: ما بعده متصل به حتمًا */
+    var c = (ch || '').charCodeAt(0);
+    return c === 0xFE8B || c === 0xFE8C || c === 0xFE91 || c === 0xFE92 || c === 0xFEF3 || c === 0xFEF4 || (c >= 0xFE95 && c <= 0xFEA8 && (c - 0xFE95) % 4 > 1) || (c >= 0xFEB1 && c <= 0xFEEC && (c - 0xFEB1) % 4 > 1);
+  }
+  function pdfText(items) {
+    var raw = items.map(function (x) { return x.str; }).join(' ');
+    var pf = (raw.match(PFORM) || []).length, ar = (raw.match(/[\u0621-\u064A]/g) || []).length;
+    if (pf < 20 || pf < ar * 0.3) return raw;
+    var lines = [];
+    items.forEach(function (x) {
+      if (!x.str.trim()) return;
+      var o = { s: x.str, x: x.transform[4], y: x.transform[5], w: x.width, h: Math.abs(x.transform[3]) || x.height || 10 };
+      var L = lines.filter(function (l) { return Math.abs(l.y - o.y) < Math.min(l.h, o.h) * 0.35; })[0];
+      if (L) L.a.push(o); else lines.push({ y: o.y, h: o.h, a: [o] });
+    });
+    return lines.sort(function (a, b) { return b.y - a.y; }).map(function (l) {
+      var out = '', prev = null;
+      l.a.sort(function (a, b) { return (b.x + b.w) - (a.x + a.w); }).forEach(function (o) {
+        var gap = prev ? prev.x - (o.x + o.w) : 0, s = o.s, sp = gap > o.h * 0.12;
+        /* حرفان مدمجان في رسم واحد (مثل «ير» و«ين») يصلان معكوسين */
+        if (/^[\u0621-\u064A]{2}$/.test(s) && ((!sp && prev && joinsNext(prev.s.slice(-1))) || /^[^\u0621-\u0627\u0629\u062F-\u0632\u0648\u0649]/.test(s) || /^\u0649/.test(s))) s = s.charAt(1) + s.charAt(0);
+        if (s === '(' || s === ')') s = s === '(' ? ')' : '('; /* الأقواس معكوسة في السطر العربي */
+        out += (sp ? (gap > o.h * 1.5 ? '  ' : ' ') : '') + s; prev = o;
+      });
+      return out.normalize('NFKC');
+    }).join('\n');
+  }
   /* يعيد {text, sheets:[{name, rows}], kind, pages, ocr} */
   function extract(file, onp) {
     var e = ext(file.name);
@@ -202,7 +231,7 @@ window.CMPE = (function () {
       if (e === 'pdf') {
         return lib('pdfjs').then(function (pdfjs) { return pdfjs.getDocument({ data: buf }).promise; }).then(function (pdf) {
           var n = Math.min(pdf.numPages, 25), ps = [];
-          for (var i = 1; i <= n; i++) ps.push(pdf.getPage(i).then(function (pg) { return pg.getTextContent().then(function (tc) { return tc.items.map(function (x) { return x.str; }).join(' '); }); }));
+          for (var i = 1; i <= n; i++) ps.push(pdf.getPage(i).then(function (pg) { return pg.getTextContent().then(function (tc) { return pdfText(tc.items); }); }));
           return Promise.all(ps).then(function (pages) {
             var text = pages.join('\n');
             if (text.replace(/\s/g, '').length > 60) return { kind: 'pdf', text: text, pages: pdf.numPages };
@@ -317,6 +346,27 @@ window.CMPE = (function () {
     });
     return P;
   }
+  /* تقارير مدرستي ومدرستي بلس المحفوظة PDF: تُقرأ الأرقام المعروضة في التقرير نفسه فقط */
+  function parseMadrasatiText(text) {
+    var t = normAr(text), P = {}, m, a, r;
+    if (t.indexOf('متابعه رصد الحضور والغياب') > -1) {
+      m = /ملخص اليوم[^\n]*?(14\d\d\/\d{1,2}\/\d{1,2})/.exec(t); a = /(\d+) *من *(\d+) *طالب/.exec(t); r = /\d+ *% *(\d+) *من *(\d+) *حصه/.exec(t);
+      var date = m && findDates(m[1])[0];
+      if (date && a && r) {
+        P.attendance = { days: {} };
+        P.attendance.days[date] = { present: +a[2] - +a[1], absent: +a[1], late: 0, absentees: [], bySchool: {}, recorded: +r[1], expected: +r[2] };
+      }
+    }
+    if (t.indexOf('متابعه تحضير المعلمين') > -1) {
+      var g = /الغير متزامنه *(\d+)/.exec(t), s = /الحصص المتزامنه *(\d+)/.exec(t), n = /الغير مح\S*ه *(\d+)/.exec(t);
+      if (g && s && n) P.prep = { sync: +s[1], async: +g[1], none: +n[1] };
+    }
+    var plans = {}, re = /الخطه الاسبوعيه للفصل *(\S+) *للاسبوع *\( *(\d+) *\)/g;
+    while ((m = re.exec(t))) { var w = plans[m[2]] = plans[m[2]] || { count: 0, classes: {} }; w.count++; w.classes[m[1]] = 1; }
+    if (Object.keys(plans).length) P.plans = Object.keys(plans).map(function (k) { return { week: +k, count: plans[k].count, classes: Object.keys(plans[k].classes) }; });
+    if (t.indexOf('جداول المعلمين') > -1) { var c = (t.match(/اليوم\//g) || []).length; if (c) P.timetables = c; }
+    return Object.keys(P).length ? P : null;
+  }
   function parseTeamsText(text) { /* ملخص اجتماع Teams المنسوخ نصيًا */
     var t = text || '', st = /(start time|وقت البدء)[^\d]*(\d{1,2}:\d{2})/i.exec(t), en = /(end time|وقت الانتهاء)[^\d]*(\d{1,2}:\d{2})/i.exec(t), du = /(duration|المدة)[^\d]*(\d+)\s*(m|min|دقيقة)/i.exec(t);
     if (!st && !en && !du) return null;
@@ -328,8 +378,8 @@ window.CMPE = (function () {
     1: [['الحضور والغياب', 4], ['احصاءيه الغياب', 5], ['احصائيه الغياب', 5], ['رصد الحضور', 4], ['كشف الغياب', 4], ['الغياب اليومي', 4], ['حاضر', 1], ['غاءب', 1], ['غائب', 1], ['attendance', 3], ['absence', 3], ['تحضير الطلاب', 3]],
     2: [['الرساءل المرسله', 6], ['الرسائل المرسله', 6], ['اشعار', 3], ['اشعارات', 3], ['رساله', 2], ['رساءل', 2], ['رسائل', 2], ['ولي الامر', 2], ['واتساب', 2], ['sms', 3], ['تواصل', 1], ['نص الرساله', 4]],
     3: [['عذر', 4], ['اعذار', 5], ['تقرير طبي', 5], ['اجازه مرضيه', 5], ['الماده 32', 6], ['الماده (32)', 6], ['مستند الغياب', 4], ['مراجعه طبيه', 4]],
-    4: [['الجدول الدراسي', 4], ['جدول الحصص', 5], ['الانتظار', 4], ['الاحتياط', 4], ['خروج مبكر', 5], ['استءذان', 4], ['استئذان', 4], ['دمج', 3], ['الجدول المدرسي', 4], ['timetable', 3]],
-    5: [['تحضير الدروس', 5], ['اعداد الدروس', 5], ['توزيع المنهج', 5], ['سير الدروس', 4], ['الحصص المنفذه', 5], ['تنفيذ الحصص', 5], ['الفصول الافتراضيه', 4], ['teams', 3], ['meeting', 2], ['مده الحصه', 4], ['الواجبات', 2], ['حل الواجبات', 3], ['الدروس', 1], ['التقويمات', 2], ['الاختبارات القصيره', 2], ['منصه مدرستي', 1]],
+    4: [['الجدول الدراسي', 4], ['جداول المعلمين', 5], ['جدول الحصص', 5], ['الانتظار', 4], ['الاحتياط', 4], ['خروج مبكر', 5], ['استءذان', 4], ['استئذان', 4], ['دمج', 3], ['الجدول المدرسي', 4], ['timetable', 3]],
+    5: [['تحضير الدروس', 5], ['متابعه تحضير المعلمين', 7], ['اعداد الدروس', 5], ['توزيع المنهج', 5], ['سير الدروس', 4], ['الحصص المنفذه', 5], ['تنفيذ الحصص', 5], ['الفصول الافتراضيه', 4], ['teams', 3], ['meeting', 2], ['مده الحصه', 4], ['الواجبات', 2], ['حل الواجبات', 3], ['الدروس', 1], ['التقويمات', 2], ['الاختبارات القصيره', 2], ['منصه مدرستي', 1]],
     6: [['سلوك', 4], ['سلوكيه', 4], ['مخالفه سلوكيه', 6], ['الموجه الطلابي', 4], ['الارشاد', 3], ['احاله', 3], ['دراسه حاله', 3], ['درجات السلوك', 5], ['قواعد السلوك', 2]],
     7: [['الزي', 5], ['الزي المدرسي', 6], ['المظهر', 3], ['مخالفات الزي', 6]],
     8: [['نشاط', 3], ['الانشطه', 4], ['رائد النشاط', 6], ['اغلاق البرامج', 6], ['بطاقه اغلاق', 6], ['خطه النشاط', 6], ['فعاليه', 3], ['احتفاء', 3], ['برنامج', 1]],
@@ -373,7 +423,11 @@ window.CMPE = (function () {
       if (!att) { R.missing.push('لم يُعثر على سجل حضور وغياب بتاريخ اليوم في التقارير المرفقة'); }
       else {
         R.reasons.push('سجل الحضور لليوم: حاضر ' + att.present + '، غائب ' + att.absent + (att.periods ? ' (رصد ' + att.periods + ' حصص: ' + att.partial + ' طالبًا غابوا عن بعض الحصص، و' + att.periodAbsences + ' حالة غياب حصة منها ' + att.unexcused + ' بدون عذر)' : ''));
-        if (ck.reality === true) { R.score = 2; R.conf = 0.85; R.reasons.push('أكّد المدير مطابقة الرصد للواقع الفعلي'); }
+        var gap = att.expected ? att.expected - att.recorded : 0;
+        if (att.expected) R.reasons.push('رصد الحصص في مدرستي: ' + att.recorded + ' من ' + att.expected);
+        if (gap > 0) R.missing.push('حصص لم يُرصد حضورها اليوم: ' + gap + ' — تُرصد ثم يُرفع تقرير محدّث');
+        if (ck.reality === true && gap > 0) R.reasons.push('أكّد المدير مطابقة الرصد للواقع، ولم تُقترح درجة لوجود حصص غير مرصودة');
+        else if (ck.reality === true) { R.score = 2; R.conf = 0.85; R.reasons.push('أكّد المدير مطابقة الرصد للواقع الفعلي'); }
         else if (ck.reality === false) { R.score = 0; R.conf = 0.85; R.reasons.push('سُجّل اختلاف بين الرصد والواقع الفعلي'); }
         else R.missing.push('تأكيد مطابقة الرصد للواقع الفعلي (عدّ الحاضرين في الفصول/المدارس الملحقة)');
       }
@@ -401,7 +455,8 @@ window.CMPE = (function () {
       var need = it.need, have = ck.have || {}, got = need.filter(function (x, i) { return have[i]; }).length;
       if (!fresh.length && !got) { /* لا شاهد */ }
       else {
-        R.reasons.push('الشواهد المطلوبة المتوفرة: ' + got + ' من ' + need.length);
+        readFacts(n, fresh).forEach(function (x) { R.reasons.push(x); });
+        R.reasons.push('الشواهد التي أكّدها المدير: ' + got + ' من ' + need.length);
         need.forEach(function (x, i) { if (!have[i]) R.missing.push(x); });
         if (ck.exec === false) { R.score = 0; R.conf = 0.8; R.reasons.push('سُجّل عدم التنفيذ'); }
         else if (got === need.length && ck.exec === true && !ck.issue) { R.score = 2; R.conf = 0.8; R.reasons.push('اكتملت الشواهد وأُكّد التنفيذ'); }
@@ -413,6 +468,17 @@ window.CMPE = (function () {
     if (it.noPartial && R.score === 1) R.score = 0;
     if (R.score != null && R.score < 2 && !R.actions.length) R.actions.push(actionFor(n, R.score));
     return R;
+  }
+  /* ما قُرئ من التقارير المرفقة — للعرض فقط، والتأكيد يبقى للمدير */
+  function readFacts(n, evs) {
+    var L = [];
+    evs.forEach(function (e) {
+      var p = e.parsed || {};
+      if (n === 4 && p.timetables) L.push('قُرئ من المرفق: جداول ' + p.timetables + ' معلمين');
+      if (n === 5 && p.prep) L.push('قُرئ من المرفق: الحصص المحضّرة ' + (p.prep.sync + p.prep.async) + ' من ' + (p.prep.sync + p.prep.async + p.prep.none) + ' (متزامنة ' + p.prep.sync + '، غير متزامنة ' + p.prep.async + ')');
+      if (n === 9 && p.plans) p.plans.forEach(function (w) { L.push('قُرئ من المرفق: ' + w.count + ' إعلانات للخطة الأسبوعية، الأسبوع ' + w.week + '، للفصول: ' + w.classes.join('، ')); });
+    });
+    return L;
   }
   var ACTS = {
     1: 'مطابقة غائبي الفصول مع النظام قبل نهاية الحصة الأولى يوميًا وتصحيح الاختلاف فورًا، وتكليف المعلم الميسّر بالتحقق الحضوري.',
@@ -578,7 +644,7 @@ window.CMPE = (function () {
     ITEMS: ITEMS, SCALE: SCALE, level: level, scoreName: scoreName, scoreCls: scoreCls,
     iso: iso, fromIso: fromIso, addDays: addDays, hijri: hijri, hijriStr: hijriStr, hijriParts: hijriParts, h2g: h2g, weekStart: weekStart, DAYN: DAYN,
     normAr: normAr, normDigits: normDigits, findDates: findDates, lib: lib, ext: ext, sha256: sha256, extract: extract, unzip: unzip, ocr: ocr,
-    parseSheets: parseSheets, parseTeamsText: parseTeamsText, classify: classify, detectSchool: detectSchool, isVirtualSource: isVirtualSource,
+    parseSheets: parseSheets, pdfText: pdfText, parseMadrasatiText: parseMadrasatiText, parseTeamsText: parseTeamsText, classify: classify, detectSchool: detectSchool, isVirtualSource: isVirtualSource,
     suggest: suggest, actionFor: actionFor, parseCommand: parseCommand, itemFromText: itemFromText, pages: pages, GEO: GEO
   };
 })();
