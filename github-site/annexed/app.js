@@ -295,7 +295,13 @@
           var rn = r._row || i + 1;
           return '<tr class="' + (eMap[rn] ? 'err' : wMap[rn] ? 'warn' : '') + '"><td class="num">' + rn + '</td>' + cfg.cols.map(function (c) {
             var val = r[c[0]] == null ? '' : r[c[0]];
-            if (c[2] === 'select') return '<td><select data-i="' + i + '" data-k="' + c[0] + '"><option value=""></option>' + c[3].map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></td>';
+            if (c[2] === 'select') {
+              var opt = function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; };
+              var known = c[3].indexOf(val) > -1 || !val;
+              return '<td><select data-i="' + i + '" data-k="' + c[0] + '"' + (c[0] === 'subject' ? ' style="min-width:210px"' : '') + '><option value="">' + (c[0] === 'subject' ? 'اختر المادة' : '') + '</option>' +
+                (known ? '' : '<option selected value="' + esc(val) + '">' + esc(val) + ' (غير معتمدة)</option>') +
+                (c[4] ? c[4].map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(opt).join('') + '</optgroup>'; }).join('') : c[3].map(opt).join('')) + '</select></td>';
+            }
             if (c[2] === 'ro') return '<td>' + esc(val) + '</td>';
             return '<td><input type="text" ' + (c[2] === 'num' ? 'inputmode="numeric" ' : '') + 'data-i="' + i + '" data-k="' + c[0] + '" value="' + esc(val) + '"></td>';
           }).join('') + '<td><button class="btn danger sm" type="button" data-del="' + i + '" aria-label="حذف الصف">حذف</button></td></tr>' +
@@ -345,7 +351,7 @@
       sheetEditor(el, {
         section: 'students', title: 'بيانات الطلاب', template: 'templates/students-template.xlsx', status: OV.sections.students,
         intro: '<p class="muted">الاسم الكامل، والسجل المدني (عشرة أرقام)، والصف والشعبة. تُقبل الأرقام العربية والإنجليزية. تُعرض السجلات المحفوظة مخفاة عدا آخر أربعة أرقام.</p>',
-        cols: [['full_name', 'الاسم الكامل'], ['civil_id', 'السجل المدني', 'num'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة']],
+        cols: [['full_name', 'الاسم الكامل'], ['civil_id', 'السجل المدني', 'num'], ['grade', 'الصف', 'select', d.grades || GRADES], ['section', 'الشعبة']],
         rows: d.rows.map(function (r) { return { full_name: r.full_name, civil_id: r.civil_masked, grade: r.grade, section: r.section, _saved: true }; }),
         counter: function (rows) { var n = rows.filter(function (r) { return r.full_name; }).length; return '<div class="row" style="margin-bottom:.6rem"><span class="pill">المدخل ' + n + '</span><span class="pill gold">المتوقع ' + (exp == null ? 'غير متوفر' : exp) + '</span>' + (exp != null && n !== exp ? '<span class="pill red">فرق ' + (n - exp) + '</span>' : '') + '</div>'; },
         extra: function () { return exp != null ? '<label class="f" style="margin-top:1rem">تفسير الفرق بين المدخل والمتوقع (إن وُجد)<textarea id="expl" placeholder="مثال: انتقل طالبان إلى مدرسة أخرى في الأسبوع الثاني">' + esc((OV.sections.students.meta.count_explanation || {}).explanation || '') + '</textarea></label>' : ''; },
@@ -367,7 +373,7 @@
       sheetEditor(el, {
         section: 'teachers', title: 'المعلمون والإسناد الفعلي', template: 'templates/teachers-template.xlsx', status: OV.sections.teachers, rows: flat,
         intro: '<p class="muted">صف لكل مادة يدرّسها المعلم فعلياً في صف وشعبة. كرّر اسم المعلم في صفوف مواده، واكتب نصابه الأسبوعي ودوره في مساندة التعليم عن بُعد.</p>',
-        cols: [['name', 'اسم المعلم'], ['specialty', 'التخصص'], ['subject', 'المادة التي يدرّسها فعلياً'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة'], ['periods', 'حصص المادة', 'num'], ['weekly_load', 'النصاب الأسبوعي', 'num'], ['remote_role', 'دوره في مساندة التعليم عن بعد']],
+        cols: [['name', 'اسم المعلم'], ['specialty', 'التخصص'], ['subject', 'المادة التي يدرّسها فعلياً'], ['grade', 'الصف', 'select', d.grades || GRADES], ['section', 'الشعبة'], ['periods', 'حصص المادة', 'num'], ['weekly_load', 'النصاب الأسبوعي', 'num'], ['remote_role', 'دوره في مساندة التعليم عن بعد']],
         fromRows: function (teachers) { var f = []; teachers.forEach(function (t) { t.assignments.forEach(function (a) { f.push({ name: t.name, specialty: t.specialty, subject: a.subject, grade: a.grade, section: a.section, periods: a.periods, weekly_load: t.weekly_load, remote_role: t.remote_role }); }); }); return f; },
         toPayload: function (rows) { return { rows: groupTeachers(rows) }; },
         extra: function () { return '<label class="check" style="margin-top:1rem"><input type="checkbox" id="complete"><span>أؤكد اكتمال حصر المعلمين في المدرسة والمواد التي يدرّسونها فعلياً.</span></label>' + hrTable(hr); },
@@ -398,8 +404,8 @@
       var hr = OV.hr.filter(function (x) { return x.item_type !== 'assignment'; });
       sheetEditor(el, {
         section: 'deficits', title: 'مواد العجز', template: 'templates/deficits-template.xlsx', status: OV.sections.deficits, rows: d.rows,
-        intro: '<p><b>مادة العجز</b> هي المادة التي لا يوجد لها معلم حالياً في المدرسة. الإبلاغ عن العجز لا يُسند المادة للتدريس تلقائياً؛ تؤكده شؤون المعلمين أولاً.</p>',
-        cols: [['subject', 'المادة'], ['grade', 'الصف', 'select', GRADES], ['section', 'الشعبة'], ['weekly_periods', 'الحصص الأسبوعية', 'num'], ['beneficiaries', 'الطلاب المستفيدون', 'num'], ['notes', 'ملاحظات']],
+        intro: '<p><b>مادة العجز</b> هي المادة التي لا يوجد لها معلم حالياً في المدرسة. الإبلاغ عن العجز لا يُسند المادة للتدريس تلقائياً؛ تؤكده شؤون المعلمين أولاً.</p><p class="muted">اختر المادة من قائمة <b>' + esc(d.stage_label || '') + '</b> المعتمدة (' + (d.subjects || []).length + ' مادة). عند الاستيراد من Excel تُكتب المادة بالاسم نفسه كما في القائمة.</p>' + (d.stage ? '' : '<p class="notice">لم تُحدَّد مرحلة المدرسة من اسمها، فتظهر مواد المراحل كلها. أبلغ الإدارة لتصحيح اسم المدرسة.</p>'),
+        cols: [['subject', 'المادة', 'select', d.subjects || [], d.subject_groups], ['grade', 'الصف', 'select', d.grades || GRADES], ['section', 'الشعبة'], ['weekly_periods', 'الحصص الأسبوعية', 'num'], ['beneficiaries', 'الطلاب المستفيدون', 'num'], ['notes', 'ملاحظات']],
         extra: function () { return '<label class="check" style="margin-top:1rem"><input type="checkbox" id="nodef"' + (noDef ? ' checked' : '') + '><span>أقر بأنه <b>لا يوجد عجز</b> في مواد المدرسة حالياً. (النموذج الفارغ لا يُعد مكتملاً دون هذا الإقرار)</span></label>' + hrTable(hr); },
         extraState: function () { return { noDef: noDef }; }, restore: function (x) { if (x) noDef = !!x.noDef; },
         bind: function (root, rows, autosave) { $('#nodef', root).onchange = function () { noDef = this.checked; autosave(); }; },
