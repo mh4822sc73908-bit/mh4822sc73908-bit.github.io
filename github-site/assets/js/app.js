@@ -168,6 +168,40 @@
   /* ---------- pages ---------- */
   var P = {};
 
+  /* رحلة الالتزام اليومية — بطاقة ملخص في الرئيسية ولوحة المؤشرات (لمدير المدرسة ومدير الموقع فقط) */
+  var CMP_FROM = '2026-12-13';
+  function cmpWidget(id) {
+    if (!AUTH || !SES || !SES.compliance || !allowed('compliance') || !window.COMPLIANCE || !COMPLIANCE.summary) return '';
+    setTimeout(function () {
+      var box = $('#' + id); if (!box) return;
+      COMPLIANCE.summary(SES.compliance.ck, CMP_FROM).then(function (R) { box.innerHTML = cmpHTML(R); }, function (e) {
+        box.innerHTML = '<h3>رحلة الالتزام والامتثال اليومي</h3><p class="muted">تعذّر تحميل السجلات: ' + esc(e && e.message || e) + '</p><a class="btn" href="#compliance">فتح رحلة الالتزام</a>';
+      });
+    });
+    return '<section class="block" style="padding-top:0"><div class="container"><div class="card cmp-sum" id="' + id + '"><h3>رحلة الالتزام والامتثال اليومي</h3><p class="muted">جارٍ تحميل السجلات المشفّرة…</p></div></div></section>';
+  }
+  function cmpHTML(R) {
+    var by = {}; R.days.forEach(function (d) { by[d.id] = d; });
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; }, isoD = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    var cur = new Date(2026, 11, 13, 12), end = new Date(), list = [];
+    while (isoD(cur) <= isoD(end)) { var k = isoD(cur); if (R.schoolDays.indexOf(cur.getDay()) > -1 && R.holidays.indexOf(k) < 0) list.push({ k: k, d: new Date(cur), r: by[k] || null }); cur.setDate(cur.getDate() + 1); }
+    var ap = list.filter(function (x) { return x.r && x.r.pct != null; }), avg = ap.length ? Math.round(ap.reduce(function (a, x) { return a + x.r.pct; }, 0) / ap.length * 10) / 10 : null;
+    var last = ap.length ? ap[ap.length - 1] : null, hij = function (d) { return d.getDate() + '/' + (d.getMonth() + 1); };
+    var DN = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var cls = function (p) { return p == null ? 'wait' : p >= 90 ? 'ok' : p >= 70 ? 'part' : 'no'; };
+    var lvl = function (p) { return p == null ? '—' : p >= 90 ? 'مرتفع' : p >= 70 ? 'متوسط' : 'منخفض'; };
+    return '<div class="sec-head" style="margin-bottom:.6rem"><div><h3 style="margin:0">رحلة الالتزام والامتثال اليومي</h3><p class="muted" style="margin:.2rem 0 0;font-size:.88rem">منذ الأحد 13/12/2026 · المستهدف المدرسي أعلى من ' + ar(R.target) + '٪</p></div><a class="btn" href="#compliance">فتح رحلة الالتزام</a></div>' +
+      '<div class="cmp-k"><div><b class="c-' + cls(avg) + '">' + (avg == null ? '—' : ar(avg) + '٪') + '</b><span>متوسط الالتزام المعتمد</span></div>' +
+      '<div><b class="c-' + cls(last && last.r.pct) + '">' + (last ? ar(last.r.pct) + '٪' : '—') + '</b><span>' + (last ? 'آخر استمارة معتمدة: ' + DN[last.d.getDay()] + ' ' + hij(last.d) : 'لا توجد استمارة معتمدة بعد') + '</span></div>' +
+      '<div><b>' + ar(ap.length) + ' / ' + ar(list.length) + '</b><span>أيام معتمدة من الأيام الدراسية</span></div>' +
+      '<div><b>' + ar(R.corOpen) + '</b><span>إجراءات تصحيحية مفتوحة</span></div></div>' +
+      '<div class="cmp-days">' + (list.map(function (x) {
+        var p = x.r ? (x.r.pct != null ? x.r.pct : null) : null, st = !x.r ? 'لم يُنشأ سجل' : x.r.pct != null ? 'معتمدة · ' + lvl(p) : 'مسودة · ' + ar(x.r.approved) + '/' + ar(x.r.count) + ' بنود معتمدة';
+        return '<a href="#compliance" class="cmp-d s-' + (x.r && x.r.pct == null ? 'draft' : cls(p)) + '" title="' + esc(x.k + ' — ' + st) + '"><small>' + DN[x.d.getDay()] + '</small><b>' + hij(x.d) + '</b><i>' + (p != null ? ar(p) + '٪' : x.r ? 'مسودة' : '—') + '</i></a>';
+      }).join('') || '<p class="muted">لا توجد أيام دراسية بعد.</p>') + '</div>' +
+      '<p class="muted" style="font-size:.8rem;margin:.6rem 0 0">تظهر هذه البطاقة لمدير المدرسة ومدير الموقع فقط. لا تُحتسب نسبة اليوم قبل اعتماد بنوده كلها.</p>';
+  }
+
   P[''] = function () {
     var s = D.school, st = D.stats;
     var latestCirc = D.circulars.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 4);
@@ -177,6 +211,7 @@
       '<div class="btns"><a class="btn gold" href="#guides">الأدلة والأنظمة</a><a class="btn light" href="#evidence">توثيق الشواهد</a><a class="btn light" href="#stats">لوحة المؤشرات</a><a class="btn light" href="https://mh4822sc73908-bit.github.io/masarat/" target="_blank" rel="noopener">منصة مسارات ↗</a></div></div>' +
       '<div class="logo-card"><img src="assets/img/logo.jpg" alt="شعار المدرسة"></div>' +
       '</div></section>' +
+      cmpWidget('cmpHome') +
       '<div class="container"><div class="kpis">' + st.kpis.map(function (k) {
         return '<div class="kpi">' + icon(k.icon) + '<div class="n" data-count="' + k.value + '">0</div><div class="l">' + esc(k.label) + '</div></div>';
       }).join('') + '</div></div>' +
@@ -335,6 +370,7 @@ function libraryPage(title, sub, list, key) {
     var st = D.stats, w = st.week11;
     return pageHead('لوحة المؤشرات', 'إحصائيات مجمّعة من منصة مدرستي وسجلات المدرسة — آخر تحديث: ' + fdate(st.updated)) +
       '<section class="block"><div class="container"><div class="kpis" style="margin-top:0">' + st.kpis.map(function (k) { return '<div class="kpi">' + icon(k.icon) + '<div class="n" data-count="' + k.value + '">0</div><div class="l">' + esc(k.label) + '</div></div>'; }).join('') + '</div></div></section>' +
+      cmpWidget('cmpStats') +
       '<section class="block" style="padding-top:0"><div class="container grid g2">' +
       '<div class="card"><h3>الطلاب حسب المدرسة الملحقة</h3>' + donut(st.bySchool) + '</div>' +
       '<div class="card"><h3>الطلاب حسب الصف</h3>' + bars(st.byGrade) + '</div>' +

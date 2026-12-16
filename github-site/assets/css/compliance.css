@@ -199,3 +199,16 @@
 .cm-item.is-ex{opacity:.8;border-style:dashed}
 .cm-appr label.s-ex{border:1.5px dashed #8E7DB5;color:#5B4A80}
 .cm-appr label.s-ex:has(input:checked){background:#6E5C9A;border-color:#6E5C9A;color:#fff}
+/* بطاقة ملخص رحلة الالتزام في الرئيسية ولوحة المؤشرات */
+.cmp-sum .cmp-k{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:.4rem 0 1rem}
+.cmp-sum .cmp-k div{border:1px solid var(--line,#dde5e2);border-radius:12px;padding:.7rem .9rem;display:flex;flex-direction:column}
+.cmp-sum .cmp-k b{font-size:1.5rem;line-height:1.2}.cmp-sum .cmp-k span{font-size:.82rem;color:var(--muted,#6b7f7a)}
+.cmp-sum .c-ok{color:#2E9E5B}.cmp-sum .c-part{color:#C77B0E}.cmp-sum .c-no{color:#C8473E}.cmp-sum .c-wait{color:#8A97A3}
+.cmp-sum .cmp-days{display:flex;flex-wrap:wrap;gap:.5rem}
+.cmp-sum .cmp-d{min-width:78px;border-radius:12px;padding:.45rem .6rem;text-align:center;text-decoration:none;color:inherit;border:1px solid var(--line,#dde5e2);border-top:4px solid #98A4B0;display:flex;flex-direction:column}
+.cmp-sum .cmp-d small{font-size:.72rem;color:var(--muted,#6b7f7a)}.cmp-sum .cmp-d b{font-size:.92rem}.cmp-sum .cmp-d i{font-style:normal;font-weight:700;font-size:.85rem}
+.cmp-sum .cmp-d.s-ok{border-top-color:#2E9E5B}.cmp-sum .cmp-d.s-ok i{color:#2E9E5B}
+.cmp-sum .cmp-d.s-part{border-top-color:#E0911F}.cmp-sum .cmp-d.s-part i{color:#C77B0E}
+.cmp-sum .cmp-d.s-no{border-top-color:#C8473E}.cmp-sum .cmp-d.s-no i{color:#C8473E}
+.cmp-sum .cmp-d.s-draft{border-top-style:dashed;border-top-color:#0E6B73}
+@media (max-width:760px){.cmp-sum .cmp-k{grid-template-columns:repeat(2,1fr)}}

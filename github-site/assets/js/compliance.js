@@ -890,4 +890,33 @@
         .then(function (t) { if (t === 'timeout' && S.cloudState !== 'ok') { S.cloudState = 'fail'; S.syncErr = 'انتهت مهلة الاتصال بقاعدة البيانات'; } S.ready = true; if (!S.days[S.dayId] && isSchoolDay(S.dayId)) S.days[S.dayId] = newDay(S.dayId); render(); processInbox(); tick(); if (!S.timer) S.timer = setInterval(function () { tick(); var b = $('.cm-hdr .cm-bell i'); if (b) b.textContent = alerts().length || ''; }, 30000); });
     }
   };
+  /* ملخص للرئيسية ولوحة المؤشرات (لمدير المدرسة ومدير الموقع فقط — يتطلب مفتاح الحساب) */
+  window.COMPLIANCE.summary = function (ck, from) {
+    var key;
+    function d64(b) { var a = b64u8(b); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12) }, key, a.subarray(12)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }); }
+    var V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    return crypto.subtle.importKey('raw', b64u8(ck), 'AES-GCM', false, ['decrypt']).then(function (k) { key = k; })
+      .then(function () { return window.firebase && firebase.firestore ? null : loadScript(V + 'firebase-app-compat.js').then(function () { return loadScript(V + 'firebase-firestore-compat.js'); }); })
+      .then(function () {
+        var app = (firebase.apps || []).filter(function (a) { return a.name === 'school'; })[0] || firebase.initializeApp(FB, 'school'), c = app.firestore().collection(COL);
+        return Promise.all([c.where('k', '>=', 'day:' + from).where('k', '<', 'day;').get(), c.where('k', '>=', 'cor:').where('k', '<', 'cor;').get(), c.where('k', '==', 'settings').get()]);
+      }).then(function (ss) {
+        var L = {};
+        return Promise.all(ss.map(function (snap) { return Promise.all(snap.docs.map(function (d) { var x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; return d64(x.b).then(function (v) { if (!L[x.k] || L[x.k].at <= at) L[x.k] = { at: at, v: v }; }, function () { }); })); })).then(function () { return L; });
+      }).then(function (L) {
+        var st = (L.settings && L.settings.v) || {}, sdays = st.days || [0, 1, 2, 3, 4], hol = st.holidays || [], out = [], corOpen = 0;
+        Object.keys(L).forEach(function (k) {
+          if (k.indexOf('cor:') === 0 && !L[k].v.closed) corOpen++;
+          if (k.indexOf('day:') !== 0) return;
+          var d = L[k].v, items = (d.items || []).filter(function (x) { return !x.excl; }), max = items.length * 2;
+          var appr = items.filter(function (x) { return x.appr === 0 || x.appr === 1 || x.appr === 2; }), done = items.length > 0 && appr.length === items.length;
+          var sum = appr.reduce(function (a, x) { return a + x.appr; }, 0), prov = items.reduce(function (a, x) { var v = x.appr != null ? x.appr : x.sug; return a + (v || 0); }, 0);
+          var pct = done && max ? Math.round(sum / max * 1000) / 10 : null;
+          out.push({ id: d.id || k.slice(4), status: d.status || 'draft', pct: pct, prov: max ? Math.round(prov / max * 1000) / 10 : null, level: pct == null ? null : E.level(pct), approved: appr.length, count: items.length, by: d.approvedBy || '' });
+        });
+        out.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+        return { days: out, schoolDays: sdays, holidays: hol, target: st.target || 90, corOpen: corOpen };
+      });
+  };
+
 })();
