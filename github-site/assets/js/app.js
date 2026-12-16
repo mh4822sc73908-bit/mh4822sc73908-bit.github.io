@@ -401,7 +401,7 @@ function libraryPage(title, sub, list, key) {
       '<div class="sec-head"><div><h2>شهادات التكريم حسب الموضوع</h2><p>' + ar(total) + ' شهادة في ' + ar(G.length) + ' مناسبات · اضغط على الشهادة لعرضها بالحجم الكامل</p></div></div>' +
       '<div class="toolbar" id="certChips"><button class="chip on" data-c="all">الكل</button>' + G.map(function (g) { return '<button class="chip" data-c="' + g.key + '">' + esc(g.short) + ' (' + ar(g.items.length) + ')</button>'; }).join('') + '</div>' +
       '<div id="certBody"></div>' +
-      '<p class="muted" style="font-size:.82rem;margin-top:.6rem">حُجبت أسماء الطلاب في الشهادات المنشورة حفاظًا على خصوصيتهم.</p></div></section>';
+      '</div></section>';
   }
 
   P.me = function () {

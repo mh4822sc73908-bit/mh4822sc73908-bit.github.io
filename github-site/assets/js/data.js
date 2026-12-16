@@ -2241,6 +2241,42 @@ window.SITE_DATA = {
     "docs/certificates/multiplication-02.jpg",
     "docs/certificates/multiplication-03.jpg"
    ]
+  },
+  {
+   "key": "citizen",
+   "title": "شهادات إنجاز — «أنا مواطن مسؤول» (بطل الوطن)",
+   "short": "أنا مواطن مسؤول",
+   "who": "الطلاب",
+   "date": "جمادى الأولى 1448هـ",
+   "desc": "شهادات إنجاز للطلاب الذين أتمّوا رحلة «أنا مواطن مسؤول» مع المادة الرابعة والثلاثين من النظام الأساسي للحكم، في مدارس جبلة والجبيلي والحدق.",
+   "items": [
+    "docs/certificates/citizen-01.jpg",
+    "docs/certificates/citizen-02.jpg",
+    "docs/certificates/citizen-03.jpg",
+    "docs/certificates/citizen-04.jpg",
+    "docs/certificates/citizen-05.jpg",
+    "docs/certificates/citizen-06.jpg",
+    "docs/certificates/citizen-07.jpg",
+    "docs/certificates/citizen-08.jpg",
+    "docs/certificates/citizen-09.jpg",
+    "docs/certificates/citizen-10.jpg",
+    "docs/certificates/citizen-11.jpg",
+    "docs/certificates/citizen-12.jpg",
+    "docs/certificates/citizen-13.jpg"
+   ]
+  },
+  {
+   "key": "honor",
+   "title": "تكريم الطلاب المتميزين — المهارات الرقمية",
+   "short": "تكريم الطلاب",
+   "who": "الطلاب",
+   "date": "17 نوفمبر 2026",
+   "desc": "جوائز تشجيعية سلّمها مدير المدرسة للطلاب المتميزين في مادة المهارات الرقمية.",
+   "items": [
+    "docs/certificates/honor-01.jpg",
+    "docs/certificates/honor-02.jpg",
+    "docs/certificates/honor-03.jpg"
+   ]
   }
  ],
  "courseExtra": [
