@@ -181,3 +181,12 @@ table.matrix tr.key td:first-child{font-weight:700;color:var(--primary)}
 table.t.dash td:first-child{min-width:210px}
 table.t.dash td{white-space:nowrap}table.t.dash td:first-child{white-space:normal}
 table.t.dash .rail.mini{min-width:170px}
+
+/* شرح طريقة الدخول */
+.guide summary{cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}
+.howto{list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.4rem}
+@media (max-width:700px){.howto{grid-template-columns:1fr}}
+.howto li{display:grid;grid-template-columns:2.4rem 1fr;gap:.7rem;align-items:start;padding:.45rem 0}
+.howto .num{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;display:grid;place-items:center}
+.howto li:last-child .num{background:var(--accent)}
+.howto b{display:block}.howto p{margin:.1rem 0 0;font-size:.9rem;line-height:1.6}

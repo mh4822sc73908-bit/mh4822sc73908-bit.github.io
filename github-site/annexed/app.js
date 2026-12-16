@@ -104,7 +104,7 @@
       '<label class="f">اسم المستخدم<input type="text" autocomplete="username" name="u" required class="ltr"></label>' +
       '<label class="f">كلمة المرور<input type="password" autocomplete="current-password" name="p" required></label>' +
       '<button class="btn gold">دخول الإدارة</button></div><p class="errs" id="eA"></p></form>' +
-      '</div></section>';
+      '</div>' + guideCard() + '</section>';
     function bind(id, eid) {
       $(id).onsubmit = function (e) {
         e.preventDefault(); var f = e.target, b = $('button', f); b.disabled = true; $(eid).textContent = '';
@@ -120,6 +120,23 @@
     };
   }
 
+  var SUPPORT_WA = 'https://wa.me/966536067250';
+  function guideCard() {
+    var steps = [
+      ['افتح المنصة', 'من هذه الصفحة اختر بطاقة «دخول مدير المدرسة الملحقة».'],
+      ['اكتب الرقم الوزاري في الخانتين', 'اسم المستخدم = الرقم الوزاري، وكلمة المرور الأولية = الرقم الوزاري نفسه.'],
+      ['أدخل رمز التفعيل', 'يصلك على واتساب من المدرسة المركزية إلى جوالك المعتمد. صالح 60 دقيقة ولمرة واحدة.'],
+      ['عيّن كلمة مرور خاصة بك', '10 أحرف على الأقل تجمع حروفاً وأرقاماً. تتوقف الكلمة الأولية بعدها نهائياً.'],
+      ['راجع بطاقة مدرستك', 'اضغط «أؤكد صحة البيانات» أو «طلب تصحيح» إن وجدت خطأً.'],
+      ['اتبع الخطوة التالية', 'اقرأ الدليل وأقرّ به، ثم أكمل الطلاب والمعلمين ومواد العجز والأجهزة. تُحفظ مسوداتك تلقائياً.'],
+    ];
+    return '<details class="card guide" style="margin-top:1rem" open><summary><h2 style="display:inline">طريقة الدخول لأول مرة</h2> <span class="muted">— لمديري المدارس الملحقة</span></summary>' +
+      '<ol class="howto">' + steps.map(function (x, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(x[0]) + '</b><p class="muted">' + esc(x[1]) + '</p></div></li>'; }).join('') + '</ol>' +
+      '<div class="row" style="margin-top:.8rem"><a class="btn ghost sm" href="login-guide.jpg" target="_blank" rel="noopener">عرض الصورة التعريفية</a><a class="btn ghost sm" href="login-guide.jpg" download="دليل-الدخول-للمنصة-التشغيلية.jpg">تنزيل الصورة</a>' +
+      '<a class="btn gold sm" href="' + SUPPORT_WA + '" target="_blank" rel="noopener">تواصل مع المدرسة المركزية عبر واتساب <span dir="ltr">0536067250</span></a></div>' +
+      '<p class="notice" style="margin-top:.8rem">لا تشارك رمز التفعيل أو كلمة المرور مع أحد. لن تطلبهما المدرسة المركزية منك.</p></details>';
+  }
+
   function otpView(r) {
     app.innerHTML = '<section class="login"><div class="card"><h1>التحقق من الجوال المعتمد</h1>' +
       '<p>لحماية بيانات المدرسة، يُرسل رمز تحقق لمرة واحدة عبر واتساب المدرسة إلى جوال المدير المعتمد لدى الإدارة' + (r.phone ? ' <b dir="ltr">' + esc(r.phone) + '</b>' : '') + '. لا يمكن تغيير هذا الرقم من هنا.</p>' +
@@ -127,7 +144,7 @@
       '<div class="grid g2" style="margin-top:1rem"><div><button class="btn primary" id="send" type="button"' + (r.otp_available === false ? ' hidden' : '') + '>أرسل رمز التحقق على واتساب</button>' +
       '<form id="fO" style="margin-top:.8rem"><label class="f"' + (r.otp_available === false ? ' hidden' : '') + '>رمز التحقق (6 أرقام)<input class="otp" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button class="btn primary" style="margin-top:.6rem"' + (r.otp_available === false ? ' hidden' : '') + '>تحقق</button></form></div>' +
       '<form id="fM"><label class="f">رمز التفعيل من الإدارة<input name="c" class="ltr" maxlength="12" autocomplete="off" required></label><button class="btn ghost" style="margin-top:.6rem">تفعيل</button></form></div>' +
-      '<p class="errs" id="eO"></p><div id="rc"></div><button class="btn ghost sm" type="button" id="back">رجوع</button></div></section>';
+      '<p class="muted" style="margin-top:.6rem">لم يصلك الرمز؟ <a href="' + SUPPORT_WA + '" target="_blank" rel="noopener">تواصل مع المدرسة المركزية عبر واتساب <span dir="ltr">0536067250</span></a></p><p class="errs" id="eO"></p><div id="rc"></div><button class="btn ghost sm" type="button" id="back">رجوع</button></div></section>';
     $('#send').onclick = function () { var b = this; b.disabled = true; recaptcha().then(function (rc) { return api('POST', '/api/auth/otp/send', { recaptcha: rc }); }).then(function (x) { toast('أُرسل الرمز. صالح ' + x.minutes + ' دقائق'); setTimeout(function () { b.disabled = false; }, 30000); }).catch(function (e) { $('#eO').textContent = e.message; b.disabled = false; }); };
     $('#fO').onsubmit = function (e) { e.preventDefault(); api('POST', '/api/auth/otp/verify', { code: digits(e.target.c.value) }).then(passwordView).catch(function (er) { $('#eO').textContent = er.message; }); };
     $('#fM').onsubmit = function (e) { e.preventDefault(); api('POST', '/api/auth/activation', { code: e.target.c.value.trim() }).then(passwordView).catch(function (er) { $('#eO').textContent = er.message; }); };
