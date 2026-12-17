@@ -395,7 +395,7 @@
     }
   }
   function srcNote() { return '<br><small>المصادر: المجلد الذكي ' + (S.folder ? '✓' : '✗ غير مربوط') + ' · أداة مدرستي ' + (S.inboxCount ? '✓' : '— لم تُستخدم اليوم') + ' · نور: غير متاح لمجمع حائل التعليمي للمدارس المركزية</small>'; }
-  function attToday(d) { var a = null; dayEv(d.id).forEach(function (e) { if (e.parsed && e.parsed.attendance && e.parsed.attendance.days[d.id]) a = e.parsed.attendance.days[d.id]; }); return a; }
+  function attToday(d) { return E.attendanceOf(dayEv(d.id), d.id); }
   function missingHTML(d) { var L = d.items.filter(function (x) { return x.ai && x.ai.missing.length; }); return L.length ? 'الشواهد الناقصة لهذا اليوم:<ul>' + L.map(function (x) { return '<li><b>البند ' + x.n + '</b>: ' + x.ai.missing.map(esc).join('؛ ') + '</li>'; }).join('') + '</ul>' : 'لا توجد نواقص مسجلة — شغّل التحليل أولًا إن لم تفعل.'; }
   function weekAvg(ws) { var L = Object.keys(S.days).filter(function (k) { return k >= ws && k <= E.addDays(ws, 6) && S.days[k].final; }).map(function (k) { return S.days[k].final.pct; }); return L.length ? Math.round(L.reduce(function (a, b) { return a + b; }, 0) / L.length * 10) / 10 : null; }
   function schoolName(id) { var s = S.settings.schools.filter(function (x) { return x.id === id; })[0]; return s ? s.name : (id || '—'); }

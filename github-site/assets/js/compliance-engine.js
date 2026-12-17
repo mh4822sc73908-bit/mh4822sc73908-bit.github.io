@@ -410,6 +410,20 @@ window.CMPE = (function () {
 
   /* ================= اقتراح الدرجة وفق سلم التقدير ================= */
   /* القاعدة: لا درجة كاملة لمجرد وجود ملف — تُشترط فحوص محددة؛ غياب الشاهد = بانتظار المراجعة وليس «غير متحقق». */
+  /* سجل حضور اليوم من كل الشواهد: الأحدث رفعًا هو الأساس، ويُكمَّل من غيره ما لا يذكره
+     (تقرير مدرستي يذكر الحصص المرصودة، وتقرير غياب الحصص يذكر الغياب الجزئي) */
+  function attendanceOf(evs, dayId) {
+    var L = evs.filter(function (e) { return !e.removed && e.parsed && e.parsed.attendance && e.parsed.attendance.days[dayId]; })
+      .sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).map(function (e) { return e.parsed.attendance.days[dayId]; });
+    if (!L.length) return null;
+    var out = {}, sum = null, det = null;
+    L.forEach(function (x) { if (x.expected) sum = x; if (x.periods) det = x; });
+    Object.keys(L[L.length - 1]).forEach(function (k) { out[k] = L[L.length - 1][k]; });
+    if (sum) ['recorded', 'expected'].forEach(function (k) { out[k] = sum[k]; });
+    if (det) ['periods', 'partial', 'periodAbsences', 'unexcused'].forEach(function (k) { out[k] = det[k]; });
+    if (sum && det && sum.absent !== det.absent) out.conflict = [sum.absent, det.absent];
+    return out;
+  }
   function suggest(n, day, evs) {
     var it = ITEMS[n - 1], I = day.items[n - 1], ck = I.checks || {}, R = { score: null, conf: 0, reasons: [], missing: [], actions: [], blocks: [] };
     var mine = evs.filter(function (e) { return e.item === n && !e.removed && e.status !== 'dup'; });
@@ -417,15 +431,16 @@ window.CMPE = (function () {
     if (!fresh.length) R.missing.push('لا توجد شواهد لهذا اليوم: ' + it.need.join('؛ '));
     if (mine.length && !fresh.length) R.reasons.push('الشواهد المرفقة قديمة أو لا تخص تاريخ اليوم');
     if (it.field && fresh.length && fresh.every(isVirtualSource)) R.blocks.push('شواهد هذا البند من الفصول الافتراضية فقط، وحضور الحصة الافتراضية وحده لا يثبت تحقق البند الميداني — يلزم شاهد من المدرسة الملحقة.');
-    var att = null, msg = null;
-    evs.forEach(function (e) { if (e.removed) return; if (e.parsed && e.parsed.attendance && e.parsed.attendance.days[day.id]) att = e.parsed.attendance.days[day.id]; if (e.parsed && e.parsed.messages) msg = (msg || []).concat(e.parsed.messages.list.filter(function (m) { return m.date === day.id; })); });
+    var att = attendanceOf(evs, day.id), msg = null;
+    evs.forEach(function (e) { if (e.removed) return; if (e.parsed && e.parsed.messages) msg = (msg || []).concat(e.parsed.messages.list.filter(function (m) { return m.date === day.id; })); });
     if (n === 1) {
       if (!att) { R.missing.push('لم يُعثر على سجل حضور وغياب بتاريخ اليوم في التقارير المرفقة'); }
       else {
         R.reasons.push('سجل الحضور لليوم: حاضر ' + att.present + '، غائب ' + att.absent + (att.periods ? ' (رصد ' + att.periods + ' حصص: ' + att.partial + ' طالبًا غابوا عن بعض الحصص، و' + att.periodAbsences + ' حالة غياب حصة منها ' + att.unexcused + ' بدون عذر)' : ''));
         var gap = att.expected ? att.expected - att.recorded : 0;
         if (att.expected) R.reasons.push('رصد الحصص في مدرستي: ' + att.recorded + ' من ' + att.expected);
-        if (gap > 0) R.missing.push('حصص لم يُرصد حضورها اليوم: ' + gap + ' — تُرصد ثم يُرفع تقرير محدّث');
+        if (gap > 0) R.missing.push('حصص لم يُرصد حضورها اليوم: ' + gap + ' — تُرصد ثم يُرفع تقرير محدّث' + (att.periods ? ' (قد تظهر «حاضر» في تقرير غياب الحصص)' : ''));
+        if (att.conflict) R.missing.push('اختلاف عدد الغائبين كامل اليوم بين التقريرين: ' + att.conflict[0] + ' في تقرير الرصد و' + att.conflict[1] + ' في تقرير غياب الحصص');
         if (ck.reality === true && gap > 0) R.reasons.push('أكّد المدير مطابقة الرصد للواقع، ولم تُقترح درجة لوجود حصص غير مرصودة');
         else if (ck.reality === true) { R.score = 2; R.conf = 0.85; R.reasons.push('أكّد المدير مطابقة الرصد للواقع الفعلي'); }
         else if (ck.reality === false) { R.score = 0; R.conf = 0.85; R.reasons.push('سُجّل اختلاف بين الرصد والواقع الفعلي'); }
@@ -644,7 +659,7 @@ window.CMPE = (function () {
     ITEMS: ITEMS, SCALE: SCALE, level: level, scoreName: scoreName, scoreCls: scoreCls,
     iso: iso, fromIso: fromIso, addDays: addDays, hijri: hijri, hijriStr: hijriStr, hijriParts: hijriParts, h2g: h2g, weekStart: weekStart, DAYN: DAYN,
     normAr: normAr, normDigits: normDigits, findDates: findDates, lib: lib, ext: ext, sha256: sha256, extract: extract, unzip: unzip, ocr: ocr,
-    parseSheets: parseSheets, pdfText: pdfText, parseMadrasatiText: parseMadrasatiText, parseTeamsText: parseTeamsText, classify: classify, detectSchool: detectSchool, isVirtualSource: isVirtualSource,
+    parseSheets: parseSheets, pdfText: pdfText, parseMadrasatiText: parseMadrasatiText, attendanceOf: attendanceOf, parseTeamsText: parseTeamsText, classify: classify, detectSchool: detectSchool, isVirtualSource: isVirtualSource,
     suggest: suggest, actionFor: actionFor, parseCommand: parseCommand, itemFromText: itemFromText, pages: pages, GEO: GEO
   };
 })();
