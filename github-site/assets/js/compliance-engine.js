@@ -350,7 +350,7 @@ window.CMPE = (function () {
   function parseMadrasatiText(text) {
     var t = normAr(text), P = {}, m, a, r;
     if (t.indexOf('متابعه رصد الحضور والغياب') > -1) {
-      m = /ملخص اليوم[^\n]*?(14\d\d\/\d{1,2}\/\d{1,2})/.exec(t); a = /(\d+) *من *(\d+) *طالب/.exec(t); r = /\d+ *% *(\d+) *من *(\d+) *حصه/.exec(t);
+      m = /ملخص (?:ال)?يوم[^\n]*?(14\d\d\/\d{1,2}\/\d{1,2})/.exec(t); a = /(\d+) *من *(\d+) *طالب/.exec(t); r = /\d+ *% *(\d+) *من *(\d+) *حصه/.exec(t);
       var date = m && findDates(m[1])[0];
       if (date && a && r) {
         P.attendance = { days: {} };
