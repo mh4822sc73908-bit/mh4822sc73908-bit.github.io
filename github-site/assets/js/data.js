@@ -1655,6 +1655,24 @@ window.SITE_DATA = {
      "معلمو المواد في مجمع حائل التعليمي للمدارس المركزية"
     ],
     "sample": "docs/notifications/sample-week11.jpg"
+   },
+   {
+    "id": "period2",
+    "title": "إشعار نتائج الفترة الثانية",
+    "when": "رجب 1448هـ",
+    "date": "2026-12-20",
+    "count": {
+     "jubbah": 14,
+     "jubaili": 5,
+     "hadaq": 3
+    },
+    "contents": [
+     "درجات المهام الأدائية والمشاركة والتفاعل",
+     "درجات التقويمات الشفهية والتحريرية والعملية",
+     "اختبار نهاية الفترة (حسب المادة)",
+     "المجموع لكل مادة"
+    ],
+    "sample": "docs/notifications/sample-period2.jpg"
    }
   ],
   "messages": [

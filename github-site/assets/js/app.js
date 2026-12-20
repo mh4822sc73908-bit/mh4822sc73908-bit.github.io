@@ -463,6 +463,7 @@ function libraryPage(title, sub, list, key) {
   P.me = function () {
     if (!SES || !SES.me) return '';
     var m = SES.me;
+    mergeP2();
     setTimeout(function () { $$('[data-mynote]').forEach(function (b) { b.onclick = function () { var n = SES.notes[+b.dataset.mynote]; openSecure(n.title, n); }; }); });
     return pageHead('صفحتي', m.name + ' — ' + m.cls + ' · ابتدائية ' + m.school) +
       '<section class="block"><div class="container">' + (m.newStudent ?
@@ -585,10 +586,19 @@ function libraryPage(title, sub, list, key) {
       '<div class="sec-head" style="margin-top:2rem"><div><h2>توزيع درجات المواد – المرحلة الابتدائية</h2><p>المرجع المعتمد في إشعارات الفترة، وفق دليل توزيع درجات المواد الدراسية 2025م</p></div></div>' + gradeTable() +
       '</div></section>';
   };
+  /* دمج إشعارات الفترة الثانية (من staff-extra المشفّر) في قوائم الإشعارات الفردية */
+  function mergeP2() {
+    if (!SES || SES._p2) return; SES._p2 = 1;
+    var all = SES.noticesAll || [], by = {}; all.forEach(function (n) { by[n.name] = n; (n.aka || []).forEach(function (x) { by[x] = n; }); });
+    var nk = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+    (SES.students || []).forEach(function (st) { var n = by[nk(st.name)]; if (n && !st.notes.some(function (x) { return x.round === 'period2'; })) st.notes.push({ round: 'period2', title: 'إشعار نتائج الفترة الثانية', path: n.path, key: n.key, type: n.type }); });
+    if (SES.notes && SES.notices) SES.notices.forEach(function (n) { if (!SES.notes.some(function (x) { return x.round === 'period2'; })) SES.notes.push({ round: 'period2', title: 'إشعار نتائج الفترة الثانية', path: n.path, key: n.key, type: n.type }); });
+  }
   function myStudentsBlock() {
+    mergeP2();
     if (!AUTH || !SES || !SES.students || !SES.students.length) return '';
     setTimeout(function () { $$('[data-sec]').forEach(function (b) { b.onclick = function () { var p = b.dataset.sec.split('|'), st = SES.students[+p[0]], n = st.notes[+p[1]]; openSecure(n.title + ' – ' + st.name, n); }; }); });
-    var R = ['initial', 'week06', 'period1', 'extra', 'week11'], short = { initial: 'التقييم الأولي', week06: 'الأسبوع السادس', period1: 'الفترة الأولى', extra: 'المواد الإضافية', week11: 'الأسبوع 11' };
+    var R = ['initial', 'week06', 'period1', 'extra', 'week11', 'period2'], short = { initial: 'التقييم الأولي', week06: 'الأسبوع السادس', period1: 'الفترة الأولى', extra: 'المواد الإضافية', week11: 'الأسبوع 11', period2: 'الفترة الثانية' };
     return '<div class="sec-head" style="margin-top:2rem"><div><h2>' + (role() === 'teacher' ? 'إشعارات طلابي' : 'إشعارات الطلاب الفردية') + '</h2><p>' + ar(SES.students.length) + ' طالبًا — تُفتح الإشعارات مشفّرة ولا يراها إلا صاحب الصلاحية</p></div></div>' +
       '<div class="table-wrap"><table><thead><tr><th style="cursor:default">الطالب</th><th style="cursor:default">المدرسة</th><th style="cursor:default">الصف</th>' + R.map(function (r) { return '<th style="cursor:default;text-align:center">' + short[r] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       SES.students.map(function (st, i) { return '<tr><td>' + esc(st.name) + '</td><td>' + esc(st.school) + '</td><td>' + esc(st.cls) + '</td>' + R.map(function (r) { var j = -1; st.notes.forEach(function (n, k) { if (n.round === r) j = k; }); return '<td style="text-align:center">' + (j > -1 ? '<button class="btn sm ghost" data-sec="' + i + '|' + j + '">عرض</button>' : '<span class="no">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') +
