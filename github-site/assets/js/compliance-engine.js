@@ -308,12 +308,13 @@ window.CMPE = (function () {
         PH.forEach(function (h, j) { if (normAr(h).indexOf('الحصه') > -1) pcols.push(j); });
         var pdate = findDates(R.slice(0, pi).map(function (r) { return r.join(' '); }).join(' ') + ' ' + s.name)[0];
         if (pdate && pn > -1 && pcols.length) {
-          var pd = { date: pdate, present: 0, absent: 0, late: 0, partial: 0, periods: pcols.length, periodAbsences: 0, unexcused: 0, absentees: [], bySchool: {} };
+          var pd = { date: pdate, present: 0, absent: 0, late: 0, partial: 0, periods: 0, periodAbsences: 0, unexcused: 0, absentees: [], bySchool: {} };
+          var seen = {}; /* الحصص المرصودة فعلًا: «لم يتم إدخال الغياب» ليست غيابًا ولا حضورًا */
           R.slice(pi + 1).forEach(function (r) {
             if (!r[pn]) return;
             var rec = 0, ab = 0, un = 0, school = psc > -1 ? r[psc] : '';
             pcols.forEach(function (j) {
-              var v = normAr(r[j]); if (!v) return; rec++;
+              var v = normAr(r[j]); if (!v || v.indexOf('لم يتم') > -1) return; rec++; seen[j] = 1;
               if (v.indexOf('غاءب') > -1 || v.indexOf('غائب') > -1 || v.indexOf('غياب') > -1 || v === 'غ') { ab++; if (v.indexOf('بدون') > -1) un++; }
             });
             if (!rec) return;
@@ -321,8 +322,9 @@ window.CMPE = (function () {
             if (ab && ab === rec) { pd.absent++; pd.absentees.push({ name: r[pn], school: school, cls: pcl > -1 ? r[pcl] : '' }); pd.bySchool[school] = (pd.bySchool[school] || 0) + 1; }
             else { pd.present++; if (ab) pd.partial++; }
           });
+          pd.periods = Object.keys(seen).length;
           var pdays = {}; pdays[pdate] = pd;
-          P.attendance = { sheet: s.name, days: pdays, byPeriod: true };
+          if (pd.periods) P.attendance = { sheet: s.name, days: pdays, byPeriod: true };
         }
       }
       /* 2) تقرير الرسائل المرسلة */
