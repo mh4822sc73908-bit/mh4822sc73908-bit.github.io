@@ -202,6 +202,25 @@
       '<p class="muted" style="font-size:.8rem;margin:.6rem 0 0">تظهر هذه البطاقة لمدير المدرسة ومدير الموقع فقط. لا تُحتسب نسبة اليوم قبل اعتماد بنوده كلها.</p>';
   }
 
+  /* إشعارات نتائج الفترة الثانية — كل طالب يرى إشعاره فقط، ومدير المدرسة ومدير الموقع يريان الجميع (ملفات مشفّرة) */
+  function noticesWidget() {
+    var mine = SES && SES.notices || [], all = SES && SES.noticesAll || [], L = all.length ? all : mine;
+    var head = '<div class="sec-head" style="margin-bottom:.6rem"><div><h3 style="margin:0">إشعارات الطلاب وأولياء الأمور — الفترة الثانية</h3><p class="muted" style="margin:.2rem 0 0;font-size:.88rem">إشعار نتائج الفترة الثانية للعام الدراسي 1448هـ لكل طالب</p></div></div>';
+    var body;
+    if (!L.length) body = '<p class="muted" style="margin:0">لعرض إشعار الطالب: سجّل الدخول برقم السجل المدني للطالب، فيظهر له إشعاره هنا. الإشعارات محمية ولا يطّلع أحد على إشعار طالب آخر.</p>' + (AUTH && !SES ? '<button class="btn primary" type="button" id="ntLogin" style="margin-top:.7rem">تسجيل الدخول</button>' : '');
+    else if (!all.length) body = L.map(function (n, i) { return '<div class="nt-me"><div><b>' + esc(n.name) + '</b><span class="muted"> · الصف ' + esc(n.grade) + ' · ' + esc(n.school) + '</span></div><button class="btn primary" type="button" data-nt="' + i + '">📄 عرض إشعار النتائج</button></div>'; }).join('');
+    else {
+      var g = {}; all.forEach(function (n, i) { var k = 'الصف ' + n.grade + ' — ' + n.school; (g[k] = g[k] || []).push(i); });
+      body = '<p class="muted" style="font-size:.84rem;margin:0 0 .6rem">تظهر القائمة الكاملة لمدير المدرسة ومدير الموقع فقط، ويرى كل طالب إشعاره عند دخوله بحسابه. (' + ar(all.length) + ' إشعارًا)</p>' +
+        Object.keys(g).map(function (k) { return '<div class="nt-grp"><h4>' + esc(k) + ' <small class="muted">(' + ar(g[k].length) + ')</small></h4><div class="nt-list">' + g[k].map(function (i) { return '<button class="btn ghost sm" type="button" data-nt="' + i + '">📄 ' + esc(all[i].name) + '</button>'; }).join('') + '</div></div>'; }).join('');
+    }
+    setTimeout(function () {
+      $$('[data-nt]').forEach(function (b) { b.onclick = function () { var n = L[+b.dataset.nt]; openSecure('إشعار نتائج الفترة الثانية — ' + n.name, n); }; });
+      var lb = $('#ntLogin'); if (lb) lb.onclick = function () { showLogin(); };
+    });
+    return '<section class="block" style="padding-top:0"><div class="container"><div class="card nt-card" id="ntCard"><style>.nt-card .nt-me{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;border:1px solid var(--line,#dde5e2);border-radius:12px;padding:.8rem 1rem}.nt-card .nt-grp{margin-top:.7rem}.nt-card .nt-grp h4{margin:0 0 .4rem;font-size:.95rem}.nt-card .nt-list{display:flex;flex-wrap:wrap;gap:.45rem}</style>' + head + body + '</div></div></section>';
+  }
+
   P[''] = function () {
     var s = D.school, st = D.stats;
     var latestCirc = D.circulars.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 4);
@@ -212,6 +231,7 @@
       '<div class="logo-card"><img src="assets/img/logo.jpg" alt="شعار المدرسة"></div>' +
       '</div></section>' +
       cmpWidget('cmpHome') +
+      noticesWidget() +
       '<div class="container"><div class="kpis">' + st.kpis.map(function (k) {
         return '<div class="kpi">' + icon(k.icon) + '<div class="n" data-count="' + k.value + '">0</div><div class="l">' + esc(k.label) + '</div></div>';
       }).join('') + '</div></div>' +
