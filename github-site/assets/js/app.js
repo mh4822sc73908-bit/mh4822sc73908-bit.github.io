@@ -12,10 +12,13 @@
   /* ---------- Auth (GitHub version only: active when users.js is present) ---------- */
   var AUTH = window.MK_AUTH || null, SES = null;
   try { SES = JSON.parse(sessionStorage.getItem('mk-session')); } catch (e) { SES = null; }
+  var VISITOR = { role: 'visitor', roleAr: 'زائر', name: 'زائر' };
+  if (!SES) SES = VISITOR;
   var STAFF = ['teacher', 'supervisor', 'principal', 'admin'];
   function role() { return AUTH ? (SES && SES.role) || null : 'admin'; }
   function isStaff() { return STAFF.indexOf(role()) > -1; }
-  var ACCESS = { circulars: STAFF, reports: STAFF, development: STAFF, evidence: STAFF, notifications: STAFF, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'], links: ['teacher', 'principal', 'admin'], compliance: ['principal', 'admin'] };
+  var OPEN = STAFF.concat(['visitor', 'student']); /* الأقسام العامة مفتوحة للزوار دون تسجيل دخول */
+  var ACCESS = { circulars: OPEN, reports: OPEN, development: OPEN, evidence: OPEN, notifications: OPEN, me: ['student'], adminfiles: ['principal', 'admin'], myday: STAFF, weekly: ['principal', 'admin'], grades: ['teacher', 'principal', 'admin'], links: ['teacher', 'principal', 'admin'], compliance: ['principal', 'admin'] };
   function allowed(key) { if (!AUTH) return key !== 'me' && key !== 'adminfiles' && key !== 'compliance' || false; var a = ACCESS[key]; return !a || a.indexOf(role()) > -1; }
   function myTeacher() { return AUTH ? SES && SES.teacherId : null; }
   function canEditTeacher(tid) { if (!AUTH) return true; return role() === 'admin' || (role() === 'teacher' && SES.teacherId === tid) || (role() === 'principal' && tid === 'talal'); }
@@ -58,7 +61,7 @@
       return SES;
     });
   }
-  function logout() { try { sessionStorage.removeItem('mk-session'); } catch (e) { } SES = null; location.hash = ''; showLogin(); }
+  function logout() { try { sessionStorage.removeItem('mk-session'); } catch (e) { } SES = VISITOR; location.hash = ''; applyRole(); route(); }
   function openSecure(title, item) {
     toast('جارٍ فتح الملف…');
     fetch(item.path).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) { return aesDecrypt(u8(item.key), new Uint8Array(buf)); })
@@ -71,7 +74,7 @@
       '<form id="lgForm"><div class="form-row"><label for="lgId">السجل المدني (اسم المستخدم)</label><input class="input" id="lgId" inputmode="numeric" autocomplete="username" maxlength="10" required></div>' +
       '<div class="form-row"><label for="lgPw">كلمة المرور</label><input class="input" id="lgPw" type="password" inputmode="numeric" autocomplete="current-password" required></div>' +
       '<div id="lgErr" class="lg-err"></div><button class="btn primary" style="width:100%;justify-content:center" type="submit" id="lgBtn">دخول</button></form>' +
-      '<button class="btn ghost" style="width:100%;justify-content:center;margin-top:.6rem" id="lgVisit" type="button">الدخول كزائر</button>' +
+      '<button class="btn ghost" style="width:100%;justify-content:center;margin-top:.6rem" id="lgVisit" type="button">متابعة التصفح كزائر</button>' +
       '<p class="muted" style="font-size:.78rem;margin:.9rem 0 0">الصفات: مدير المدرسة · المعلم · المشرف التربوي · الطالب · الزائر</p></div>';
     el.style.display = 'flex'; document.body.style.overflow = 'hidden';
     $('#lgVisit').onclick = function () { SES = { role: 'visitor', roleAr: 'زائر', name: 'زائر' }; try { sessionStorage.setItem('mk-session', JSON.stringify(SES)); } catch (e) { } hideLogin(); };
@@ -93,8 +96,8 @@
     if (allowed('links')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#links" data-r="links" class="role-link">روابط المواقع الخاصة بالمدرسة</a>');
     if (allowed('compliance')) $('#more .menu').insertAdjacentHTML('afterbegin', '<a href="#compliance" data-r="compliance" class="role-link">رحلة الالتزام والامتثال اليومي</a>');
     var chip = $('#userChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'userChip'; $('.govbar .tools').prepend(chip); }
-    chip.innerHTML = '<span>' + esc(SES.name) + ' · ' + esc(SES.roleAr) + '</span><button type="button" id="logoutBtn">خروج</button>';
-    $('#logoutBtn').onclick = logout;
+    chip.innerHTML = role() === 'visitor' ? '<button type="button" id="logoutBtn">تسجيل الدخول لمنسوبي المدرسة</button>' : '<span>' + esc(SES.name) + ' · ' + esc(SES.roleAr) + '</span><button type="button" id="logoutBtn">خروج</button>';
+    $('#logoutBtn').onclick = role() === 'visitor' ? showLogin : logout;
   }
 
 
@@ -207,7 +210,7 @@
     var mine = SES && SES.notices || [], all = SES && SES.noticesAll || [], L = all.length ? all : mine;
     var head = '<div class="sec-head" style="margin-bottom:.6rem"><div><h3 style="margin:0">إشعارات الطلاب وأولياء الأمور — الفترة الثانية</h3><p class="muted" style="margin:.2rem 0 0;font-size:.88rem">إشعار نتائج الفترة الثانية للعام الدراسي 1448هـ لكل طالب</p></div></div>';
     var body;
-    if (!L.length) body = '<p class="muted" style="margin:0">لعرض إشعار الطالب: سجّل الدخول برقم السجل المدني للطالب، فيظهر له إشعاره هنا. الإشعارات محمية ولا يطّلع أحد على إشعار طالب آخر.</p>' + (AUTH && !SES ? '<button class="btn primary" type="button" id="ntLogin" style="margin-top:.7rem">تسجيل الدخول</button>' : '');
+    if (!L.length) body = '<p class="muted" style="margin:0">لعرض إشعار الطالب: سجّل الدخول برقم السجل المدني للطالب، فيظهر له إشعاره هنا. الإشعارات محمية ولا يطّلع أحد على إشعار طالب آخر.</p>' + (AUTH && role() === 'visitor' ? '<button class="btn primary" type="button" id="ntLogin" style="margin-top:.7rem">تسجيل الدخول</button>' : '');
     else if (!all.length) body = L.map(function (n, i) { return '<div class="nt-me"><div><b>' + esc(n.name) + '</b><span class="muted"> · الصف ' + esc(n.grade) + ' · ' + esc(n.school) + '</span></div><button class="btn primary" type="button" data-nt="' + i + '">📄 عرض إشعار النتائج</button></div>'; }).join('');
     else {
       var g = {}; all.forEach(function (n, i) { var k = 'الصف ' + n.grade + ' — ' + n.school; (g[k] = g[k] || []).push(i); });
@@ -250,10 +253,10 @@
       '<a class="btn primary" href="https://mh4822sc73908-bit.github.io/masarat/" target="_blank" rel="noopener">ادخل المنصة ↗</a></div>' +
       '</div></section>' +
 
-      (AUTH && !isStaff() ? '' : '<section class="block" style="padding-top:0"><div class="container"><div class="card" style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;border-inline-start:4px solid var(--accent)"><div style="flex:1;min-width:240px"><h3 style="font-size:1.2rem">إشعارات الطلاب وأولياء الأمور</h3><p class="muted" style="margin:0">' + ar(D.notifications.rounds.length) + ' جولات إشعار و' + ar(D.notifications.rounds.reduce(function (a, r) { return a + sumCount(r); }, 0)) + ' إشعارًا فرديًا صدرت هذا الفصل، آخرها: ' + esc(D.notifications.rounds[D.notifications.rounds.length - 1].title) + '.</p></div><a class="btn primary" href="#notifications">سجل الإشعارات</a></div></div></section>') +
+      (false ? '' : '<section class="block" style="padding-top:0"><div class="container"><div class="card" style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;border-inline-start:4px solid var(--accent)"><div style="flex:1;min-width:240px"><h3 style="font-size:1.2rem">إشعارات الطلاب وأولياء الأمور</h3><p class="muted" style="margin:0">' + ar(D.notifications.rounds.length) + ' جولات إشعار و' + ar(D.notifications.rounds.reduce(function (a, r) { return a + sumCount(r); }, 0)) + ' إشعارًا فرديًا صدرت هذا الفصل، آخرها: ' + esc(D.notifications.rounds[D.notifications.rounds.length - 1].title) + '.</p></div><a class="btn primary" href="#notifications">سجل الإشعارات</a></div></div></section>') +
       '<section class="block" style="padding-top:0"><div class="container grid g2">' +
       '<div><div class="sec-head"><div><h2>آخر الأنشطة</h2></div><a class="btn ghost sm" href="#activities">المزيد</a></div><div class="grid g2">' + D.activities.slice(0, 4).map(actCard).join('') + '</div></div>' +
-      (AUTH && !isStaff() ? '<div><div class="sec-head"><div><h2>المبادرات والمنصات</h2></div></div><div class="grid g2">' + D.initiatives.slice(4, 6).map(initCard).join('') + '</div></div>' : '<div><div class="sec-head"><div><h2>آخر التعاميم</h2></div><a class="btn ghost sm" href="#circulars">كل التعاميم</a></div>' +
+      (false ? '<div><div class="sec-head"><div><h2>المبادرات والمنصات</h2></div></div><div class="grid g2">' + D.initiatives.slice(4, 6).map(initCard).join('') + '</div></div>' : '<div><div class="sec-head"><div><h2>آخر التعاميم</h2></div><a class="btn ghost sm" href="#circulars">كل التعاميم</a></div>' +
       '<div class="card" style="padding:.4rem 1rem">' + latestCirc.map(function (c) {
         return '<div style="display:flex;gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)"><span class="pill">' + esc(c.cat) + '</span><a href="javascript:void 0" data-view="' + esc(c.file) + '" data-title="' + esc(c.title) + '" style="flex:1">' + esc(c.title) + '</a></div>';
       }).join('') + '</div>' +
@@ -321,7 +324,7 @@
     return [1448, 6, 1];
   }
   function teacherRecords() {
-    if (AUTH && !isStaff()) return '';
+    if (false) return '';
     var H = hijriNow(), rows = D.teachers.filter(function (t) { return t.start; }).slice().sort(function (a, b) {
       var x = a.start.split('/').reverse().join(''), y = b.start.split('/').reverse().join(''); return x < y ? -1 : 1; });
     var ranks = {}; D.teachers.forEach(function (t) { if (t.rank) ranks[t.rank] = (ranks[t.rank] || 0) + 1; });
@@ -335,7 +338,7 @@
   }
 
 function libraryPage(title, sub, list, key) {
-    if (AUTH && !isStaff() && list === D.guides) list = list.filter(function (d) { return d.cat === 'أدلة الطالب والأسرة' || d.cat === 'أدلة الموجهين'; });
+    if (false && list === D.guides) list = list.filter(function (d) { return d.cat === 'أدلة الطالب والأسرة' || d.cat === 'أدلة الموجهين'; });
     var cats = ['الكل'].concat(list.map(function (d) { return d.cat; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
     setTimeout(function () {
       var state = { cat: 'الكل', q: '' };
@@ -1002,7 +1005,7 @@ function libraryPage(title, sub, list, key) {
   P.search = function (q) {
     q = (q || '').trim();
     var pool = [];
-    if (AUTH && !isStaff()) { D.guides.filter(function (d) { return d.cat === 'أدلة الطالب والأسرة' || d.cat === 'أدلة الموجهين'; }).forEach(function (d) { pool.push({ t: d.title, s: 'الأدلة', d: d }); }); D.schedules.forEach(function (d) { pool.push({ t: d.title, s: 'الجداول', d: d }); }); D.initiatives.forEach(function (i) { pool.push({ t: i.title + ' ' + i.desc, s: 'المبادرات', href: '#initiatives', title: i.title }); }); D.activities.forEach(function (a) { pool.push({ t: a.title + ' ' + a.desc, s: 'الأنشطة', href: '#activities', title: a.title }); }); }
+    if (false) { D.guides.filter(function (d) { return d.cat === 'أدلة الطالب والأسرة' || d.cat === 'أدلة الموجهين'; }).forEach(function (d) { pool.push({ t: d.title, s: 'الأدلة', d: d }); }); D.schedules.forEach(function (d) { pool.push({ t: d.title, s: 'الجداول', d: d }); }); D.initiatives.forEach(function (i) { pool.push({ t: i.title + ' ' + i.desc, s: 'المبادرات', href: '#initiatives', title: i.title }); }); D.activities.forEach(function (a) { pool.push({ t: a.title + ' ' + a.desc, s: 'الأنشطة', href: '#activities', title: a.title }); }); }
     else {
     D.guides.forEach(function (d) { pool.push({ t: d.title, s: 'الأدلة', d: d }); });
     D.circulars.forEach(function (d) { pool.push({ t: d.title, s: 'التعاميم', d: d }); });
@@ -1192,7 +1195,7 @@ function libraryPage(title, sub, list, key) {
     if (h === 'home') h = '';
     var i = h.indexOf('-'), key = i > -1 ? h.slice(0, i) : h, arg = i > -1 ? h.slice(i + 1) : '';
     if (key === 'search') arg = lastQ;
-    if (AUTH && !SES) { showLogin(); return; }
+    if (!SES) SES = VISITOR;
     var fn = P[key] || P[''];
     app.innerHTML = allowed(key) ? fn(arg) : pageHead('لا تملك صلاحية', 'هذا القسم متاح لمنسوبي المدرسة فقط') + '<section class="block"><div class="container"><div class="empty">سجّل الدخول بصفة مناسبة للوصول إلى هذا القسم. <a href="javascript:void 0" id="reLogin">تسجيل الدخول</a></div></div></section>';
     if ($('#reLogin')) $('#reLogin').onclick = logout;
