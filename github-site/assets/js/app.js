@@ -434,8 +434,26 @@ function libraryPage(title, sub, list, key) {
     return pageHead('الإنجازات والجوائز', 'أبرز ما حققته المدرسة ومنسوبوها وطلابها خلال الفصل الدراسي الأول') +
       '<section class="block"><div class="container grid g3">' + D.achievements.map(function (a, n) {
         return '<div class="card media fade"><div class="thumb ' + (a.img ? 'contain' : '') + '" style="' + (a.img ? 'background-image:url(\'' + esc(a.img) + '\')' : 'background:linear-gradient(135deg,#0F5C4E,#13877A);color:#fff') + '">' + (a.img ? '' : '<span style="font-size:2.4rem">🏅</span>') + '</div><div class="in"><span class="pill gold">إنجاز ' + ar(n + 1) + '</span><h3 style="margin-top:.35rem">' + esc(a.title) + '</h3><p class="muted" style="font-size:.9rem;margin:0">' + esc(a.desc) + '</p>' + (a.file ? '<button class="btn sm ghost" style="margin-top:.6rem" data-view="' + esc(a.file) + '" data-title="' + esc(a.title) + '">عرض الشاهد</button>' : '') + '</div></div>';
-      }).join('') + '</div></section>' + certSection();
+      }).join('') + '</div></section>' + worksSection() + certSection();
   };
+
+  /* أعمال الطلاب — بيانات الطالب ورابط العمل */
+  function worksSection() {
+    var W = D.studentWorks || [];
+    if (!W.length) return '';
+    var ini = function (n) { return esc(String(n).trim().charAt(0)); };
+    return '<section class="block" style="padding-top:0"><div class="container">' +
+      '<div class="sec-head"><div><h2>أعمال الطلاب</h2><p>' + ar(W.length) + ' أعمال لطلاب المدارس الملحقة · اضغط «مشاهدة العمل» لفتحه</p></div></div>' +
+      '<div class="grid g2">' + W.map(function (w) {
+        return '<div class="card fade sw-card"><div class="sw-top"><span class="sw-av" aria-hidden="true">' + ini(w.student) + '</span><div><h3 style="margin:0">' + esc(w.title) + '</h3><span class="pill gold">' + esc(w.subject) + '</span> <span class="pill">' + esc(w.type) + '</span></div></div>' +
+          '<dl class="sw-dl"><dt>الطالب</dt><dd>' + esc(w.student) + '</dd><dt>الصف</dt><dd>' + esc(w.grade) + '</dd><dt>المدرسة</dt><dd>' + esc(w.school) + '</dd><dt>المادة</dt><dd>' + esc(w.subject) + '</dd></dl>' +
+          (w.desc ? '<p class="muted" style="margin:.2rem 0 .8rem;font-size:.92rem">' + esc(w.desc) + '</p>' : '') +
+          '<a class="btn primary" href="' + esc(w.url) + '" target="_blank" rel="noopener">▶ مشاهدة العمل</a></div>';
+      }).join('') + '</div>' +
+      '<p class="muted" style="font-size:.85rem;margin-top:.8rem">الأعمال محفوظة في OneDrive التعليمي، وتُنشر بموافقة أولياء الأمور.</p>' +
+      '<style>.sw-card .sw-top{display:flex;gap:.8rem;align-items:center;margin-bottom:.8rem}.sw-av{width:46px;height:46px;border-radius:50%;background:var(--primary,#0F5C4E);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem;flex:none}.sw-dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 0 .6rem;font-size:.95rem}.sw-dl dt{color:var(--muted,#667)}.sw-dl dd{margin:0;font-weight:600}</style>' +
+      '</div></section>';
+  }
 
   function certSection() {
     var G = D.certificates || [];

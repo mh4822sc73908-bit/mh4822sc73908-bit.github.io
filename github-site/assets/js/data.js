@@ -2316,5 +2316,51 @@ window.SITE_DATA = {
    "role": "مدير المدرسة",
    "tag": "مدير المدرسة"
   }
+ ],
+ "studentWorks": [
+  {
+   "title": "تسميع جدول الضرب",
+   "student": "عارف غربي صالح الشمري",
+   "grade": "الخامس الابتدائي",
+   "school": "مدرسة الجبيلي الابتدائية",
+   "subject": "الرياضيات",
+   "desc": "تسميع الطالب جدول الضرب ضمن مبادرة مهرجان جدول الضرب.",
+   "type": "فيديو",
+   "date": "ديسمبر 2026",
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%B9%D8%A7%D8%B1%D9%81%20%D8%AA%D8%B3%D9%85%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B6%D8%B1%D8%A8.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQqRF6xAkWP-RIa1wMc4fbvMEgUD7khm1bMzu1eEZR8dqmc30g"
+  },
+  {
+   "title": "تطبيق عملي لبرنامج سكراتش",
+   "student": "عارف غربي صالح الشمري",
+   "grade": "الخامس الابتدائي",
+   "school": "مدرسة الجبيلي الابتدائية",
+   "subject": "المهارات الرقمية",
+   "desc": "تطبيق عملي للطالب على برنامج سكراتش في مادة المهارات الرقمية.",
+   "type": "فيديو",
+   "date": "ديسمبر 2026",
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%B9%D8%A7%D8%B1%D9%81%20%D8%B3%D9%83%D8%B1%D8%A7%D8%AA%D8%B4.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQr4zNUJghfETZ_ilS8bHHCpEgUDrhZZJfSjOkTrBRib10q8-w"
+  },
+  {
+   "title": "عمل الطالب عافت",
+   "student": "عافت طاري عافت الشمري",
+   "grade": "الرابع الابتدائي",
+   "school": "مدرسة جبلة الابتدائية",
+   "subject": "لغتي",
+   "desc": "عمل مصوّر للطالب في مادة لغتي.",
+   "type": "فيديو",
+   "date": "ديسمبر 2026",
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%B9%D8%A7%D9%81%D8%AA%20%D8%B7%D8%A7%D8%B1%D9%8A.mp4&share=cQqz2OXue-FKQa_XpSpt_2-6EgUDkPFtDeTv-xOf_azsQLn5vw&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0"
+  },
+  {
+   "title": "عمل الطالب دخيل",
+   "student": "دخيل عبداللطيف دخيل البلوي",
+   "grade": "الخامس الابتدائي",
+   "school": "مدرسة جبلة الابتدائية",
+   "subject": "لغتي",
+   "desc": "عمل مصوّر للطالب في مادة لغتي.",
+   "type": "فيديو",
+   "date": "ديسمبر 2026",
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%AF%D8%AE%D9%8A%D9%84%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D8%B7%D9%8A%D9%81.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQq-zlyi5qZkQYQZBvuwQq5LEgUDx36FV_EgTJAqa5h7D7foMg"
+  }
  ]
 };
