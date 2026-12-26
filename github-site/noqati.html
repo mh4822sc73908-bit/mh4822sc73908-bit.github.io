@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مبادرة «نقاطي تصنع تميّزي» — مجمع حائل التعليمي للمدارس المركزية</title>
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0B5D4B;--green2:#063A30;--gold:#C9A25A;--gold2:#F3E4C4;--sand:#FAF6EE;--ink:#1B2B28;--muted:#5D6E6A;--line:#E3DCCD;
+  --kufi:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;--plex:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--plex);color:var(--ink);background:var(--sand);line-height:1.8;font-size:17px}
+a{color:var(--green)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}
+header.top img{width:46px;height:46px;border-radius:10px;object-fit:contain}
+header.top b{display:block;font-size:16px;line-height:1.3}
+header.top span{font-size:13px;color:var(--muted)}
+header.top .sp{flex:1}
+header.top a.back{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+
+/* البطل: لوحة نقاط تتراكم */
+.hero{background:var(--green2);color:#fff;overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;padding-block:54px 58px}
+.hero .tag{display:inline-block;color:var(--gold2);font-size:15px;font-weight:700;margin-bottom:6px}
+.hero h1{font-family:var(--kufi);font-weight:700;font-size:62px;line-height:1.15;margin:0 0 14px}
+.hero p{margin:0;color:rgba(255,255,255,.84);max-width:34em}
+.hero dl{display:grid;grid-template-columns:repeat(3,auto);gap:6px 28px;margin:24px 0 0;justify-content:start}
+.hero dt{font-size:13px;color:var(--gold2)}
+.hero dd{margin:0;font-weight:700}
+.board{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px}
+.board h2{margin:0 0 12px;font-size:16px;font-weight:500;color:var(--gold2)}
+.day{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.day .pips{display:flex;gap:4px;flex-wrap:nowrap}
+.day .pips i{width:13px;height:13px;flex:none;border-radius:50%;background:var(--gold)}
+.day .pips i.p{background:#7FD1B9}
+.day .pips i.h{background:#fff}
+.day b{text-align:left;font-variant-numeric:tabular-nums}
+.board .sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,.25);margin-top:12px;padding-top:12px}
+.board .sum b{font-family:var(--kufi);font-size:40px;color:var(--gold2)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+
+main section{padding-block:38px;border-bottom:1px solid var(--line)}
+main section:last-of-type{border-bottom:0}
+h2.s{font-family:var(--kufi);font-size:30px;color:var(--green);margin:0 0 14px;font-weight:700}
+.lead{font-size:18.5px;max-width:46em}
+ol.goals{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+ol.goals li{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:start}
+ol.goals li::before{content:counter(g);counter-increment:g;font-family:var(--kufi);color:var(--gold);font-size:22px;line-height:1.3}
+ol.goals{counter-reset:g}
+
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 12px}
+.pt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.pt b{font-family:var(--kufi);font-size:44px;color:var(--green);line-height:1.1;display:block}
+.pt span{font-weight:700}
+.pt small{display:block;color:var(--muted);font-size:14px}
+.note{background:var(--gold2);border-radius:12px;padding:12px 16px;font-size:15.5px;margin-top:12px}
+
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{position:relative;padding:0 46px 16px 0;border-inline-start:0}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;right:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+ol.steps li::after{content:"";position:absolute;right:14px;top:34px;bottom:2px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+
+.prizes{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px}
+.prize{border-radius:16px;padding:18px 20px;background:#fff;border:1px solid var(--line)}
+.prize.first{background:var(--green);color:#fff;border-color:var(--green)}
+.prize small{display:block;font-size:14px;opacity:.8}
+.prize b{font-family:var(--kufi);font-size:38px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+ul.clean{margin:0;padding-inline-start:20px}
+ul.clean li{margin-bottom:4px}
+blockquote{margin:0;font-size:19px;border-inline-start:4px solid var(--gold);padding:6px 18px;background:#fff;border-radius:0 12px 12px 0}
+.sig{margin-top:16px;color:var(--muted)}
+
+/* سجل المتابعة القابل للطباعة */
+.sheet-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sheet-tools label{font-size:14px;color:var(--muted)}
+.sheet-tools select,.sheet-tools input{font:inherit;font-size:15px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button.print{font:inherit;font-size:15px;font-weight:700;background:var(--green);color:#fff;border:0;border-radius:999px;padding:8px 20px;cursor:pointer}
+button.print:focus-visible,.sheet-tools select:focus-visible,.sheet-tools input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet .meta{font-size:14px;color:var(--muted);margin-bottom:10px}
+table.rec{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
+table.rec th,table.rec td{border:1px solid #CFC6B4;padding:5px 4px;text-align:center}
+table.rec th{background:#EFE8D8;font-weight:700}
+table.rec td.n{text-align:right;width:150px}
+table.rec td{height:30px}
+.sheet .foot{display:flex;justify-content:space-between;font-size:13.5px;margin-top:12px;color:var(--muted)}
+footer{background:var(--green2);color:rgba(255,255,255,.8);font-size:14px;padding:20px 0;text-align:center}
+
+@media (max-width:820px){
+  .hero .wrap,.two{grid-template-columns:1fr}
+  .hero h1{font-size:44px}
+  ol.goals,.points,.prizes{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  header.top,.hero,main section:not(.printable),footer,.sheet-tools{display:none!important}
+  main section.printable{padding:0;border:0}
+  .sheet{border:0;padding:0}
+  .printable h2.s,.printable>.wrap>p{display:none}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="assets/img/logo.jpg" alt="شعار المدرسة">
+  <div><b>مجمع حائل التعليمي للمدارس المركزية</b><span>المبادرات التربوية 1448هـ</span></div>
+  <div class="sp"></div>
+  <a class="back" href="./#initiatives">العودة إلى المبادرات</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="tag">مبادرة تحفيزية تربوية</span>
+    <h1>نقاطي تصنع تميّزي</h1>
+    <p>نظام نقاط أسبوعي يكافئ الطالب على حضوره ومشاركته الصفية وحلّه للواجبات، ويُكرَّم في نهاية كل أسبوع الطالبان الأعلى رصيدًا في كل فصل.</p>
+    <dl>
+      <dt>الفئة المستهدفة</dt><dt>منفّذ المبادرة</dt><dt>المدة</dt>
+      <dd>الصفان الرابع والخامس</dd><dd>أ. ممدوح الدحيلان</dd><dd>مستمرة، بتكريم أسبوعي</dd>
+    </dl>
+  </div>
+  <div class="board" aria-label="مثال توضيحي لرصيد طالب خلال أسبوع">
+    <h2>مثال: رصيد طالب في أسبوع</h2>
+    <div class="day"><span>الأحد</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>13</b></div>
+    <div class="day"><span>الإثنين</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>12</b></div>
+    <div class="day"><span>الثلاثاء</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>14</b></div>
+    <div class="day"><span>الأربعاء</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>11</b></div>
+    <div class="day"><span>الخميس</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>13</b></div>
+    <div class="sum"><span>مجموع الأسبوع</span><b>63</b></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>الحضور</span><span><i style="background:#7FD1B9"></i>المشاركة</span><span><i style="background:#fff"></i>الواجب</span></div>
+  </div>
+</div></div>
+
+<main>
+<section><div class="wrap">
+  <h2 class="s">فكرة المبادرة</h2>
+  <p class="lead">تشجّع المبادرة الطلاب على الالتزام بالحضور المدرسي، والتفاعل الإيجابي والمشاركة الفاعلة داخل الصف، والحرص على حل الواجبات. يُخصَّص لكل طالب رصيد نقاط وفق معايير محددة، ويُجمع أسبوعيًا، ويُختار على أساسه طالبان متميزان من كل فصل يُكرَّمان وتُقدَّم لهما جوائز مالية تشجيعية.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="s">أهداف المبادرة</h2>
+  <ol class="goals">
+    <li>تعزيز الانضباط المدرسي والحرص على الحضور اليومي وعدم التأخر.</li>
+    <li>تحفيز الطلاب على المشاركة الإيجابية والفاعلة أثناء الحصص الدراسية.</li>
+    <li>تنمية المسؤولية الذاتية لدى الطلاب تجاه أداء الواجبات المدرسية.</li>
+    <li>رفع مستوى التحصيل الدراسي من خلال المتابعة المستمرة للواجبات.</li>
+    <li>غرس روح المنافسة الشريفة بين الطلاب.</li>
+    <li>تعزيز الثقة بالنفس لدى الطلاب وتشجيعهم على التميز والإبداع.</li>
+    <li>إيجاد بيئة صفية محفزة تشجع على التعلم والتفاعل الإيجابي.</li>
+    <li>تعزيز التواصل الإيجابي بين المدرسة والأسرة بإشراك ولي الأمر في المبادرة.</li>
+    <li>تقدير الطلاب الملتزمين والمتميزين وتحفيز زملائهم على الاقتداء بهم.</li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="s">آلية جمع النقاط</h2>
+  <div class="points">
+    <div class="pt"><b>5</b><span>الحضور اليومي</span><small>نقاط لكل يوم حضور</small></div>
+    <div class="pt"><b>مفتوحة</b><span>المشاركة الصفية الفاعلة</span><small>نقاط بحسب المشاركة داخل الحصة</small></div>
+    <div class="pt"><b>5</b><span>حل الواجب المدرسي</span><small>نقاط لكل يوم يُنجز فيه الواجب</small></div>
+  </div>
+  <p>تُرصد النقاط يوميًا، ويُحتسب مجموع نقاط كل طالب في نهاية الأسبوع.</p>
+  <div class="note"><b>ملاحظة تنظيمية:</b> إذا كان التطبيق خمسة أيام دراسية وحُدّدت المشاركة بخمس نقاط يوميًا، فالحد الأعلى للنقاط الأسبوعية 75 نقطة لكل طالب. وعند تعادل طالبين أو أكثر تُجرى قرعة موثقة، أو يُمنح المتعادلون الجائزة نفسها بحسب الميزانية المعتمدة.</div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2 class="s">طريقة التنفيذ</h2>
+    <ol class="steps">
+      <li>الإعلان عن المبادرة للطلاب المستهدفين وتوضيح أهدافها وآلية الحصول على النقاط.</li>
+      <li>تخصيص سجل متابعة لكل فصل يتضمن أسماء الطلاب ومجالات جمع النقاط.</li>
+      <li>رصد نقاط الحضور والمشاركة وحل الواجبات يوميًا.</li>
+      <li>جمع النقاط نهاية كل أسبوع وحساب رصيد كل طالب.</li>
+      <li>اختيار الطالبين الأعلى مجموعًا في كل فصل.</li>
+      <li>إعلان أسماء الفائزين وتكريمهم أمام زملائهم.</li>
+      <li>تكرار العملية أسبوعيًا طوال فترة التنفيذ.</li>
+    </ol>
+  </div>
+  <div>
+    <h2 class="s">الجوائز التحفيزية</h2>
+    <p>تُقدَّم جوائز مالية كل أسبوعين لكل فصل:</p>
+    <div class="prizes">
+      <div class="prize first"><small>المركز الأول</small><b>50 ريالًا</b></div>
+      <div class="prize"><small>المركز الثاني</small><b>25 ريالًا</b></div>
+    </div>
+    <p style="margin-top:12px">تُحوَّل قيمة الجائزة إلى حساب ولي أمر الطالب بعد أخذ موافقته المسبقة، ويُشعَر ولي الأمر بفوز ابنه تقديرًا لتميزه.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2 class="s">مؤشرات قياس النجاح</h2>
+    <ul class="clean">
+      <li>ارتفاع نسبة الحضور والانتظام المدرسي.</li>
+      <li>زيادة مشاركة الطلاب وتفاعلهم داخل الصف.</li>
+      <li>ارتفاع نسبة إنجاز الواجبات المدرسية.</li>
+      <li>زيادة عدد الطلاب المتنافسين على المراكز الأولى.</li>
+      <li>تحسن مستوى الالتزام والانضباط لدى الطلاب.</li>
+      <li>رضا الطلاب وأولياء الأمور عن المبادرة وأثرها التحفيزي.</li>
+    </ul>
+  </div>
+  <div>
+    <h2 class="s">النتائج المتوقعة</h2>
+    <ul class="clean">
+      <li>بيئة تعليمية محفزة ومشجعة على التميز.</li>
+      <li>تحسين السلوكيات التعليمية الإيجابية لدى الطلاب.</li>
+      <li>زيادة اهتمام الطلاب بالحضور والمشاركة وأداء الواجبات.</li>
+      <li>تعزيز العلاقة بين المدرسة والطالب وولي الأمر.</li>
+      <li>نشر ثقافة التنافس الإيجابي والتميز بين الطلاب.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="printable"><div class="wrap">
+  <h2 class="s">سجل المتابعة الأسبوعي</h2>
+  <p>سجل جاهز للطباعة لكل فصل، يُدوَّن فيه رصيد الطلاب يوميًا ثم يُجمع نهاية الأسبوع.</p>
+  <div class="sheet-tools">
+    <label for="cls">الفصل</label>
+    <select id="cls"><option>الرابع الابتدائي</option><option>الخامس الابتدائي</option></select>
+    <label for="wk">الأسبوع</label>
+    <input id="wk" type="text" placeholder="مثال: الأسبوع 17" size="14">
+    <label for="rows">عدد الطلاب</label>
+    <input id="rows" type="number" min="1" max="40" value="12" style="width:70px">
+    <button class="print" type="button" id="printBtn">طباعة السجل</button>
+  </div>
+  <div class="sheet">
+    <h3>سجل متابعة مبادرة «نقاطي تصنع تميّزي»</h3>
+    <div class="meta">مجمع حائل التعليمي للمدارس المركزية · الفصل: <span id="clsOut">الرابع الابتدائي</span> · <span id="wkOut">الأسبوع: ............</span></div>
+    <table class="rec"><thead id="recHead"></thead><tbody id="recBody"></tbody></table>
+    <div class="foot"><span>ح = الحضور (5) · م = المشاركة · و = الواجب (5)</span><span>المركز الأول: ................ &nbsp; المركز الثاني: ................</span><span>المعلم: ................ التوقيع: ........</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="s">ختامًا</h2>
+  <blockquote>تأتي المبادرة إيمانًا بأن التحفيز الإيجابي والتشجيع المستمر من الوسائل الفاعلة في بناء شخصية الطالب، وتنمية إحساسه بالمسؤولية، وتعزيز حبه للتعلم؛ فكل نقطة يكتسبها الطالب خطوة نحو التميز والنجاح.</blockquote>
+  <p class="sig">منفّذ المبادرة: أ. ممدوح الدحيلان — المدرسة المركزية الابتدائية، مجمع حائل التعليمي للمدارس المركزية</p>
+</div></section>
+</main>
+
+<footer>مجمع حائل التعليمي للمدارس المركزية — الإدارة العامة للتعليم بمنطقة حائل · 1448هـ</footer>
+
+<script>
+(function () {
+  var days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+  var head = document.getElementById('recHead'), body = document.getElementById('recBody');
+  function draw() {
+    var n = Math.max(1, Math.min(40, parseInt(document.getElementById('rows').value, 10) || 12));
+    head.innerHTML = '<tr><th rowspan="2">م</th><th rowspan="2">اسم الطالب</th>' + days.map(function (d) { return '<th colspan="3">' + d + '</th>'; }).join('') + '<th rowspan="2">المجموع</th><th rowspan="2">الترتيب</th></tr><tr>' + days.map(function () { return '<th>ح</th><th>م</th><th>و</th>'; }).join('') + '</tr>';
+    var r = '';
+    for (var i = 1; i <= n; i++) { r += '<tr><td>' + i + '</td><td class="n"></td>' + new Array(16).join('<td></td>') + '<td></td><td></td></tr>'; }
+    body.innerHTML = r;
+  }
+  document.getElementById('rows').oninput = draw;
+  document.getElementById('cls').onchange = function () { document.getElementById('clsOut').textContent = this.value; };
+  document.getElementById('wk').oninput = function () { document.getElementById('wkOut').textContent = this.value ? this.value : 'الأسبوع: ............'; };
+  document.getElementById('printBtn').onclick = function () { window.print(); };
+  draw();
+})();
+</script>
+</body>
+</html>

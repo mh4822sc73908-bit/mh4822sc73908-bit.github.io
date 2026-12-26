@@ -1175,6 +1175,17 @@ window.SITE_DATA = {
    "cover": "docs/initiatives/digital-skills-site.jpg",
    "link": "https://mh4822sc73908-bit.github.io/",
    "files": []
+  },
+  {
+   "title": "نقاطي تصنع تميّزي",
+   "sub": "مبادرة تحفيزية بنظام نقاط أسبوعي ومكافآت تشجيعية",
+   "desc": "نظام نقاط يومي للحضور (5 نقاط) والمشاركة الصفية (نقاط مفتوحة) وحل الواجب (5 نقاط)، يُجمع أسبوعيًا ويُكرَّم الطالبان الأعلى رصيدًا في كل فصل، مع جوائز مالية كل أسبوعين (50 و25 ريالًا) تُحوَّل لحساب ولي الأمر بعد موافقته.",
+   "owner": "أ. ممدوح الدحيلان",
+   "target": "طلاب الصفين الرابع والخامس",
+   "result": "تكريم أسبوعي لطالبين متميزين من كل فصل",
+   "cover": "docs/initiatives/noqati-cover.jpg",
+   "link": "https://mh4822sc73908-bit.github.io/github-site/noqati.html",
+   "files": []
   }
  ],
  "schedules": [
