@@ -2349,7 +2349,7 @@ window.SITE_DATA = {
    "desc": "عمل مصوّر للطالب في مادة لغتي.",
    "type": "فيديو",
    "date": "ديسمبر 2026",
-   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%B9%D8%A7%D9%81%D8%AA%20%D8%B7%D8%A7%D8%B1%D9%8A.mp4&share=cQqz2OXue-FKQa_XpSpt_2-6EgUDkPFtDeTv-xOf_azsQLn5vw&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0"
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%B9%D8%A7%D9%81%D8%AA%20%D8%B7%D8%A7%D8%B1%D9%8A%20-%20%D9%85%D8%B9%D8%AF%D9%91%D9%84.mp4&share=cQoQEiR1cyoaTozem_F8T4eFEgUD3xeO73n2vqGiO7Dtx1_CvQ&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0"
   },
   {
    "title": "عمل الطالب دخيل",
@@ -2360,7 +2360,7 @@ window.SITE_DATA = {
    "desc": "عمل مصوّر للطالب في مادة لغتي.",
    "type": "فيديو",
    "date": "ديسمبر 2026",
-   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%AF%D8%AE%D9%8A%D9%84%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D8%B7%D9%8A%D9%81.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQq-zlyi5qZkQYQZBvuwQq5LEgUDx36FV_EgTJAqa5h7D7foMg"
+   "url": "https://hboys-my.sharepoint.com/:v:/r/personal/t188686_hb_moe_gov_sa/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft188686_hb_moe_gov_sa%2FDocuments%2F%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A91448%2F%D8%AF%D8%AE%D9%8A%D9%84%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D8%B7%D9%8A%D9%81%20-%20%D9%85%D8%B9%D8%AF%D9%91%D9%84.mp4&share=cQoIUWWhQI5RRLQeLmqjp-KbEgUDVat3X9Ci5kF-XSzUCs_rKQ&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0"
   }
  ]
 };
