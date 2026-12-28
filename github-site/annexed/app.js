@@ -505,10 +505,10 @@
      ===================================================================== */
   var DASH = { q: '', region: '', batch: '', owner: '', flag: '' };
   var ATABS = function () {
-    var r = ME.user.role, t = [['dash', 'لوحة المتابعة'], ['import', 'استيراد المدارس'], ['docs', 'الوثائق'], ['settings', 'الإعدادات والأوزان']];
+    var r = ME.user.role, t = [['dash', 'لوحة المتابعة'], ['import', 'استيراد المدارس'], ['bulk', 'تسجيل جماعي للدعوات'], ['docs', 'الوثائق'], ['settings', 'الإعدادات والأوزان']];
     if (r === 'site_admin') t.push(['users', 'الحسابات']);
     if (r !== 'ops_staff') t.push(['audit', 'سجل الإجراءات']);
-    if (r === 'ops_staff') t = t.filter(function (x) { return x[0] === 'dash' || x[0] === 'docs'; });
+    if (r === 'ops_staff') t = t.filter(function (x) { return x[0] === 'dash' || x[0] === 'docs' || x[0] === 'bulk'; });
     return t;
   };
   function adminView() {
@@ -516,7 +516,44 @@
     var tabs = ATABS(); if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'dash';
     app.innerHTML = '<section class="hello"><div><h1>المنصة التشغيلية لمتابعة المدارس الملحقة الجديدة</h1><div class="muted">' + esc(ME.user.role_ar) + '</div></div></section>' +
       '<nav class="tabs">' + tabs.map(function (t) { return '<a href="#/' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div id="tab"></div>';
-    ({ dash: aDash, import: aImport, docs: aDocs, settings: aSettings, users: aUsers, audit: aAudit }[tab])($('#tab'));
+    ({ dash: aDash, bulk: aBulk, import: aImport, docs: aDocs, settings: aSettings, users: aUsers, audit: aAudit }[tab])($('#tab'));
+  }
+
+  function aBulk(el) {
+    el.innerHTML = '<form class="card" id="fB"><h2>تسجيل جماعي للتواصل والدعوة</h2>' +
+      '<p class="muted">الصق جوالات المديرين من تقرير الإرسال، وارفع التقرير شاهداً. تُطابَق الجوالات مع المدارس، ثم تُعرض المعاينة قبل التسجيل.</p>' +
+      '<label class="f">جوالات تقرير الإرسال<span class="h">جوال في كل سطر، بصيغة 9665XXXXXXXX أو 05XXXXXXXX</span><textarea name="ph" rows="8" class="ltr" required></textarea></label>' +
+      '<div class="grid g2"><label class="f">تاريخ ووقت الإرسال<input type="datetime-local" name="at" required></label>' +
+      '<label class="f">مرجع الشاهد<input name="ref" placeholder="مثال: تقرير الرسائل المرسلة 1448/07/19" required></label></div>' +
+      '<label class="f">ملف الشاهد (PDF)<input type="file" name="file" accept="application/pdf"></label>' +
+      '<label class="check"><input type="checkbox" name="contact" checked><span>تسجيل «تواصل ناجح» أيضاً لكل مدرسة</span></label>' +
+      '<div class="row end" style="margin-top:.6rem"><button class="btn ghost">معاينة المطابقة</button></div><div id="bOut"></div></form>';
+    var f = $('#fB'), out = $('#bOut'), fileId = null;
+    function body(extra) {
+      var o = { phones: f.ph.value, at: f.at.value ? new Date(f.at.value).toISOString() : null, reference: f.ref.value, contact: f.contact.checked };
+      for (var k in extra) o[k] = extra[k]; return o;
+    }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      api('POST', '/api/admin/bulk-sent', body({ dry_run: true })).then(function (d) {
+        var todo = d.schools.filter(function (s) { return !s.invite_done || (f.contact.checked && !s.contact_done); }).length;
+        out.innerHTML = '<h3 style="margin-top:1rem">المطابقة: ' + d.schools.length + ' مدرسة' + (d.unmatched.length ? ' · غير مطابق: ' + d.unmatched.length : '') + '</h3>' +
+          '<div class="tbl-wrap"><table class="t"><thead><tr><th>الرقم الوزاري</th><th>المدرسة</th><th>الدعوة</th><th>التواصل</th></tr></thead><tbody>' +
+          d.schools.map(function (s) { return '<tr><td>' + esc(s.ministry_no) + '</td><td>' + esc(s.name) + '</td><td>' + (s.invite_done ? 'مسجّلة سابقاً' : 'ستُسجَّل') + '</td><td>' + (s.contact_done ? 'مسجّل سابقاً' : (f.contact.checked ? 'سيُسجَّل' : '—')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+          (d.unmatched.length ? '<p class="errs">جوالات لا تطابق أي مدرسة: <span dir="ltr">' + d.unmatched.map(esc).join('، ') + '</span></p>' : '') +
+          (todo ? '<div class="row" style="margin-top:.8rem"><label class="check" style="flex:1"><input type="checkbox" id="bC"><span>أؤكد أن هذه الرسائل أُرسلت فعلاً من واتساب المدرسة، وأن التقرير المرفق شاهد عليها.</span></label><button class="btn primary" type="button" id="bOk">تسجيل ' + todo + ' مدرسة</button></div>' : '<p class="muted">كل المدارس المطابقة مسجّلة سابقاً.</p>');
+        var ok = $('#bOk'); if (!ok) return;
+        ok.addEventListener('click', function () {
+          if (!$('#bC').checked) return toast('ضع علامة التأكيد أولاً', true);
+          ok.disabled = true;
+          var file = f.file.files[0];
+          (file && !fileId ? file.arrayBuffer().then(function (b) { return api('POST', '/api/files', b, { type: 'application/pdf', headers: { 'x-filename': encodeURIComponent(file.name), 'x-purpose': 'bulk_sent_evidence' } }); }).then(function (r) { fileId = r.id; }) : Promise.resolve())
+            .then(function () { return api('POST', '/api/admin/bulk-sent', body({ dry_run: false, confirm: true, evidence_file_id: fileId })); })
+            .then(function (r) { toast('سُجّلت الدعوة لـ ' + r.invites + ' مدرسة، والتواصل لـ ' + r.contacts + ' مدرسة'); f.dispatchEvent(new Event('submit')); })
+            .catch(function () { ok.disabled = false; });
+        });
+      });
+    });
   }
 
   var CARDS = [['schools', '', 'المدارس'], ['not_contacted', 'not_contacted', 'لم يتم التواصل معهم'], ['not_logged_in', 'not_logged_in', 'لم يدخلوا'], ['waiting_hr', 'waiting_hr', 'تنتظر شؤون المعلمين'], ['devices_late', 'devices_late', 'متأخرة في الأجهزة'], ['ready', 'ready', 'جاهزة للتشغيل']];
