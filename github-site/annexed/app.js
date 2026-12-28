@@ -527,8 +527,22 @@
       '<label class="f">مرجع الشاهد<input name="ref" placeholder="مثال: تقرير الرسائل المرسلة 1448/07/19" required></label></div>' +
       '<label class="f">ملف الشاهد (PDF)<input type="file" name="file" accept="application/pdf"></label>' +
       '<label class="check"><input type="checkbox" name="contact" checked><span>تسجيل «تواصل ناجح» أيضاً لكل مدرسة</span></label>' +
-      '<div class="row end" style="margin-top:.6rem"><button class="btn ghost">معاينة المطابقة</button></div><div id="bOut"></div></form>';
+      '<div class="row end" style="margin-top:.6rem"><button class="btn ghost">معاينة المطابقة</button></div><div id="bOut"></div></form>' +
+      '<form class="card" id="fK"><h2>رموز التفعيل دفعة واحدة</h2><p class="muted">يُصدر رمزاً جديداً لكل مدرسة لم يُفعَّل حساب مديرها بعد، ويُنزَّل ملف Excel فيه الرمز ورابط واتساب برسالة جاهزة لكل مدير. يُلغى أي رمز سابق لم يُستخدم. احفظ الملف في مكان خاص ولا تشاركه.</p>' +
+      '<div class="grid g2"><label class="f">مرجع التوثيق<input name="ref" placeholder="مثال: تقرير الرسائل المرسلة 1448/07/19" required></label><label class="f">مدة الصلاحية بالأيام<input type="number" name="days" min="1" max="14" value="3"></label></div>' +
+      '<div class="row end" style="margin-top:.6rem"><button class="btn gold">إصدار الرموز وتنزيل Excel</button></div></form>';
     var f = $('#fB'), out = $('#bOut'), fileId = null;
+    var k = $('#fK');
+    k.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!confirm('سيُصدر رمز جديد لكل مدرسة لم تُفعَّل، ويُلغى أي رمز سابق لم يُستخدم. متابعة؟')) return;
+      var btn = k.querySelector('button'); btn.disabled = true;
+      api('POST', '/api/admin/activations/bulk.xlsx', { reference: k.ref.value, days: Number(k.days.value) }).then(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'رموز-التفعيل.xlsx'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        toast('نُزّل ملف رموز التفعيل');
+      }).catch(function (er) { toast(er.message, true); }).then(function () { btn.disabled = false; });
+    });
     function body(extra) {
       var o = { phones: f.ph.value, at: f.at.value ? new Date(f.at.value).toISOString() : null, reference: f.ref.value, contact: f.contact.checked };
       for (var k in extra) o[k] = extra[k]; return o;
