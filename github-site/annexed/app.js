@@ -54,7 +54,7 @@
   function fail(e) { toast(e.message || 'تعذّر تنفيذ الطلب', true); if (e.status === 401) { token(null); boot(); } }
   function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
   function rail(stages, mini) { return '<div class="rail' + (mini ? ' mini' : '') + '" role="img" aria-label="سكة الجاهزية">' + stages.map(function (x) { return '<i class="' + (x.done ? 'done' : x.state) + '" style="flex:' + x.weight + '" title="' + esc((x.label || '') + ' — ' + OWN[x.done ? 'done' : x.state]) + '"></i>'; }).join('') + '</div>'; }
-  function legend() { return '<div class="legend">' + Object.keys(OWN).map(function (k) { return '<span class="' + k + '">' + OWN[k] + '</span>'; }).join('') + '</div>'; }
+  function legend() { return '<div class="legend">' + ['done', 'school', 'admin'].map(function (k) { return '<span class="' + k + '">' + OWN[k] + '</span>'; }).join('') + '</div>'; }
   function v(x) { return x == null || x === '' ? '<span class="muted">غير متوفر</span>' : esc(x); }
   function digits(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
 
@@ -98,7 +98,7 @@
       '<div class="entries">' +
       '<form class="card entry" id="fP"><h2>دخول مدير المدرسة الملحقة</h2><div class="grid">' +
       '<label class="f">الرقم الوزاري<input type="text" inputmode="numeric" autocomplete="username" name="u" required></label>' +
-      '<label class="f">كلمة المرور<span class="h">عند التفعيل الأول: الرقم الوزاري نفسه</span><input type="password" autocomplete="current-password" name="p" required></label>' +
+      '<label class="f">كلمة المرور<span class="h">الرقم الوزاري نفسه، ما لم تكن غيّرتها</span><input type="password" autocomplete="current-password" name="p" required></label>' +
       '<button class="btn primary">دخول</button><button class="btn ghost" type="button" id="recover">نسيت كلمة المرور</button></div><p class="errs" id="eP"></p></form>' +
       '<form class="card entry admin" id="fA"><h2>دخول الإدارة</h2><p class="muted">مدير المدرسة المركزية، موظف المتابعة، شؤون المعلمين، مدير الموقع.</p><div class="grid">' +
       '<label class="f">اسم المستخدم<input type="text" autocomplete="username" name="u" required class="ltr"></label>' +
@@ -116,7 +116,7 @@
     $('#recover').onclick = function () {
       var u = digits($('#fP').u.value).trim();
       if (!u) { $('#eP').textContent = 'اكتب الرقم الوزاري أولاً ثم اضغط «نسيت كلمة المرور»'; return; }
-      api('POST', '/api/auth/recover', { username: u }).then(function (r) { api('GET', '/api/auth/me').then(function (m) { ME = m; otpView(r); }, function () { otpView(r); }); }).catch(function (er) { $('#eP').textContent = er.message; });
+      $('#eP').innerHTML = 'إن كنت غيّرت كلمة المرور ونسيتها، تواصل مع المدرسة المركزية لإعادتها إلى الرقم الوزاري: <a href="' + SUPPORT_WA + '" target="_blank" rel="noopener">واتساب 0536067250</a>';
     };
   }
 
@@ -124,17 +124,16 @@
   function guideCard() {
     var steps = [
       ['افتح المنصة', 'من هذه الصفحة اختر بطاقة «دخول مدير المدرسة الملحقة».'],
-      ['اكتب الرقم الوزاري في الخانتين', 'اسم المستخدم = الرقم الوزاري، وكلمة المرور الأولية = الرقم الوزاري نفسه.'],
-      ['أدخل رمز التفعيل', 'يصلك على واتساب من المدرسة المركزية إلى جوالك المعتمد. صالح 60 دقيقة ولمرة واحدة.'],
-      ['عيّن كلمة مرور خاصة بك', '10 أحرف على الأقل تجمع حروفاً وأرقاماً. تتوقف الكلمة الأولية بعدها نهائياً.'],
+      ['اكتب الرقم الوزاري في الخانتين', 'اسم المستخدم = الرقم الوزاري، وكلمة المرور = الرقم الوزاري نفسه، إلا إن كنت غيّرتها سابقاً فادخل بكلمتك الخاصة.'],
       ['راجع بطاقة مدرستك', 'اضغط «أؤكد صحة البيانات» أو «طلب تصحيح» إن وجدت خطأً.'],
-      ['اتبع الخطوة التالية', 'اقرأ الدليل وأقرّ به، ثم أكمل الطلاب والمعلمين ومواد العجز والأجهزة. تُحفظ مسوداتك تلقائياً.'],
+      ['اقرأ الدليل والمنهجية وأقرّ بهما', 'من تبويب «الدليل والمنهجية».'],
+      ['أدخل الأعداد كما في نظام نور', 'عدد الطلاب لكل صف، والتخصصات وعدد المعلمين في كل تخصص، ثم أرسلها للإدارة.'],
     ];
     return '<details class="card guide" style="margin-top:1rem" open><summary><h2 style="display:inline">طريقة الدخول لأول مرة</h2> <span class="muted">— لمديري المدارس الملحقة</span></summary>' +
       '<ol class="howto">' + steps.map(function (x, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(x[0]) + '</b><p class="muted">' + esc(x[1]) + '</p></div></li>'; }).join('') + '</ol>' +
-      '<div class="row" style="margin-top:.8rem"><a class="btn ghost sm" href="login-guide.jpg" target="_blank" rel="noopener">عرض الصورة التعريفية</a><a class="btn ghost sm" href="login-guide.jpg" download="دليل-الدخول-للمنصة-التشغيلية.jpg">تنزيل الصورة</a>' +
+      '<div class="row" style="margin-top:.8rem">' +
       '<a class="btn gold sm" href="' + SUPPORT_WA + '" target="_blank" rel="noopener">تواصل مع المدرسة المركزية عبر واتساب <span dir="ltr">0536067250</span></a></div>' +
-      '<p class="notice" style="margin-top:.8rem">لا تشارك رمز التفعيل أو كلمة المرور مع أحد. لن تطلبهما المدرسة المركزية منك.</p></details>';
+      '<p class="notice" style="margin-top:.8rem">نسيت كلمة المرور بعد تغييرها؟ تواصل مع المدرسة المركزية لإعادتها إلى الرقم الوزاري.</p></details>';
   }
 
   function otpView(r) {
@@ -181,15 +180,15 @@
   /* =====================================================================
      مدير المدرسة الملحقة
      ===================================================================== */
-  var TABS = [['card', 'بطاقة المدرسة'], ['docs', 'الدليل والمنهجية'], ['students', 'الطلاب'], ['teachers', 'المعلمون'], ['deficits', 'مواد العجز'], ['devices', 'الأجهزة'], ['equipment', 'التجهيزات'], ['report', 'تقرير الجاهزية']];
-  var STAGE_TAB = { contact: 'card', whatsapp: 'card', first_login: 'card', guide_ack: 'docs', method_ack: 'docs', students: 'students', teachers: 'teachers', deficits: 'deficits', hr: 'teachers', devices: 'devices', equipment: 'equipment' };
+  var TABS = [['card', 'بطاقة المدرسة'], ['docs', 'الدليل والمنهجية'], ['students', 'أعداد الطلاب'], ['teachers', 'أعداد المعلمين'], ['delivery', 'موعد التسليم'], ['report', 'تقرير الجاهزية']];
+  var STAGE_TAB = { contact: 'card', whatsapp: 'card', first_login: 'card', guide_ack: 'docs', method_ack: 'docs', students: 'students', teachers: 'teachers' };
   var OV = null;
 
   function principal() {
     var tab = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'card';
     api('GET', '/api/my/overview').then(function (o) {
       OV = o; var p = o.progress;
-      var secMap = { students: o.sections.students, teachers: o.sections.teachers, deficits: o.sections.deficits };
+      var secMap = { students: o.sections.students, teachers: o.sections.teachers };
       app.innerHTML = '<section class="hello"><div><h1>مرحباً بكم في ' + esc(o.school.name) + '</h1><div class="muted">الرقم الوزاري ' + esc(o.school.ministry_no) + (o.school.batch_tag ? ' · ' + esc(o.school.batch_tag) : '') + '</div></div>' +
         '<div class="pct">' + p.percent + '<small>٪</small></div></section>' +
         '<div class="card">' + rail(p.stages) + '<div style="margin-top:.5rem">' + legend() + '</div>' +
@@ -200,7 +199,7 @@
         '<nav class="tabs" aria-label="أقسام المدرسة">' + TABS.map(function (t) { var s = secMap[t[0]]; return '<a href="#/' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + (s ? ' <span class="pill ' + (s.status === 'accepted' ? '' : s.status === 'returned' ? 'red' : 'grey') + '">' + esc(s.status_ar) + '</span>' : '') + '</a>'; }).join('') + '</nav>' +
         '<div id="tab"></div>';
       $$('.stages button.go').forEach(function (b) { b.onclick = function () { location.hash = '#/' + (STAGE_TAB[b.dataset.k] || 'card'); }; });
-      ({ card: tCard, docs: tDocs, students: tStudents, teachers: tTeachers, deficits: tDeficits, devices: tDevices, equipment: tEquipment, report: tReport }[tab] || tCard)($('#tab'));
+      ({ card: tCard, docs: tDocs, students: tStudents, teachers: tTeachers, delivery: tDelivery, report: tReport }[tab] || tCard)($('#tab'));
     }).catch(fail);
   }
   function stateOf(p, k) { var s = p.stages.filter(function (x) { return x.key === k; })[0]; return s ? (s.done ? 'done' : s.state) : ''; }
@@ -362,41 +361,54 @@
 
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'الأول المتوسط', 'الثاني المتوسط', 'الثالث المتوسط'];
 
+  function statusBar(sec) {
+    return '<div class="row" style="margin-bottom:.8rem"><span class="pill ' + (sec.status === 'accepted' ? '' : sec.status === 'returned' ? 'red' : 'grey') + '">' + esc(sec.status_ar) + '</span>' +
+      (sec.status === 'returned' && sec.reason ? '<span class="notice err" style="flex:1">سبب الإعادة: ' + esc(sec.reason) + '</span>' : '') + '</div>';
+  }
+  function countSection(el, k, d, body, collect, total) {
+    var sec = OV.sections[k], locked = sec.status === 'submitted' || sec.status === 'accepted';
+    el.innerHTML = '<form class="card" id="fS">' + body + statusBar(sec) +
+      '<div class="row end" style="margin-top:1rem"><span class="pill gold" id="tot" style="margin-inline-end:auto"></span>' +
+      '<button class="btn ghost" type="button" id="save">حفظ</button><button class="btn primary">حفظ وإرسال للإدارة</button></div>' +
+      (locked ? '<p class="muted" style="margin-top:.6rem">القسم ' + esc(sec.status_ar) + '. أي تعديل وحفظ يعيده مسودة حتى تعيد إرساله.</p>' : '') + '</form>';
+    var f = $('#fS');
+    function upd() { $('#tot').textContent = 'المجموع: ' + total(f); }
+    f.addEventListener('input', upd); upd();
+    function save() { return api('PUT', '/api/my/section/' + k, { rows: collect(f) }).catch(function (e) { var m = e.data && e.data.errors && e.data.errors[0]; toast(m ? (m.field ? m.field + ': ' : '') + m.message : e.message, true); e._shown = true; throw e; }); }
+    $('#save').onclick = function () { save().then(function () { toast('حُفظت البيانات'); principal(); }, function () { }); };
+    f.onsubmit = function (e) { e.preventDefault(); save().then(function () { return api('POST', '/api/my/section/' + k + '/submit', {}); }).then(function () { toast('أُرسل القسم للإدارة'); principal(); }).catch(function (er) { if (!er._shown) toast(er.message, true); }); };
+  }
   function tStudents(el) {
     api('GET', '/api/my/section/students').then(function (d) {
-      var exp = d.expected;
-      sheetEditor(el, {
-        section: 'students', title: 'بيانات الطلاب', template: 'templates/students-template.xlsx', status: OV.sections.students,
-        intro: '<p class="muted">الاسم الكامل، والسجل المدني (عشرة أرقام)، والصف والشعبة. تُقبل الأرقام العربية والإنجليزية. تُعرض السجلات المحفوظة مخفاة عدا آخر أربعة أرقام.</p>',
-        cols: [['full_name', 'الاسم الكامل'], ['civil_id', 'السجل المدني', 'num'], ['grade', 'الصف', 'select', d.grades || GRADES], ['section', 'الشعبة']],
-        rows: d.rows.map(function (r) { return { full_name: r.full_name, civil_id: r.civil_masked, grade: r.grade, section: r.section, _saved: true }; }),
-        counter: function (rows) { var n = rows.filter(function (r) { return r.full_name; }).length; return '<div class="row" style="margin-bottom:.6rem"><span class="pill">المدخل ' + n + '</span><span class="pill gold">المتوقع ' + (exp == null ? 'غير متوفر' : exp) + '</span>' + (exp != null && n !== exp ? '<span class="pill red">فرق ' + (n - exp) + '</span>' : '') + '</div>'; },
-        extra: function () { return exp != null ? '<label class="f" style="margin-top:1rem">تفسير الفرق بين المدخل والمتوقع (إن وُجد)<textarea id="expl" placeholder="مثال: انتقل طالبان إلى مدرسة أخرى في الأسبوع الثاني">' + esc((OV.sections.students.meta.count_explanation || {}).explanation || '') + '</textarea></label>' : ''; },
-        toPayload: function (rows) {
-          var masked = rows.some(function (r) { return /•/.test(r.civil_id || ''); });
-          if (masked) throw toastErr('السجلات المحفوظة مخفاة. لتعديل الطلاب أعد استيراد الملف كاملاً أو أدخل السجلات كاملة.');
-          return { rows: rows.filter(function (r) { return r.full_name || r.civil_id; }) };
-        },
-        submit: function () { api('POST', '/api/my/section/students/submit', { explanation: ($('#expl') || {}).value }).then(function () { toast('أُرسل قسم الطلاب للإدارة'); principal(); }).catch(fail); },
-      });
+      var body = '<h2>أعداد الطلاب حسب الصفوف</h2><p class="muted">اكتب عدد الطلاب المسجلين حالياً في نظام نور لكل صف من صفوف ' + esc(d.stage_label || 'المدرسة') + '. اترك الصف فارغاً إن لم يكن في المدرسة.</p>' +
+        '<div class="tbl-wrap"><table class="t"><thead><tr><th>الصف</th><th style="width:10rem">عدد الطلاب في نور</th></tr></thead><tbody>' +
+        d.rows.map(function (r) { return '<tr><td>' + esc(r.grade) + '</td><td><input class="ltr" inputmode="numeric" data-g="' + esc(r.grade) + '" value="' + (r.count == null ? '' : r.count) + '" aria-label="عدد طلاب ' + esc(r.grade) + '"></td></tr>'; }).join('') + '</tbody></table></div>';
+      countSection(el, 'students', d, body,
+        function (f) { return $$('input[data-g]', f).map(function (i) { return { grade: i.dataset.g, count: digits(i.value).trim() }; }); },
+        function (f) { return $$('input[data-g]', f).reduce(function (a, i) { var n = parseInt(digits(i.value), 10); return a + (isNaN(n) ? 0 : n); }, 0); });
     }).catch(fail);
   }
   function toastErr(m) { toast(m, true); return new Error(m); }
-
   function tTeachers(el) {
     api('GET', '/api/my/section/teachers').then(function (d) {
-      var flat = []; d.rows.forEach(function (t) { (t.assignments.length ? t.assignments : [{}]).forEach(function (a) { flat.push({ name: t.name, specialty: t.specialty, subject: a.subject, grade: a.grade, section: a.section, periods: a.periods, weekly_load: t.weekly_load, remote_role: t.remote_role }); }); });
-      var hr = OV.hr.filter(function (x) { return x.item_type === 'assignment'; });
-      sheetEditor(el, {
-        section: 'teachers', title: 'المعلمون والإسناد الفعلي', template: 'templates/teachers-template.xlsx', status: OV.sections.teachers, rows: flat,
-        intro: '<p class="muted">صف لكل مادة يدرّسها المعلم فعلياً في صف وشعبة. كرّر اسم المعلم في صفوف مواده، واكتب نصابه الأسبوعي ودوره في مساندة التعليم عن بُعد.</p>',
-        cols: [['name', 'اسم المعلم'], ['specialty', 'التخصص'], ['subject', 'المادة التي يدرّسها فعلياً'], ['grade', 'الصف', 'select', d.grades || GRADES], ['section', 'الشعبة'], ['periods', 'حصص المادة', 'num'], ['weekly_load', 'النصاب الأسبوعي', 'num'], ['remote_role', 'دوره في مساندة التعليم عن بعد']],
-        fromRows: function (teachers) { var f = []; teachers.forEach(function (t) { t.assignments.forEach(function (a) { f.push({ name: t.name, specialty: t.specialty, subject: a.subject, grade: a.grade, section: a.section, periods: a.periods, weekly_load: t.weekly_load, remote_role: t.remote_role }); }); }); return f; },
-        toPayload: function (rows) { return { rows: groupTeachers(rows) }; },
-        extra: function () { return '<label class="check" style="margin-top:1rem"><input type="checkbox" id="complete"><span>أؤكد اكتمال حصر المعلمين في المدرسة والمواد التي يدرّسونها فعلياً.</span></label>' + hrTable(hr); },
-        submit: function () { api('POST', '/api/my/section/teachers/submit', { complete_confirmed: $('#complete').checked }).then(function (r) { toast(r.hr && r.hr.ready ? 'أُرسل الحصر وأُحيل إلى شؤون المعلمين' : 'أُرسل قسم المعلمين. يُحال إلى شؤون المعلمين بعد إرسال حصر العجز'); principal(); }).catch(fail); },
-      });
+      var rows = d.rows.length ? d.rows : [{ specialty: '', count: '' }];
+      function line(r) { return '<tr><td><input list="specs" data-sp value="' + esc(r.specialty) + '" aria-label="التخصص"></td><td><input class="ltr" inputmode="numeric" data-n value="' + (r.count == null ? '' : r.count) + '" aria-label="عدد المعلمين"></td><td><button class="btn ghost sm" type="button" data-del aria-label="حذف السطر">حذف</button></td></tr>'; }
+      var body = '<h2>أعداد المعلمين حسب التخصص</h2><p class="muted">اكتب كل تخصص وعدد معلميه كما في نظام نور. يمكنك الاختيار من القائمة المقترحة أو كتابة التخصص.</p>' +
+        '<datalist id="specs">' + (d.subjects || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+        '<div class="tbl-wrap"><table class="t"><thead><tr><th>التخصص</th><th style="width:9rem">عدد المعلمين</th><th style="width:5rem"></th></tr></thead><tbody id="tb">' + rows.map(line).join('') + '</tbody></table></div>' +
+        '<button class="btn ghost sm" type="button" id="add" style="margin-top:.6rem">إضافة تخصص</button>';
+      countSection(el, 'teachers', d, body,
+        function (f) { return $$('#tb tr', f).map(function (tr) { return { specialty: $('[data-sp]', tr).value, count: digits($('[data-n]', tr).value).trim() }; }); },
+        function (f) { return $$('[data-n]', f).reduce(function (a, i) { var n = parseInt(digits(i.value), 10); return a + (isNaN(n) ? 0 : n); }, 0); });
+      $('#add').onclick = function () { $('#tb').insertAdjacentHTML('beforeend', line({ specialty: '', count: '' })); };
+      $('#tb').addEventListener('click', function (e) { if (e.target.hasAttribute('data-del')) { e.target.closest('tr').remove(); $('#fS').dispatchEvent(new Event('input')); } });
     }).catch(fail);
+  }
+  function tDelivery(el) {
+    var due = OV.school.delivery_due;
+    el.innerHTML = '<div class="card"><h2>موعد التسليم</h2>' +
+      (due ? '<p class="notice">نحيطكم علماً بأن موعد التسليم المحدد لمدرستكم هو <b>' + esc(due) + '</b>. ستتواصل معكم الجهة المختصة لترتيب الاستلام.</p>'
+        : '<p class="notice">لم يُحدَّد موعد التسليم لمدرستكم بعد. سنبلغكم به فور تحديده.</p>') + '</div>';
   }
   function groupTeachers(rows) {
     var m = {}, out = [];
@@ -527,22 +539,8 @@
       '<label class="f">مرجع الشاهد<input name="ref" placeholder="مثال: تقرير الرسائل المرسلة 1448/07/19" required></label></div>' +
       '<label class="f">ملف الشاهد (PDF)<input type="file" name="file" accept="application/pdf"></label>' +
       '<label class="check"><input type="checkbox" name="contact" checked><span>تسجيل «تواصل ناجح» أيضاً لكل مدرسة</span></label>' +
-      '<div class="row end" style="margin-top:.6rem"><button class="btn ghost">معاينة المطابقة</button></div><div id="bOut"></div></form>' +
-      '<form class="card" id="fK"><h2>رموز التفعيل دفعة واحدة</h2><p class="muted">يُصدر رمزاً جديداً لكل مدرسة لم يُفعَّل حساب مديرها بعد، ويُنزَّل ملف Excel فيه الرمز ورابط واتساب برسالة جاهزة لكل مدير. يُلغى أي رمز سابق لم يُستخدم. احفظ الملف في مكان خاص ولا تشاركه.</p>' +
-      '<div class="grid g2"><label class="f">مرجع التوثيق<input name="ref" placeholder="مثال: تقرير الرسائل المرسلة 1448/07/19" required></label><label class="f">مدة الصلاحية بالأيام<input type="number" name="days" min="1" max="14" value="3"></label></div>' +
-      '<div class="row end" style="margin-top:.6rem"><button class="btn gold">إصدار الرموز وتنزيل Excel</button></div></form>';
+      '<div class="row end" style="margin-top:.6rem"><button class="btn ghost">معاينة المطابقة</button></div><div id="bOut"></div></form>';
     var f = $('#fB'), out = $('#bOut'), fileId = null;
-    var k = $('#fK');
-    k.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!confirm('سيُصدر رمز جديد لكل مدرسة لم تُفعَّل، ويُلغى أي رمز سابق لم يُستخدم. متابعة؟')) return;
-      var btn = k.querySelector('button'); btn.disabled = true;
-      api('POST', '/api/admin/activations/bulk.xlsx', { reference: k.ref.value, days: Number(k.days.value) }).then(function (blob) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'رموز-التفعيل.xlsx'; document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-        toast('نُزّل ملف رموز التفعيل');
-      }).catch(function (er) { toast(er.message, true); }).then(function () { btn.disabled = false; });
-    });
     function body(extra) {
       var o = { phones: f.ph.value, at: f.at.value ? new Date(f.at.value).toISOString() : null, reference: f.ref.value, contact: f.contact.checked };
       for (var k in extra) o[k] = extra[k]; return o;
@@ -570,7 +568,7 @@
     });
   }
 
-  var CARDS = [['schools', '', 'المدارس'], ['not_contacted', 'not_contacted', 'لم يتم التواصل معهم'], ['not_logged_in', 'not_logged_in', 'لم يدخلوا'], ['waiting_hr', 'waiting_hr', 'تنتظر شؤون المعلمين'], ['devices_late', 'devices_late', 'متأخرة في الأجهزة'], ['ready', 'ready', 'جاهزة للتشغيل']];
+  var CARDS = [['schools', '', 'المدارس'], ['not_contacted', 'not_contacted', 'لم يتم التواصل معهم'], ['not_logged_in', 'not_logged_in', 'لم يدخلوا'], ['data_missing', 'data_missing', 'لم تستكمل الأعداد'], ['waiting_review', 'waiting_review', 'بانتظار مراجعة الإدارة'], ['ready', 'ready', 'جاهزة للتشغيل']];
   function aDash(el) {
     var qs = Object.keys(DASH).filter(function (k) { return DASH[k]; }).map(function (k) { return k + '=' + encodeURIComponent(DASH[k]); }).join('&');
     api('GET', '/api/admin/dashboard?' + qs).then(function (d) {
@@ -597,7 +595,7 @@
     }).catch(fail);
     function sel(id, all, list) { return '<select id="' + id + '"><option value="">' + all + '</option>' + list.map(function (x) { return '<option' + (DASH[id] === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; }
   }
-  function short(l) { return { 'نجاح التواصل مع الإدارة': 'التواصل', 'تأكيد إرسال دعوة واتساب': 'الدعوة', 'أول دخول موثق وتأكيد بطاقة المدرسة': 'الدخول والبطاقة', 'إقرار الدليل': 'إقرار الدليل', 'إقرار المنهجية': 'إقرار المنهجية', 'قبول بيانات الطلاب': 'الطلاب', 'قبول بيانات المعلمين': 'المعلمون', 'اكتمال إرسال حصر العجز أو إفادة عدمه': 'العجز', 'تأكيد شؤون المعلمين لجميع البنود': 'شؤون المعلمين', 'اكتمال استلام الأجهزة الصالحة وتوثيقها': 'الأجهزة', 'اجتياز فحص التجهيزات والاتصال': 'التجهيزات' }[l] || l; }
+  function short(l) { return { 'نجاح التواصل مع الإدارة': 'التواصل', 'تأكيد إرسال دعوة واتساب': 'الدعوة', 'أول دخول وتأكيد بطاقة المدرسة': 'الدخول والبطاقة', 'قبول أعداد الطلاب حسب الصفوف': 'الطلاب', 'قبول أعداد المعلمين حسب التخصص': 'المعلمون', 'إقرار الدليل': 'إقرار الدليل', 'إقرار المنهجية': 'إقرار المنهجية', 'قبول بيانات الطلاب': 'الطلاب', 'قبول بيانات المعلمين': 'المعلمون', 'اكتمال إرسال حصر العجز أو إفادة عدمه': 'العجز', 'تأكيد شؤون المعلمين لجميع البنود': 'شؤون المعلمين', 'اكتمال استلام الأجهزة الصالحة وتوثيقها': 'الأجهزة', 'اجتياز فحص التجهيزات والاتصال': 'التجهيزات' }[l] || l; }
 
   /* ----- تفاصيل مدرسة (نافذة جانبية) ----- */
   function schoolDrawer(mno, onClose) {
@@ -610,7 +608,7 @@
     function load() {
       api('GET', '/api/admin/schools/' + encodeURIComponent(mno)).then(function (x) {
         var p = x.progress, s = x.school, role = ME.user.role, staff = true;
-        var T = [['stages', 'المراحل'], ['contact', 'التواصل والدعوة'], ['card', 'البطاقة والتصحيح'], ['data', 'الطلاب والمعلمون'], ['devices', 'الأجهزة والتجهيزات'], ['access', 'الدخول والاعتماد']];
+        var T = [['stages', 'المراحل'], ['contact', 'التواصل والدعوة'], ['card', 'البطاقة والتصحيح'], ['data', 'الطلاب والمعلمون'], ['access', 'الدخول والاعتماد']];
         $('.panel', d).innerHTML = '<div class="head"><div><h2 style="margin:0">' + esc(s.name) + '</h2><div class="muted">' + esc(s.ministry_no) + ' · ' + v(s.region) + ' · ' + esc(s.batch_tag || '') + '</div></div><div class="row"><span class="pct" style="font-size:2rem">' + p.percent + '<small>٪</small></span><a class="btn ghost sm" href="#" data-auth="/api/report/' + encodeURIComponent(s.ministry_no) + '">تقرير A4</a><button class="btn ghost sm" id="x" type="button">إغلاق</button></div></div>' +
           rail(p.stages) + '<p><b>' + esc(p.readiness) + '</b></p>' +
           '<nav class="tabs" style="top:3.5rem">' + T.map(function (t) { return '<a href="#" data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div id="dt"></div>';
@@ -621,7 +619,6 @@
         if (tab === 'contact') dContact(dt, x, staff, load);
         if (tab === 'card') dCard(dt, x, staff, load);
         if (tab === 'data') dData(dt, x, staff, load);
-        if (tab === 'devices') dDevices(dt, x, staff, load);
         if (tab === 'access') dAccess(dt, x, role, load);
       }).catch(function (e) { fail(e); close(); });
     }
@@ -675,32 +672,23 @@
   }
 
   function dData(el, x, staff, reload) {
-    if (!staff) { el.innerHTML = '<div class="card"><p class="muted">بيانات الطلاب والمعلمين متاحة لمدير المركزية وموظف المتابعة. مدير الموقع يدير الحسابات والإعدادات دون الاطلاع على السجلات.</p></div>'; return; }
-    var st = x.sections.students, te = x.sections.teachers, de = x.sections.deficits, s = x.school;
-    var ce = st.meta.count_explanation;
-    el.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">الطلاب</h3><span class="pill grey">' + esc(st.status_ar) + '</span></div>' +
-      '<p>المدخل ' + x.students.length + ' · المتوقع ' + v(s.students_expected) + '</p>' + (ce ? '<p class="notice">تفسير الفرق من المدرسة: ' + esc(ce.explanation) + '</p>' : '') + (st.meta.approved_count ? '<p class="notice ok">اعتُمد العدد المصحح ' + st.meta.approved_count.count + ' — ' + esc(st.meta.approved_count.by) + '</p>' : '') +
-      reviewBox('students', st, ce ? x.students.length : null) +
-      '<details><summary>القائمة (' + x.students.length + ')</summary><div class="tbl-wrap"><table class="t"><thead><tr><th>الاسم</th><th>السجل المدني</th><th>الصف</th><th>الشعبة</th>' + (ME.user.can_reveal ? '<th></th>' : '') + '</tr></thead><tbody>' +
-      x.students.map(function (r) { return '<tr><td>' + esc(r.full_name) + '</td><td dir="ltr" style="text-align:right" data-cv="' + r.id + '">' + esc(r.civil_masked) + '</td><td>' + esc(r.grade) + '</td><td>' + esc(r.section) + '</td>' + (ME.user.can_reveal ? '<td><button class="btn ghost sm" type="button" data-rv="' + r.id + '">كشف</button></td>' : '') + '</tr>'; }).join('') + '</tbody></table></div></details></div>' +
-      '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">المعلمون</h3><span class="pill grey">' + esc(te.status_ar) + '</span></div>' + reviewBox('teachers', te) +
-      '<div class="tbl-wrap"><table class="t"><thead><tr><th>المعلم</th><th>التخصص</th><th>النصاب</th><th>المواد</th><th>دوره عن بُعد</th></tr></thead><tbody>' + x.teachers.map(function (t) { return '<tr><td>' + esc(t.name) + '</td><td>' + esc(t.specialty) + '</td><td class="num">' + t.weekly_load + '</td><td>' + t.assignments.map(function (a) { return esc(a.subject + ' · ' + a.grade + '/' + a.section + ' (' + a.periods + ')'); }).join('<br>') + '</td><td>' + esc(t.remote_role) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
-      '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">مواد العجز</h3><span class="pill grey">' + esc(de.status_ar) + '</span></div>' +
-      (de.meta.no_deficit ? '<p class="notice">أفادت المدرسة بعدم وجود عجز.</p>' : '') + (de.meta.conflicts && de.meta.conflicts.length ? '<p class="notice err">' + de.meta.conflicts.map(function (c) { return esc(c.message); }).join('<br>') + '</p>' : '') +
-      '<ul>' + x.deficits.map(function (dd) { return '<li>' + esc(dd.subject + ' · ' + dd.grade + '/' + dd.section + ' · ' + dd.weekly_periods + ' حصص · ' + dd.beneficiaries + ' طالباً') + '</li>'; }).join('') + '</ul>' +
-      '<h4>بنود شؤون المعلمين</h4>' + (x.hr.length ? '<ul>' + x.hr.map(function (h) { var sn = JSON.parse(h.snapshot_json); return '<li>' + esc(h.item_type === 'no_deficit' ? 'إفادة لا يوجد عجز' : [sn.teacher, sn.subject, sn.grade, sn.section].filter(Boolean).join(' · ')) + ' — <b>' + esc({ pending: 'بانتظار شؤون المعلمين', confirmed: 'مؤكد', returned: 'معاد', unconfirmed: 'غير مؤكد' }[h.status]) + '</b>' + (h.reason ? ' — ' + esc(h.reason) : '') + (h.source === 'external' ? ' — رد خارجي ' + esc(h.reference) : '') + (h.status !== 'confirmed' ? ' <button class="btn ghost sm" type="button" data-ext="' + h.id + '">تسجيل رد خارجي</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">لم يُحَل الحصر بعد.</p>') + '</div>';
+    var st = x.sections.students, te = x.sections.teachers, s = x.school;
+    var gTot = x.grades.reduce(function (a, g) { return a + (g.count || 0); }, 0), tTot = x.teacher_counts.reduce(function (a, t) { return a + t.count; }, 0);
+    el.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">أعداد الطلاب حسب الصفوف</h3><span class="pill grey">' + esc(st.status_ar) + '</span></div>' +
+      '<p>المجموع ' + gTot + ' · عدد الطلاب في البطاقة ' + v(s.students_expected) + (s.students_expected != null && gTot && gTot !== s.students_expected ? ' <span class="pill red">فرق ' + (gTot - s.students_expected) + '</span>' : '') + '</p>' +
+      reviewBox('students', st) +
+      '<div class="tbl-wrap"><table class="t"><thead><tr><th>الصف</th><th>عدد الطلاب في نور</th></tr></thead><tbody>' + x.grades.map(function (g) { return '<tr><td>' + esc(g.grade) + '</td><td class="num">' + (g.count == null ? '—' : g.count) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
+      '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">أعداد المعلمين حسب التخصص</h3><span class="pill grey">' + esc(te.status_ar) + '</span></div>' +
+      '<p>المجموع ' + tTot + '</p>' + reviewBox('teachers', te) +
+      (x.teacher_counts.length ? '<div class="tbl-wrap"><table class="t"><thead><tr><th>التخصص</th><th>عدد المعلمين</th></tr></thead><tbody>' + x.teacher_counts.map(function (t) { return '<tr><td>' + esc(t.specialty) + '</td><td class="num">' + t.count + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">لم تُدخل المدرسة أعداد المعلمين بعد.</p>') + '</div>';
     $$('form[data-rev]', el).forEach(function (f) {
       $$('button', f).forEach(function (b) {
         b.onclick = function (e) {
           e.preventDefault();
-          var body = { decision: b.dataset.d, reason: f.r ? f.r.value : '' };
-          if (f.n) body.approved_count = Number(f.n.value);
-          api('POST', '/api/admin/schools/' + s.ministry_no + '/sections/' + f.dataset.rev + '/review', body).then(function () { toast('سُجّل القرار'); reload(); }).catch(fail);
+          api('POST', '/api/admin/schools/' + s.ministry_no + '/sections/' + f.dataset.rev + '/review', { decision: b.dataset.d, reason: f.r ? f.r.value : '' }).then(function () { toast('سُجّل القرار'); reload(); }).catch(fail);
         };
       });
     });
-    $$('[data-rv]', el).forEach(function (b) { b.onclick = function () { var r = prompt('اكتب سبب الحاجة لكشف السجل المدني (يُسجَّل في السجل):'); if (!r) return; api('POST', '/api/admin/students/' + b.dataset.rv + '/reveal', { reason: r }).then(function (o) { $('[data-cv="' + b.dataset.rv + '"]', el).textContent = o.civil_id; setTimeout(function () { reload(); }, 30000); }).catch(fail); }; });
-    $$('[data-ext]', el).forEach(function (b) { b.onclick = function () { externalReply(b.dataset.ext, s.ministry_no, reload); }; });
   }
   function reviewBox(k, sec, needCount) {
     if (sec.status !== 'submitted') return '';
@@ -736,10 +724,9 @@
 
   function dAccess(el, x, role, reload) {
     var a = x.account || {}, p = x.progress;
-    el.innerHTML = '<div class="card"><h3>حساب المدير</h3><p>اسم المستخدم: الرقم الوزاري ' + esc(x.school.ministry_no) + '</p><p>' + (a.initial_password_active ? 'بانتظار التفعيل الأول (تنتهي صلاحية الكلمة الأولية ' + fmt(a.initial_expires) + ')' : 'مفعّل بكلمة مرور خاصة') + (a.locked_until ? ' · <span class="pill red">مقفل مؤقتاً</span>' : '') + '</p>' +
-      '<p class="muted">أول دخول موثق: ' + (x.school.first_login_at ? fmt(x.school.first_login_at) : 'لم يتم') + '</p>' +
-      (role === 'central_principal' || role === 'site_admin' ? '<form class="row" id="fAct"><input name="ref" placeholder="مرجع التوثيق: رقم الخطاب أو محضر المكالمة" style="flex:1;min-width:240px" required><button class="btn gold">إصدار تفعيل فردي موثق</button></form><div id="actOut"></div>' : '') +
-      (x.activations.length ? '<ul class="muted" style="margin-top:.6rem">' + x.activations.map(function (m) { return '<li>' + esc(m.reference) + ' — ' + fmt(m.created_at) + ' — ' + (m.used_at ? 'استُخدم ' + fmt(m.used_at) : 'غير مستخدم') + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+    el.innerHTML = '<div class="card"><h3>حساب المدير</h3><p>اسم المستخدم: الرقم الوزاري ' + esc(x.school.ministry_no) + '</p><p>كلمة المرور: ' + (a.initial_password_active ? 'الرقم الوزاري' : 'كلمة مرور خاصة عيّنها المدير') + (a.locked_until ? ' · <span class="pill red">مقفل مؤقتاً</span>' : '') + '</p>' +
+      '<p class="muted">أول دخول: ' + (x.school.first_login_at ? fmt(x.school.first_login_at) : 'لم يتم') + '</p>' +
+      ((role === 'central_principal' || role === 'site_admin') && !a.initial_password_active ? '<button class="btn ghost" type="button" id="rst">إعادة كلمة المرور إلى الرقم الوزاري</button>' : '') + '</div>' +
       '<div class="card"><h3>الإقرارات</h3>' + (x.acks.length ? '<ul>' + x.acks.map(function (k) { return '<li>' + (k.doc_kind === 'guide' ? 'الدليل' : 'المنهجية') + ' — ' + esc(k.doc_version) + ' — ' + esc(k.principal_name) + ' — ' + fmt(k.at) + '</li>'; }).join('') + '</ul>' : '<p class="muted">لا توجد.</p>') + '</div>' +
       '<div class="card"><h3>اعتماد التشغيل</h3><p>' + esc(p.readiness) + '</p>' + ((role === 'central_principal' || role === 'site_admin') && p.percent === 100 && !p.approved ? '<button class="btn primary" id="appr">اعتماد التشغيل</button>' : (role === 'central_principal' || role === 'site_admin') && !p.approved ? '<p class="muted">يُتاح الاعتماد عند اكتمال جميع المراحل.</p>' : '') +
       (x.approvals.length ? '<ul>' + x.approvals.map(function (k) { return '<li>' + ({ approved: 'اعتُمد', reopened: 'أُعيد فتحه' }[k.status] || k.status) + ' — ' + esc(k.who || 'آلياً') + ' — ' + fmt(k.at) + (k.reason ? ' — ' + esc(k.reason) : '') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
@@ -747,6 +734,7 @@
           (r.wa_link ? '<div class="row" style="margin-top:.6rem"><a class="btn gold" target="_blank" rel="noopener" href="' + esc(r.wa_link) + '">إرسال الرمز من واتساب المدرسة إلى <span dir="ltr">' + esc(r.phone_masked) + '</span></a>' +
           '<label class="check" style="flex:1"><input type="checkbox" id="actC"><span>أرسلتُ الرمز فعلاً من واتساب المدرسة إلى الجوال المعتمد.</span></label><button class="btn primary sm" type="button" id="actOk">تسجيل الإرسال</button></div>' : '<p>لا يوجد جوال معتمد؛ سلّم الرمز للمدير مباشرة.</p>') + '</div>';
         if ($('#actOk', el)) $('#actOk', el).onclick = function () { if (!$('#actC', el).checked) { toast('ضع علامة التأكيد أولاً', true); return; } api('POST', '/api/admin/schools/' + x.school.ministry_no + '/activation/sent', { confirm: true }).then(function () { toast('سُجّل إرسال الرمز'); }).catch(fail); }; }).catch(fail); };
+    if ($('#rst', el)) $('#rst', el).onclick = function () { if (!confirm('ستعود كلمة مرور المدير إلى الرقم الوزاري ' + x.school.ministry_no + '. متابعة؟')) return; api('POST', '/api/admin/schools/' + x.school.ministry_no + '/reset-password', { confirm: true }).then(function () { toast('أُعيدت كلمة المرور إلى الرقم الوزاري'); reload(); }).catch(fail); };
     if ($('#appr', el)) $('#appr', el).onclick = function () { api('POST', '/api/admin/schools/' + x.school.ministry_no + '/approve').then(function () { toast('اعتُمد التشغيل'); reload(); }).catch(fail); };
   }
 
