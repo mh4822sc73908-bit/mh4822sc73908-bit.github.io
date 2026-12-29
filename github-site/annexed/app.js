@@ -131,7 +131,7 @@
     ];
     return '<details class="card guide" style="margin-top:1rem" open><summary><h2 style="display:inline">طريقة الدخول لأول مرة</h2> <span class="muted">— لمديري المدارس الملحقة</span></summary>' +
       '<ol class="howto">' + steps.map(function (x, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(x[0]) + '</b><p class="muted">' + esc(x[1]) + '</p></div></li>'; }).join('') + '</ol>' +
-      '<div class="row" style="margin-top:.8rem">' +
+      '<div class="row" style="margin-top:.8rem"><a class="btn ghost sm" href="login-guide.jpg" target="_blank" rel="noopener">عرض الصورة التعريفية</a><a class="btn ghost sm" href="login-guide.jpg" download="دليل-الدخول-للمنصة-التشغيلية.jpg">تنزيل الصورة</a>' +
       '<a class="btn gold sm" href="' + SUPPORT_WA + '" target="_blank" rel="noopener">تواصل مع المدرسة المركزية عبر واتساب <span dir="ltr">0536067250</span></a></div>' +
       '<p class="notice" style="margin-top:.8rem">نسيت كلمة المرور بعد تغييرها؟ تواصل مع المدرسة المركزية لإعادتها إلى الرقم الوزاري.</p></details>';
   }
