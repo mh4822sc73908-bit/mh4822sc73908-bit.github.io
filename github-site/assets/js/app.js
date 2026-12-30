@@ -880,7 +880,13 @@ function libraryPage(title, sub, list, key) {
           var k = $('#cK') ? $('#cK').value : '';
           if ($('#cOtherRow')) $('#cOtherRow').style.display = k ? 'none' : '';
           var dupKey = k && doneKeys(t)[k];
-          $('#cSave').disabled = !(v.ok && manualOk && !dupKey && (k || ($('#cTitle') && $('#cTitle').value.trim())));
+          var hasTitle = k || ($('#cTitle') && $('#cTitle').value.trim());
+          $('#cSave').disabled = !(v.ok && manualOk && !dupKey && hasTitle);
+          var why = !v.ok ? '' : !manualOk ? 'لتفعيل زر الحفظ: ضع علامة ✓ على جميع بنود التحقق اليدوي الأربعة أعلاه.' : dupKey ? 'هذه الدورة مسجلة مسبقًا لهذا المعلم.' : !hasTitle ? 'اكتب عنوان الدورة لتفعيل زر الحفظ.' : '';
+          if (!$('#cWhy')) $('#cSave').parentNode.insertAdjacentHTML('beforebegin', '<p id="cWhy" style="color:#9A6B12;font-size:.88rem;margin:.4rem 0 0"></p>');
+          $('#cWhy').textContent = why;
+          $('#cSave').style.opacity = $('#cSave').disabled ? '.45' : '';
+          $('#cSave').style.cursor = $('#cSave').disabled ? 'not-allowed' : '';
           if (dupKey) toast('هذه الدورة مسجلة مسبقًا لهذا المعلم');
           if (v.readable && v.match && k && k !== v.match.key) { $('#cSave').disabled = true; toast('الدورة المختارة لا تطابق عنوان الشهادة'); }
         }
