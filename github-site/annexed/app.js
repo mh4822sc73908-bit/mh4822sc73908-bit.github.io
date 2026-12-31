@@ -575,7 +575,7 @@
       var keys = Object.keys(d.labels);
       el.innerHTML = '<div class="kpis">' + CARDS.map(function (c) { return '<button type="button" class="kpi' + (DASH.flag === c[1] && (c[1] || !DASH.flag) ? ' on' : '') + '" data-flag="' + c[1] + '"><b>' + d.cards[c[0]] + '</b><span>' + c[2] + '</span></button>'; }).join('') + '</div>' +
         '<div class="indicators"><div><b>' + d.indicators.batch_average + '٪</b>متوسط جاهزية ' + (DASH.batch ? 'الدفعة' : 'المدارس') + '</div><div><b>' + d.indicators.approved_ratio + '٪</b>نسبة المدارس المعتمدة للتشغيل</div>' +
-        '<div class="row" style="margin-inline-start:auto"><a class="btn ghost sm" href="#" data-auth="/api/admin/export.xlsx" data-download="جاهزية-المدارس-الملحقة.xlsx">تصدير Excel (دون سجلات مدنية)</a></div></div>' +
+        '<div class="row" style="margin-inline-start:auto"><a class="btn primary sm" href="#" data-auth="/api/report/all/readiness">تقرير متابعة الجاهزية</a><a class="btn ghost sm" href="#" data-auth="/api/admin/export.xlsx" data-download="جاهزية-المدارس-الملحقة.xlsx">تصدير Excel</a></div></div>' +
         '<div class="filters"><input type="search" class="q" id="q" placeholder="ابحث باسم المدرسة أو الرقم الوزاري" value="' + esc(DASH.q) + '">' +
         sel('region', 'كل المناطق', d.filters.regions) + sel('batch', 'كل الدفعات', d.filters.batches) +
         '<select id="owner"><option value="">كل المسؤولين</option>' + Object.keys(OWN).filter(function (k) { return k !== 'done'; }).map(function (k) { return '<option value="' + k + '"' + (DASH.owner === k ? ' selected' : '') + '>' + OWN[k] + '</option>'; }).join('') + '</select>' +
